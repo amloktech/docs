@@ -11,12 +11,16 @@ Research documents the study populations, model comparisons, and outcome measure
 
 First identify **the task and its test population**. Then identify **the reference method and evaluated configuration**. Finally read **the difference in the metric's own units**, including whether higher or lower is better.
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Worked credit example\"", "--lab-col-2": "\"Reported value\""}}>
+
 | Worked credit example | Reported value |
 | --- | --- |
 | Population and outcome | 40,508 non-fraud Cohort C assessments; 2,558 defaults over twelve months |
 | Reference method | TabPFN-v2Sub + GBDT ensemble: 0.819 AUROC |
-| AMLOK configuration | CRA-Dual: 0.876 AUROC |
+| AMLOK configuration | GAM-24 reference scorecard: 0.876 AUROC |
 | Difference | **+0.057 AUROC points** |
+
+</div>
 
 This means better ranking of default outcomes in the reported comparison. It does not mean 5.7% more loans were correctly predicted, and the point-estimate difference alone does not establish statistical significance. Sources: [RS-2026-03, credit benchmark](/research/resources/credit-results#credit-benchmarks) and [RS-2026-01, cohort definitions](/research/resources/study-cohorts). A same-backbone investigation comparison tests workflow controls; a consortium comparison changes the institution network. Read each according to what actually changes.
 
@@ -49,7 +53,7 @@ The collection is organized by research question.
 
 </div>
 
-Compare results using the **evaluated model configuration**, **study population**, and **calculation definition** reported for each study. For example, `CRA-Dual` combines the business-and-guarantor transformer, GAM-24, and the study's financial inputs. The [credit-model guide](/research/credit-models) explains these components.
+Compare results using the **evaluated model configuration**, **study population**, and **calculation definition** reported for each study. The FET-Dual architecture study combines business-and-guarantor event representations with an additive credit model and selected interactions. The separate current GAM-24 reference scorecard starts from 24 supplied health scores and has no interactions. Its replay does not evaluate upstream representation learning. The [credit-model guide](/research/credit-models) identifies both configurations.
 
 ## Match the population to the question
 
@@ -72,6 +76,14 @@ Read the study's observation horizon before comparing default rates. A twelve-mo
 - **Runtime** measures a workload under specified conditions. It does not by itself establish a product response-time commitment.
 
 The [benchmark guide](/research/benchmarks) explains these measures with linked comparisons. Source methods: [RP-2026-02, credit evaluation](/whitepapers/02-financial-event-credit), [RP-2026-07, document and loss evaluation](/whitepapers/07-document-loss-models), and [RP-2026-08, agent evaluation](/whitepapers/08-borrower-state-agents).
+
+## Version the evaluation contract
+
+`research-methods-v2` fixes the scoring units and formulas for the lifecycle and extension studies. The linked protocols are normative reference definitions. Reported study summaries stay associated with their evaluated setting. Each run has its own identifier and records the protocol version, exact model revisions, feature cutoff, eligible row IDs, target rule, split, prompts/tools, threshold rule, numerator and denominator, uncertainty method, and execution budget.
+
+Use the [all-applicant protocol](/whitepapers/07-document-loss-models#selection-adjusted-default-estimation), [investigation protocol](/whitepapers/05-monitoring-investigation#5-investigation-benchmark-results), [workflow protocol](/whitepapers/08-borrower-state-agents#workflow-reliability), [network/transfer protocol](/whitepapers/09-private-collaboration-transfer#consortium-size-results), and [adaptive protocol](/whitepapers/10-adaptive-defense-recourse#adaptive-fraud-as-a-changing-distribution). Credit-only, all-applicant, embedded, Canadian reference, and consortium configurations are distinct evaluation IDs.
+
+The cohort comparison is retrospective. Twelve-month training and tuning outcomes can mature after early test assessment dates without making those labels test features. An as-of deployment result instead needs a walk-forward freeze using only labels available at each deployment date. Independently define targets for rejected applicants under the reference facility; evaluating a model against its own imputed labels would be circular.
 
 ## Interpret model comparisons
 
@@ -96,11 +108,11 @@ For example, the [credit supplement](/research/resources/credit-results#calibrat
 **Decile calibration calculation**
 
 $$
-\mathrm{ECE}_{\mathrm{decile}} = \frac{\sum_{b=1}^{10} n_b g_b}{\sum_{b=1}^{10} n_b} \approx 0.000763
+\mathrm{ECE}_{\mathrm{decile}} = \frac{\sum_{b=1}^{10} n_b g_b}{\sum_{b=1}^{10} n_b} \approx 0.001815292
 $$
 
-Here, $n_b$ is the number of deals in a decile and $g_b$ is its published absolute calibration gap. Multiply each decile's deal count by its gap, sum those products, and divide by 40,508.
+Here, $n_b$ is the number of deals in a decile and $g_b$ is its unrounded absolute calibration gap on the probability scale. Multiply each decile's deal count by its gap, sum those products, and divide by 40,508.
 
 </div>
 
-This calculation uses the rounded decile gaps shown on the supplement page. It checks that table's aggregation; the credit benchmark's overall ECE of **0.006** is a separately reported summary. Aggregate tables support aggregate recalculation. Model fitting and prediction-level metrics use the inputs and configuration specified by the relevant method.
+The calculation uses unrounded mean predictions and observed rates from the same scorecard records. Ten equal-count bins give **0.001815292 ECE**; ten fixed equal-width probability bins give **0.002247559 ECE**. The displayed table rounds only for presentation. Both estimators, AUROC, KS, average precision, and Brier use the same credit-eligible population and result version.

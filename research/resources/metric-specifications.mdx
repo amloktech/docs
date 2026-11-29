@@ -16,7 +16,7 @@ The tables preserve assessment identity, time, evidence coverage, and outcome sc
 
 | Table Name | Rows | Primary Keys | Catalog Tiers &amp; Epistemic Masking |
 | --- | --- | --- | --- |
-| 01. entities_kyb | 193,675 | (tenant_id, borrower_id) | ISED/REQ formation age, account-owner match, Layer-1 UBO DAG (98.4%) |
+| 01. entities_kyb | 193,675 cohort-scoped business rows | (cohort_id, tenant_id, borrower_id) | ISED/REQ formation age, account-owner match, Layer-1 UBO DAG (98.4%) |
 | 02. deals_assessments | 275,019 | (tenant_id, assessment_id, as_of_ts) | 12-bit mask, baseline_id, history_tier (0,1,2), 5 Data quality metrics |
 | 03. canonical_events_1_4b | 1,424,598,420 | (shard_id, assessment_id, surface, ts) | bank_cashflow (100%) + card_activity (62.4%); 327 cats -&gt; 12,805 attrs |
 | 04. person_guarantor_ledgers | 210,115 | (assessment_id, person_id) | 76.4% deals: 16 pure person + 51 dual metrics (Affordability/Stability) |
@@ -44,9 +44,65 @@ The evidence mask $m$ is one only when the required source modality is supported
 
 </div>
 
+## Calculation version and domain policies
+
+All 184 expressions on this page use **`research-financial-v2`**, effective November 29, 2026. These definitions resolve the calculation ambiguities described here. They do not change the [canonical product API](/api-reference/overview) or imply that historical model evaluations were rerun. Record the key and calculation version together. The [taxonomy dictionary](/research/resources/metric-taxonomy) uses the same expressions.
+
+`W` is an explicitly selected half-open observation interval `(t_start, t_0]`; record its dates, currency, source scope, and coverage mask. A point-in-time balance uses `t_0`; a forward quantity uses its named forecast horizon. Compare periods only with compatible coverage. Missing inputs return `NULL` with a reason. Unqualified `std` and `std_m` denote sample standard deviation in this research version and need at least two supported observations; means and quantiles need a nonempty supported sample. Monthly statistics use complete supported months. Empty evidence never supplies a zero denominator or zero risk. An observed, completely covered interval with no qualifying events can supply a genuine zero count or sum.
+
+### Signed operating cash and supported capital expenditure
+
+`OperatingCashEffects(W)` contains unique settled cash effects within the assessed consolidated account scope, identified by economic cash-event ID. It includes direct operating sales, expenses, taxes, and financial fees; customer refunds and chargeback debits; and supported recoveries or reversals of those operating payments. A linked reversal inherits the original payment's operating classification and retains its own cash sign. Purchase refunds, fee refunds, and tax recoveries increase cash only when their original operating classification is supported. Deposit returns, financing receipts, and unlinked reversals do not become operating revenue by assumption.
+
+A deposit with category `transfer.processor_payout` enters the set only when `MatchedOperatingPayout(j)` is true. Matching is a predicate supported by the reconciled payout, not another category key. Use the actual settled net deposit for cash: sales, refunds, fees, and reserve movements already embedded in that deposit remain reconciliation components and do not create additional cash effects. A separate actual bank debit or credit counts once. Keep unsupported operating classification as unresolved evidence, with an incomplete mask for an aggregate requiring it. `operating_receipt_count` counts the positive cash effects in this same set; it does not count every underlying card sale as another bank receipt.
+
+Thus a CAD 1,000 sale and CAD 1,000 customer refund produce zero operating net cash flow. A processor's CAD 880 deposit after CAD 1,000 sales, CAD 100 refunds, and CAD 20 fees contributes CAD 880, with no second subtraction of the embedded CAD 120.
+
+`SupportedCapExCashEffects(W)` contains unique negative cash effects supported as capital expenditure: equipment, vehicles, real estate, leasehold improvements, hardware, capitalized software, and intellectual property. The matching `investing.acquisition` leaves are eligible only with that accounting support; `other` requires an explicit supported CapEx classification. Security purchases, term deposits, loans advanced, and business acquisitions are excluded from this CapEx measure. Capital expenditure recoveries are separately disclosed; this definition deducts gross cash CapEx. CAD 100,000 operating cash and a CAD 60,000 securities purchase with no CapEx therefore give CAD 100,000 free cash flow.
+
+### Revenue and guarantee allocations
+
+`CorroboratedRevenue(W)` is a set of uniquely identified, supported nonnegative revenue receipt amounts on the declared cash basis. `IncludedAmount_r` is the amount actually included. `SupportedExcludedOverlap_r` is the union of supported invalid or duplicated amount slices of that same record, bounded between zero and `IncludedAmount_r`. Credit notes and customer refunds remain separately linked adjustments; they cannot be subtracted twice as both exclusions and refunds. Circularity alone is a risk signal, not a supported invalidity finding. An unrelated treasury loop never reduces verified revenue.
+
+`G_unique` contains distinct documented guarantees. `LimitRemaining_g` is the enforceable monetary limit remaining for the assessed obligation after documented prior allocations; an explicitly documented unlimited guarantee has an infinite contractual limit. Missing limits or enforceability evidence produce unsupported coverage. `AllocatedCollectibleSupport_g` is nonnegative supported collectible wealth and stressed residual income allocated to this guarantee. Allocate overlapping assets, income, and other obligations once across all guarantees from the same guarantor; a shared asset cannot support two contributions simultaneously. Each guarantee contributes the lesser of its remaining limit and allocated collectible support, and aggregate coverage is capped at assessed positive exposure. A CAD 10,000 limited guarantee therefore covers at most 10% of CAD 100,000 exposure.
+
+### Receivables, inventory, and debt identities
+
+For each trade invoice `r`, partition its supported outstanding balance into amount slices. Remove the **union** of overdue, related-party, contra, and disputed ineligible slices once. Full-invoice exclusions cover the full balance; partial disputes and credits cover only their supported portions. The residual `EligibleBalance_r` is nonnegative. Apply concentration limits to the surviving debtor balances, allocating each concentration reduction once and proportionally across that debtor's remaining invoices. `AllowedBalanceAfterConcentration(r)` lies between zero and `EligibleBalance_r`. Concentration limits are explicit scenario inputs. An invoice that is both overdue and related-party is never deducted twice.
+
+Owned inventory begins with current supported carrying balances, after already-booked write-downs. Exclude the remaining carrying balance of ineligible or fully expired lots once; subtract any additional supported partial expiry impairment only to the extent not already booked or excluded. The nonnegative result is `I_eligible`. Apply the inventory haircut to this result. Paid-but-unfulfilled and priority deductions use identified residual claims, net of amounts already excluded from collateral, and are allocated once across the AR and inventory pool. The collateral scenario uses `max(0, 0.85 * eligible_receivables + (1-h_0) * I_eligible - V_unfulfilled_residual - T_priority_residual)`, with `0 <= h_0 <= 1`. Here `V_gross_eligible_collateral = eligible_receivables + I_eligible`, and `V_collateral_realizable_post_haircut` is this scenario's final nonnegative realizable amount on the same scope. This ordering gives CAD 50 for owned inventory 200, expired inventory 100, and a 50% haircut; fully expired inventory gives zero. Already-booked expiry losses are not deducted again.
+
+`UniqueScheduledPayments(F; W; Replacements)` unions records by `(facility_id, installment_id, due_date)` before summing principal, interest, and mandatory fees in `W`. Select the latest supported schedule version available at the assessment cutoff; conflicting records make the affected total unsupported. Distinct facilities with equal CAD 1,000 payments total CAD 2,000. A refinance removes only explicitly mapped future payments superseded from its effective date, includes the payoff obligation once, and adds the replacement schedule. A proposed facility alone does not establish repayment or replacement. Existing, proposed, and total payments use the same dates and assessed currency.
+
+### Receipt timing, settlement, and shock episodes
+
+`MatchedCashAllocations(W)` contains supported positive allocations from captured sales to bank receipts settled within `W`. An allocation has a unique sale ID, receipt ID, allocation ID, amount, and nonnegative capture-to-bank delay in calendar days. Allocation sums cannot exceed either sale amount or receipt amount. Both the settlement-delay numerator and denominator use these same allocations; unmatched amounts are excluded and their coverage is disclosed separately. CAD 100 matched after five days plus CAD 100 unmatched yields five days, not 2.5 days.
+
+Circular receipt dispersion uses the angles in equation 1.6 of [RP-2026-01](/whitepapers/01-transaction-reconciliation). Require at least three distinct supported receipt dates. Clip the resultant length to `[0,1]` only for floating-point roundoff within `1e-12`; a larger domain violation is an error. A resultant at or below `1e-12` returns `NULL_UNBOUNDED`, since the logarithm has no finite dispersion at zero. The two-date month-boundary illustration explains geometry but does not meet this publication minimum.
+
+For each income stream, freeze `FrozenExpectedNextDue_s` from the forecast made immediately after its last observed qualifying receipt. Subtract the explicitly configured nonnegative `GraceDays_s`; grace may be zero only when explicitly configured. Do not move the expected due date forward merely because no new payment arrives. Missing forecast or grace makes the stream unsupported. The overall interruption measure requires all included streams to be supported.
+
+A cash-shock start requires 60 preceding consecutive covered daily balances, a positive median, and no open episode. On the first day below `max(B_floor, Med_60_pre - 2.5 * MAD_60_pre)`, freeze that median as `B_ref_k`. Keep the account scope and currency comparable throughout. Recovery is the **completion day** of five consecutive covered days at or above `0.90 * B_ref_k`; the baseline never drifts during the episode. Missing days break a recovery run. Start no overlapping episode, and do not start another on the recovery day. An open episode has `d_rec_k = infinity` internally and a null published recovery duration. Counts include episodes starting in `W`; the latest such episode defines `balance_recovery_days`. No eligible history means unsupported shock metrics, not zero shocks. Carry pre-window episode state so the first day of a requested window does not create a duplicate start.
+
+### Research and product correspondence
+
+The shared keys below identify related concepts, but these research expressions are not substitutes for the product's calculation versions. See the [product data model](/data-model/start-here) for the current contract and coverage requirements.
+
+| Metric | `research-financial-v2` | Product convention |
+| --- | --- | --- |
+| `cashflow_volatility` | Sample SD / median absolute monthly cash flow; at least two complete months | Population SD / absolute mean monthly cash flow |
+| `receivables_days`, `payables_days`, `inventory_days` | Closing balance times period days / period flow | Average balance times period days / period flow |
+| `receipt_day_of_month_stddev` | Circular dispersion with the stated domain guard | Linear day-of-month population dispersion |
+| `balance_stddev` | Sample SD of supported daily balances, at least two days | Population SD with product minimum coverage |
+| `cash_shock_count`, `unrecovered_cash_shock_count` | Nonoverlapping median/MAD episodes | Nonoverlapping one-day drops of at least 20% |
+| `balance_recovery_days` | Five-day recovery completed against frozen pre-shock median | First return to pre-shock closing balance |
+| `debt_to_operating_receipts` | Annualize 90-365 complete consecutive observed days | Complete observed trailing-twelve-month receipts |
+
+For example, opening AR 100, closing AR 300, period sales 1,000, and 30 days give six days on an average-balance convention and nine days on the research closing-balance convention. A receipt expected on day 10 with two grace days is three days interrupted at day 15. A balance that remains at 50 after a pre-shock median of 100 never recovers merely because a later rolling median falls to 50.
+
 ## Complete metric dictionary
 
-All 184 metric definitions are visible below. The expression text preserves the specification's operators, conditions, and missing-data qualifications.
+All 184 metric definitions are visible below. The expressions apply the `research-financial-v2` policies above, including the definitions of named sets and missing-data guards.
 
 ### Identity and verification
 
@@ -98,7 +154,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [ratio].
 
-<code>{"min( 1.0, Div+( sum_{g in G_doc} max(0, kappa_liq*Cash_g + sum_{m=1..12} StressResid_{g,m}), E_assessed ) )"}</code>
+<code>{"Div+( min(E_assessed, sum_{g in G_unique} min(LimitRemaining_g, AllocatedCollectibleSupport_g)), E_assessed )"}</code>
 
 </div>
 
@@ -140,7 +196,7 @@ Scope and unit: business, person [currency].
 
 Scope and unit: business, person [currency].
 
-<code>{"sum_{a_j > 0} a_j * I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+<code>{"sum_{j in OperatingCashEffects(W) : a_j > 0} a_j"}</code>
 
 </div>
 
@@ -150,7 +206,7 @@ Scope and unit: business, person [currency].
 
 Scope and unit: business, person [currency].
 
-<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.* union tax.* union financial.fee.*)"}</code>
+<code>{"sum_{j in OperatingCashEffects(W) : a_j < 0} |a_j|"}</code>
 
 </div>
 
@@ -200,7 +256,7 @@ Scope and unit: business, person [ratio].
 
 Scope and unit: business, person [ratio].
 
-<code>{"Div+( std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) )"}</code>
+<code>{"Div+( sample_std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) ) [at least 2 complete months]"}</code>
 
 </div>
 
@@ -304,7 +360,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"Rev_corroborated(W) - circular_flow_amount(W)"}</code>
+<code>{"sum_{r in CorroboratedRevenue(W)} (IncludedAmount_r - SupportedExcludedOverlap_r)"}</code>
 
 </div>
 
@@ -486,7 +542,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"operating_net_cash_flow - sum_{a_j<0} |a_j|*I(c_j in investing.acquisition.*)"}</code>
+<code>{"operating_net_cash_flow - sum_{j in SupportedCapExCashEffects(W)} |a_j|"}</code>
 
 </div>
 
@@ -712,7 +768,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"sum_{f in F_existing} (ContractualPrincipal_f(W) + Interest_f(W) + MandatoryFees_f(W))"}</code>
+<code>{"sum_{p in UniqueScheduledPayments(F_existing; W)} (Principal_p + Interest_p + MandatoryFees_p)"}</code>
 
 </div>
 
@@ -722,7 +778,7 @@ Scope and unit: business [currency].
 
 Scope and unit: business [currency].
 
-<code>{"AmortizationSchedulePayment(A_proposed, r_proposed, Term, W) + MandatoryFees_prop(W)"}</code>
+<code>{"sum_{p in UniqueScheduledPayments(F_proposed; W)} (Principal_p + Interest_p + MandatoryFees_p)"}</code>
 
 </div>
 
@@ -732,7 +788,7 @@ Scope and unit: business [currency].
 
 Scope and unit: business [currency].
 
-<code>{"DeduplicatedUnion( existing_debt_service, proposed_debt_service )"}</code>
+<code>{"sum_{p in UniqueScheduledPayments(F_existing union F_proposed; W; Replacements)} (Principal_p + Interest_p + MandatoryFees_p)"}</code>
 
 </div>
 
@@ -866,7 +922,7 @@ Scope and unit: business, person [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"AR_trade - AR_90_plus - AR_related_party - AR_contra - ConcentrationExcess - OpenDisputeExposure"}</code>
+<code>{"sum_{r in TradeInvoices(t_0)} AllowedBalanceAfterConcentration(r)"}</code>
 
 </div>
 
@@ -1062,7 +1118,7 @@ Scope and unit: person [days].
 
 Scope and unit: person [days].
 
-<code>{"max_{s in IncomeStreams} max( 0, floor(t_0 - t_hat_{s,next}^{Hawkes}) )"}</code>
+<code>{"max_{s in IncomeStreams} max(0, floor(t_0 - FrozenExpectedNextDue_s - GraceDays_s))"}</code>
 
 </div>
 
@@ -1268,7 +1324,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [days].
 
-<code>{"Div+( sum_{(sale_p, bank_b) in Matched} Amount_p * (t_b - t_capture_p), sum_p Amount_p )"}</code>
+<code>{"Div+( sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m * DelayDays_m, sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m )"}</code>
 
 </div>
 
@@ -1530,7 +1586,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma)  s.t.  sum_{gamma ni e} f(gamma) <= |a_e|"}</code>
+<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma) s.t. sum_{gamma ni e} f(gamma) <= |a_e| [chronological return-path turnover; no intermediate borrower visit; not unique principal]"}</code>
 
 </div>
 
@@ -1604,7 +1660,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [count].
 
-<code>{"sum_{a_j > 0} I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+<code>{"|{ j in OperatingCashEffects(W) : a_j > 0 }|"}</code>
 
 </div>
 
@@ -1746,7 +1802,7 @@ Scope and unit: business [days].
 
 Scope and unit: business [days].
 
-<code>{"(30.4375 / (2*pi)) * sqrt( -2 * ln(R_bar_vonMises) )"}</code>
+<code>{"(30.4375 / (2*pi)) * sqrt(-2 * ln(clip(R_bar_vonMises, 0, 1))) [at least 3 distinct receipt dates; R <= 1e-12: NULL_UNBOUNDED]"}</code>
 
 </div>
 
@@ -1810,7 +1866,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"sqrt( (1 / (|D_cov| - 1)) * sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 )"}</code>
+<code>{"sqrt(sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 / (|D_cov| - 1)) [|D_cov| >= 2; complete comparable balances]"}</code>
 
 </div>
 
@@ -1870,7 +1926,7 @@ Scope and unit: business [currency].
 
 Scope and unit: business [count].
 
-<code>{"|{ k : B_cons(d_start_k) < max(B_floor, Med_60d(B) - 2.5*MAD_60d(B)) }|"}</code>
+<code>{"|{ k in NonoverlappingCashShockEpisodes : d_start_k in W }|"}</code>
 
 </div>
 
@@ -1880,7 +1936,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [days].
 
-<code>{"(d_rec_K - d_start_K) where B_cons(d..d+4) >= 0.90*Med_60d(B_pre)"}</code>
+<code>{"d_rec_K - d_start_K [K = latest episode starting in W; five-day recovery completion against frozen positive B_ref_K; NULL if absent or open]"}</code>
 
 </div>
 
@@ -1890,7 +1946,7 @@ Scope and unit: business [days].
 
 Scope and unit: business [count].
 
-<code>{"|{ k : d_rec_k == infinity as of t_0 }|"}</code>
+<code>{"|{ k in NonoverlappingCashShockEpisodes : d_start_k in W and d_rec_k > t_0 }|"}</code>
 
 </div>
 
@@ -1934,7 +1990,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [ratio].
 
-<code>{"Div+( total_debt, AnnualizedOperatingReceipts )"}</code>
+<code>{"Div+( total_debt, (365 / |W|_days) * operating_cash_inflows(W) ) [90 to 365 complete consecutive days; annualized research convention]"}</code>
 
 </div>
 
@@ -1959,8 +2015,16 @@ The catalog combines 12,805 bank/card window attributes with 150 cross-system at
 **1.4 - Prefix moments and interval dispersion**
 
 $$
-\begin{aligned}S_{1,k}&=\sum_{m=1}^{k}x_m,\\M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}.\end{aligned}
+\begin{aligned}
+S_{1,k}&=S_{1,k-1}+x_k,\quad \bar x_k=\bar x_{k-1}+(x_k-\bar x_{k-1})/k,\\
+M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\
+n&=b-a,\quad \bar x_{(a,b]}=(b\bar x_b-a\bar x_a)/n,\\
+\Delta_{ab}&=\frac{an}{b}(\bar x_a-\bar x_{(a,b]})^2,\\
+\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{n-1}},\quad n\ge2.
+\end{aligned}
 $$
+
+Initialize `S_1,0 = M_2,0 = mean_0 = 0`. For `a = 0`, set `Delta_ab = 0`. The displayed subtraction is the inverse of combining two centered-moment states. In floating-point arithmetic, clamp a negative residual moment to zero only when its magnitude is at most `1e-12 * max(1, abs(M_2,b), abs(M_2,a), abs(Delta_ab))`; a larger negative residual requires recomputing the interval from its observations or returning a numerical-error state. Do not silently take the square root of a materially negative value. Two supported observations are the minimum for sample SD.
 
 The correction $\Delta_{ab}$ aligns the prefix means when forming an interval moment. The interval needs enough observations for the sample-variance denominator. See [transaction classification](/whitepapers/01-transaction-reconciliation) for the expanded prefix-statistic treatment.
 
@@ -1980,16 +2044,18 @@ The five intervals are `[0, 7d]`, `(7, 30d]`, `(30, 90d]`, `(90, 180d]`, and `(1
 
 ## Component removal comparison
 
-These rows report changes after removing one component from the reference configuration. Credit AUROC, fraud precision at 65% recall, capacity forecast error and breach rate, and agent F1 describe different endpoints. Read each column in its own units.
+These rows belong to the historical **`architecture-ablation-v1`** comparison and retain its full CRA-Dual architecture and component-removal configurations. They are separate from **`gam24-reference-2026-11-29`**, which replays a standalone scorecard from supplied dimension-health scores. The historical ECE of 0.006 retains its source estimator, which is not specified in this table; it is not the current reference scorecard's equal-count decile ECE of **0.001815292**. See the [current credit result and estimator definitions](/research/resources/credit-results).
 
-| Single-Component Ablation from CRA-Dual | Full PD AUROC | Fraud Prec @65% (FP) | CBL WAPE / Breach | Agent F1 | Primary Impact |
+Credit AUROC, fraud precision at 65% recall, case-weighted subgroup capacity WAPE and breach rate, and agent F1 describe different endpoints. Read each column in its own units; this historical table does not imply that the corrected financial definitions were used in a new experimental run.
+
+| Single-Component Ablation from CRA-Dual | Full PD AUROC | Fraud Prec @65% (FP) | CBL case-weighted subgroup WAPE / Breach | Agent F1 | Primary Impact |
 | --- | --- | --- | --- | --- | --- |
-| Full CRA-Dual (100% of 13,535 Catalog) | 0.876 | 0.655 (254 FP) | 14.8% / 8.5% | 86.8% | ECE 0.006; +1.9% Bias; 0% Stale FP |
+| Full CRA-Dual (architecture-ablation-v1) | 0.876 | 0.655 (254 FP) | 14.8% / 8.5% | 86.8% | Historical ECE 0.006; name-test FPR gap 1.9 pp; stale-feed FP 0% |
 | (-) Revert 327-Leaf TE-327 to 42-category encoder | 0.870 | 0.629 (284 FP) | 15.1% / 8.8% | 85.6% | Loses 12,805 leaf attributes |
 | (-) Remove +-3d NSF Event-Fee Pointer Head | 0.873 | 0.642 (269 FP) | 14.8% / 8.6% | 85.9% | NSF Dedup F1 drops 0.988 -&gt; 0.584 |
 | (-) Remove Dual-Scope Guarantor Conservation | 0.869 | 0.646 (264 FP) | 14.9% / 9.1% | 85.4% | Double-counts owner draws |
 | (-) Remove 150 cross_system.* 5-Hop Forensics | 0.871 | 0.608 (311 FP) | 15.3% / 9.3% | 84.8% | Collat MAPE degrades 5.1% -&gt; 18.2% |
 | (-) Remove RP-2026-03B PayFac Unbundling &amp; SVVI | 0.864 | 0.579 (350 FP) | 16.0% / 10.9% | 84.9% | True HHI MAPE degrades 5.8% -&gt; 19.4% |
 | (-) Remove Scope-Intersection Monitoring Rule | 0.876 | 0.655 (254 FP) | 14.8% / 8.5% | 83.1% | 18.9% false alerts on OAuth drops |
-| (-) Remove evidence-grounded investigation Redaction &amp; Brier Gate | 0.876 | 0.489 (504 FP) | 14.8% / 8.5% | 81.5% | Name Bias jumps +1.9% -&gt; +26.8%! |
+| (-) Remove evidence-grounded investigation Redaction &amp; Brier Gate | 0.876 | 0.489 (504 FP) | 14.8% / 8.5% | 81.5% | Name-test FPR gap rises 1.9 pp -&gt; 26.8 pp |
 

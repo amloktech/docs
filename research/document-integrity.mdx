@@ -5,6 +5,8 @@ sidebarTitle: "Document integrity"
 keywords: ["AMLOK research", "document forensics", "reject inference", "LGD", "EAD", "RAROC"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 AMLOK's document research connects extracted facts to evidence about their integrity. You can read a number correctly while missing inconsistent totals, changed account details or unsupported claims. You also need to know whether the population used to train a model resembles the applicants you will assess.
@@ -22,8 +24,8 @@ The question is **whether combined document checks detect tampering while avoidi
 | Tampering F1 | 0.638 | 0.948 | **+0.310 F1 points** |
 | False-positive rate | 4.1% | 0.4% | **3.7 percentage points lower** |
 
-
 </div>
+
 The combined method achieves a better balance of precision and recall, with fewer unaltered documents flagged in this test. F1 does not measure whether every extracted field is correct, and these results do not certify an individual document as authentic. Sources: [RP-2026-07, Figure 7.1A](/whitepapers/07-document-loss-models) and [RS-2026-06, document benchmarks, B5:C9](/research/resources/lifecycle-results).
 
 ## Preserve where each fact came from
@@ -47,9 +49,29 @@ Document text remains untrusted input. Instructions written inside an invoice or
 
 Historical loan outcomes usually cover borrowers who received credit. If a lender rejected other applicants, you do not observe how they would have performed under the same facility. A model trained only on funded cases can be poorly calibrated for the full applicant population.
 
-RP-2026-07 studies this selection problem using a stated 275,019 funded cases and 118,400 declined or unfunded applications. Its proposed correction combines a model of who receives credit, weights that account for selection, and a model of the selection process. [Source: RP-2026-07, selection-bias method and corpus manifest](/whitepapers/07-document-loss-models).
+RP-2026-07 studies this selection problem using a stated 275,019 funded cases and 118,400 declined or unfunded applications. Its corrected augmented-loss objective combines a model of outcome observation with a parameter-dependent conditional loss. Fit nuisance models on separate borrower folds and use the stated overlap and missing-at-random assumptions. [Source: RP-2026-07, selection-bias method and corpus manifest](/whitepapers/07-document-loss-models).
 
-This approach depends on assumptions about the acceptance process and available evidence. Rejected applicants do not acquire observed repayment outcomes merely because the model estimates them. Keep the funded-deal and rejected-application populations distinct when reading the selection-bias results. See [datasets and scope](/research/datasets).
+Define the reference facility and independently specified outcome for every eligible applicant. A score cannot serve as its own evaluation label. Keep funded and rejected eligibility counts separate, and use the retrospective temporal protocol below for the reported comparison. See [datasets and scope](/research/datasets).
+
+<EvaluationProtocol kind="applicant" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT applicant */}
+<Visibility for="agents">
+
+### All-applicant target and time protocol
+
+The all-applicant reference endpoint uses all 59,009 applications with complete 365-day reference outcomes: 41,250 funded and 17,759 rejected. It predicts the credit-default cause with fraud retained as a separate competing cause. This differs from the 40,508-case credit-only benchmark that excludes fraud.
+
+| Element | Normative definition |
+| --- | --- |
+| Credit target | For application i, define Y_i(p) as first qualifying credit default within 365 days of the index assessment under reference facility p recorded for that application at the index date: product, amount, rate, term, and repayment schedule. Hold that facility fixed across the compared models and apply the same target rule to funded and rejected cases. Generate or observe this target independently of the model being evaluated; its own imputed PD is never the evaluation label. |
+| Eligibility and fraud | Use mutually exclusive endpoint labels with confirmed fraud taking precedence over credit default. Set Y_credit = 1 only for a qualifying nonfraud credit default; fraud and performing cases have Y_credit = 0. The 742 known funded fraud cases remain in the 59,009 denominator as competing-cause negatives. No additional rejected fraud count is assumed. Both model rows use the same independent reference outcomes and all 59,009 rows. A credit-only exclusion, combined default-or-fraud target, or incomplete-follow-up analysis is a separately named endpoint with its own denominator; incomplete follow-up is censored, not labeled zero. |
+| Retrospective split | Freeze borrower-disjoint training, tuning, and test membership; features stop at each assessment cutoff. Training and tuning labels may mature after early test assessment dates in this retrospective design. Model and calibrator are frozen before test outcomes are scored; no claim of availability at the earliest test date follows. |
+| Prospective alternative | For a walk-forward result, freeze the model and calibrator at each deployment date using only labels already matured on that date. Fit transforms and selection models on the same permissible past data. Report this as a separate evaluation version. |
+| Ranking and bias | AUROC gives half credit to positive-negative score ties. Make ten ascending-PD bins with a stable application-ID tie break and include their counts in the result record. Decile bias = 100 × (mean predicted PD - observed default fraction), in percentage points. A D9-D10 summary pools their counts; it is not an unweighted mean when sizes differ. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT applicant */}
 
 ## Assess changes before funding
 
@@ -73,7 +95,7 @@ $$
 
 </div>
 
-RP-2026-07 studies loss severity with collateral and guarantee evidence and models potential increases in revolving exposure. It then considers whether proposed credit terms meet a required return after accounting for risk. Those are research calculations, not AMLOK product prices or a customer-specific lending recommendation. [Source: RP-2026-07, loss and risk-adjusted pricing method](/whitepapers/07-document-loss-models).
+RP-2026-07 studies loss severity with collateral and guarantee evidence and models potential increases in revolving exposure. It then considers whether proposed credit terms meet a required return after accounting for risk. The return calculation uses one-year interest and fees less funding, operations, and expected loss, divided by positive economic capital in CAD. Term and revolving products use their own balance schedules; original principal times spread is only a constant-balance special case. Those are research calculations, not AMLOK product prices or a customer-specific lending recommendation. [Source: RP-2026-07, loss and risk-adjusted pricing method](/whitepapers/07-document-loss-models).
 
 ## What the study reports
 
@@ -88,7 +110,7 @@ The selected document-extraction model with forensic checks reports 0.948 F1 at 
 
 Compare the reported ability to detect altered documents and the false alarms each method creates.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-07 Figure 7.1A labels F1 and false-positive rates for tampered bank-statement and tax-document detection. RS-2026-06 supplies the matching aggregate values.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Document tampering classification. The proxy is a feature-defined metadata/layout comparator, not a measured claim about a named vendor. F1 and false-positive rates retain their separate denominators; the document paper defines the scoring contract.
 
 The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
@@ -97,8 +119,8 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 | OCR + checksum rules | 0.512 | 0.068 |
 | PDF metadata rules | 0.638 | 0.041 |
 | Zero-shot vision model | 0.741 | 0.054 |
-| Commercial-method proxy | 0.842 | 0.019 |
-| Document-layout model + four-channel forensics | 0.948 | 0.004 |
+| Metadata and layout reference proxy | 0.842 | 0.019 |
+| AMLOK document-layout model + four-channel forensics | 0.948 | 0.004 |
 
 **Measure definitions**
 
@@ -117,7 +139,7 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 </Visibility>
 {/* END LAB CHART DATA document-forensics */}
 
-For its assessment of changed evidence before funding, the source table reports **89.4% precision and 86.2% recall**. Precision asks how many flagged cases are positive under the study labels; recall asks how many positive cases are detected. The paper's prose uses the 89.4% figure inconsistently, so the explicit table pair is retained here. [Source: RS-2026-06, worksheet `01_WP07_Forensics_RAROC`, row 12](/research/resources/lifecycle-results).
+For its assessment of changed evidence before funding, the source table reports **89.4% precision and 86.2% recall**. Precision asks how many flagged cases are positive under the study labels; recall asks how many positive cases are detected. The precision and recall values describe different denominators and are retained as separate measures. [Source: RS-2026-06, worksheet `01_WP07_Forensics_RAROC`, row 12](/research/resources/lifecycle-results).
 
 The paper also reports 0.881 AUROC for its all-applicant population, including declined or unfunded cases. Its loss-given-default error is reported as 0.054 on a 0-1 loss-fraction scale, or 5.4 percentage points, while exposure-at-default bias is -3.1%. You should evaluate each result with its own population and metric definition rather than combining them into one system accuracy measure. [Sources: RP-2026-07, benchmark table](/whitepapers/07-document-loss-models), and [RS-2026-06, worksheet `01_WP07_Forensics_RAROC`, rows 11-13](/research/resources/lifecycle-results).
 

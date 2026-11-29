@@ -13,16 +13,16 @@ AMLOK's lending-capacity research examines whether a business can support a prop
 
 The question is **how closely the forecast follows the cash flow a business actually realizes**. The paper evaluates 39,930 active-business cases: 12,952 with short histories and 26,978 with established histories.
 
-<div className="lab-reference-table" style={{"--lab-col-1": "\"Reference method\"", "--lab-col-2": "\"Reference weighted error\"", "--lab-col-3": "\"AMLOK supplier-stressed configuration\"", "--lab-col-4": "\"Difference\""}}>
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Reference method\"", "--lab-col-2": "\"Reference case-weighted subgroup WAPE\"", "--lab-col-3": "\"AMLOK supplier-stressed configuration\"", "--lab-col-4": "\"Difference\""}}>
 
-| Reference method | Reference weighted error | AMLOK supplier-stressed configuration | Difference |
+| Reference method | Reference case-weighted subgroup WAPE | AMLOK supplier-stressed configuration | Difference |
 | --- | ---: | ---: | --- |
 | Three-month mean + frequency rules | 26.3% | 14.8% | **11.5 percentage points lower** |
 | Industry XGBoost + gross collateral | 19.8% | 14.8% | **5.0 percentage points lower** |
 
-
 </div>
-Lower weighted absolute percentage error, or WAPE, means smaller total forecast errors relative to the magnitude of the evaluated cash flows. This is a forecast comparison, not a reduction in loan-default probability. The selected configuration combines history-specific forecasting with supplier stress; the result does not isolate one component. Source: [RP-2026-04, population routing and section 6 capacity benchmark](/whitepapers/04-lending-capacity). The collateral and debt-service results below use their own measures.
+
+The table uses **case-weighted subgroup WAPE**: `(12,952 * short-history WAPE + 26,978 * established-history WAPE) / 39,930`. Within each subgroup, WAPE is absolute forecast error divided by absolute actual cash flow. This aggregate weights subgroup rates by cases; it is not pooled WAPE. This is a forecast comparison, not a reduction in loan-default probability. The selected configuration combines history-specific forecasting with supplier stress; the result does not isolate one component. Source: [RP-2026-04, population routing and section 6 capacity benchmark](/whitepapers/04-lending-capacity). The collateral and debt-service results below use their own measures.
 
 ## Match the forecast to the available history
 
@@ -44,7 +44,7 @@ $$
 \mathrm{DSCR}=\frac{C_{\mathrm{available}}}{D_{\mathrm{existing}}+D_{\mathrm{proposed}}}
 $$
 
-`C_available` is eligible cash available for debt service in the same period. `D_existing` and `D_proposed` are existing and proposed required payments, with overlap removed. An absent or non-positive denominator does not produce a meaningful coverage ratio. [Source: RP-2026-04, `dscr` and `total_debt_service` formulas](/whitepapers/04-lending-capacity).
+`C_available` is eligible cash available for debt service in the same period. `D_existing` and `D_proposed` are existing and proposed required payments, after identified payment records are deduplicated. Equal-valued payments on different facilities remain distinct; explicit refinance mappings remove only superseded obligations and include the payoff once. An absent or non-positive denominator does not produce a meaningful coverage ratio. [Source: RP-2026-04, `dscr` and `total_debt_service` formulas](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -66,7 +66,7 @@ A calculated capacity is conditional on these inputs. You cannot interpret it as
 
 ## Adjust collateral to supported value
 
-The paper removes consigned and third-party inventory from owned collateral and studies discounts for aging, expiry and other eligibility limits. It also studies receivables exclusions for disputes, related parties, aging and concentration. [Source: RP-2026-04, collateral method and metric formulas](/whitepapers/04-lending-capacity).
+The paper removes consigned and third-party inventory from owned collateral and studies discounts for aging, expiry and other eligibility limits. It removes the union of invoice-level dispute, related-party, and aging exclusions once, then applies concentration limits. Inventory expiry exclusions and additional impairment apply to current carrying values before the haircut; already-booked losses are not subtracted again. See the [allocation rules](/research/resources/metric-specifications#receivables-inventory-and-debt-identities). [Source: RP-2026-04, collateral method and metric formulas](/whitepapers/04-lending-capacity).
 
 Its Canadian scenarios include statutory claims that can affect recoverable collateral value. You must keep those assumptions specific to the relevant jurisdiction, claim and scenario. This page describes the research treatment; it is not a determination of legal priority for a particular facility.
 
@@ -74,7 +74,7 @@ The work also considers customer retention and inventory availability. A stockou
 
 ## What the study reports
 
-RP-2026-04 reports evaluation on 39,930 active-business cases in its stated later-period cohort. The selected method reports 14.8% weighted absolute percentage error for net cash flow, compared with 26.3% for a three-month-mean baseline with frequency-based rules. The source calls those rules FFT spectral rules. This error measure compares forecast errors with the magnitude of the evaluated cash flows. [Source: RP-2026-04, capacity and collateral benchmark table](/whitepapers/04-lending-capacity).
+RP-2026-04 reports evaluation on 39,930 active-business cases in its stated later-period cohort. The selected method reports 14.8% case-weighted subgroup WAPE for net cash flow, compared with 26.3% for a three-month-mean baseline with frequency-based rules. The source calls those rules FFT spectral rules. The overall figure averages the two subgroup WAPEs using their case counts. [Source: RP-2026-04, capacity and collateral benchmark table](/whitepapers/04-lending-capacity).
 
 The paper reports a useful failure result: its uniform forecasting model performs worse on short-history businesses than on established businesses. That supports examining performance by history length instead of relying only on an overall average. [Source: RP-2026-04, uniform-model comparison](/whitepapers/04-lending-capacity).
 

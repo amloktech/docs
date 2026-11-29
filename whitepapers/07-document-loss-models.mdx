@@ -4,6 +4,8 @@ sidebarTitle: "Document and loss models"
 description: "RP-2026-07: document evidence, selection-adjusted credit risk, pre-funding refresh, and expected-loss pricing."
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
 import { ExtensionFigure } from '/snippets/whitepapers-extensions-figures.jsx';
@@ -31,7 +33,7 @@ This paper evaluates two financial tasks before extending them to evidence refre
 
 
 </div>
-Higher F1 and AUROC are better; a lower false-positive rate means fewer clean documents are flagged. The credit comparison uses **59,009 out-of-time applications**, comprising 41,250 funded and 17,759 rejected applications. The forensic rows describe the document-tampering evaluation; the wider **188,388 document-bearing deals** describe source coverage across the full study. Qwen2.5-VL-7B is the encoder's teacher, while the separately tested zero-shot vision baseline remains unnamed in the source.
+Higher F1 and AUROC are better; a lower false-positive rate means fewer clean documents are flagged. The all-applicant reference comparison uses **59,009 out-of-time applications**, comprising 41,250 funded and 17,759 rejected applications. Its 365-day credit-default endpoint retains confirmed fraud as a separate competing cause with a zero credit-default label, following the mutually exclusive cohort convention. The 742 known funded fraud cases remain in this denominator; the separate 40,508-case credit-only benchmark excludes them. The forensic rows describe the document-tampering evaluation; the wider **188,388 document-bearing deals** describe source coverage across the full study. Qwen2.5-VL-7B is the encoder's teacher, while the separately tested zero-shot vision baseline remains unnamed in the source.
 
 Sources: [RS-2026-06, document and loss comparisons](/research/resources/lifecycle-results#document-and-loss-comparisons), `01_WP07_Forensics_RAROC`, rows 6-11; [RP-2026-07](/whitepapers/07-document-loss-models), document-forensics and applicant-selection results. Each later refresh, loss, and pricing result retains its own task definition.
 
@@ -39,7 +41,7 @@ Sources: [RS-2026-06, document and loss comparisons](/research/resources/lifecyc
 
 A credit assessment depends on more than a probability-of-default score. Its documents must support the extracted facts. Its training population must reflect the applicants it will score. New obligations or changes to the proposed beneficiary can alter risk after approval. Expected loss also depends on how much is outstanding at default and how much can be recovered.
 
-This paper joins four methods: a document-layout encoder with four forensic channels; selection-adjusted estimation across funded and unfunded applicants; an evidence refresh between approval and proposed funding; and loss-given-default and exposure models for risk-adjusted pricing. The source reports document-tampering F1 of 0.948 at a 0.4% false-positive rate, all-applicant credit AUROC of 0.881, refresh precision of 0.894 with recall of 0.862, and portfolio RAROC of 19.5% under the study's pricing assumptions. Each result has its own population and metric definition. [RP-2026-07](/whitepapers/07-document-loss-models), [RS-2026-06](/research/resources/lifecycle-results).
+This paper joins four methods: a document-layout encoder with four forensic channels; cross-fitted selection-adjusted estimation across an eligible funded and unfunded applicant population; an evidence refresh between approval and proposed funding; and loss-given-default and exposure models for risk-adjusted pricing. The source reports document-tampering F1 of 0.948 at a 0.4% false-positive rate, all-applicant credit AUROC of 0.881, refresh precision of 0.894 with recall of 0.862, and portfolio RAROC of 19.5% under the study's pricing assumptions. Each result has its own population and metric definition. [RP-2026-07](/whitepapers/07-document-loss-models), [RS-2026-06](/research/resources/lifecycle-results).
 
 ## Research question and population
 
@@ -54,7 +56,7 @@ Uploaded bank statements, tax records, receivables schedules, and lease document
 | Combined applicant corpus | 393,419 | Through-the-door population |
 | Funded Cohort C | 41,250 | Funded out-of-time evaluation component |
 | Rejected out-of-time applications | 17,759 | Additional all-applicant evaluation component |
-| Combined out-of-time evaluation | 59,009 | Selection-adjusted credit comparison |
+| Combined all-applicant reference evaluation | 59,009 | Complete reference outcomes; fraud retained as a competing cause |
 
 Source: [RP-2026-07](/whitepapers/07-document-loss-models) and [RS-2026-06](/research/resources/lifecycle-results).
 
@@ -95,31 +97,51 @@ The comparison reports both F1 and false-positive rate. F1 balances precision an
 
 ## Selection-adjusted default estimation
 
-A model trained only on funded applicants learns from a population already filtered by lender policy. Applying it directly to rejected applicants can underestimate risk near or below the historical approval boundary. This paper combines an acceptance-probability model, an outcome-loss model, and a Heckman-style selection term.
-
-The doubly robust objective weights observed outcomes by their estimated probability of appearing in the funded sample. It also adds an outcome-model correction. Lender cutoff variation enters the selection model through $Z_i$. The inverse Mills ratio represents the correction associated with the modeled selection process. [RP-2026-07, section 2](/whitepapers/07-document-loss-models).
+A model trained only on funded applicants learns from a population filtered by lender policy. Selection adjustment estimates a target risk over an explicitly eligible applicant population. The method below uses missing-at-random outcome identification; it does not use an inverse Mills term or claim to solve arbitrary unobserved selection.
 
 <div className="lab-formula">
 
-**Equation 7.2 - Weighted risk and selection correction**
+**Equation 7.2 - Cross-fitted augmented expected loss**
 
 $$
 \begin{aligned}
-\mathcal L_{\mathrm{DR,IPW}}(\theta)
-&=\frac{1}{N_{\mathrm{TTD}}}\sum_{i=1}^{N_{\mathrm{TTD}}}
-\left[\frac{A_i}{\widehat\pi(\mathbf x_i,Z_i)}
-\left(\ell(y_i,f_\theta(\mathbf x_i))-\widehat m(\mathbf x_i)\right)
-+\widehat m(\mathbf x_i)\right],\\
-\lambda_{\mathrm{Mills}}(\mathbf w_i)
-&=\frac{\phi(\gamma^\top\mathbf w_i)}{\Phi(\gamma^\top\mathbf w_i)}.
+\widehat m_\theta(\mathbf v_i)
+&=\widehat q^{(-k(i))}(\mathbf v_i)\ell(1,f_\theta(\mathbf x_i))
+ +\bigl(1-\widehat q^{(-k(i))}(\mathbf v_i)\bigr)\ell(0,f_\theta(\mathbf x_i)),\\
+\mathcal L_{\mathrm{DR}}(\theta)
+&=\frac1N\sum_{i=1}^N\left[
+\widehat m_\theta(\mathbf v_i)
++\frac{A_i}{\widehat\pi^{(-k(i))}(\mathbf v_i)}
+\left\{\ell(Y_i,f_\theta(\mathbf x_i))-\widehat m_\theta(\mathbf v_i)\right\}
+\right].
 \end{aligned}
 $$
 
-$A_i$ indicates selection into the funded sample. $\widehat\pi$ estimates that selection probability, while $\widehat m$ estimates the expected loss contribution. $\phi$ and $\Phi$ are the standard normal density and cumulative distribution. The estimator addresses modeled selection; it does not create an observed repayment outcome for a loan that was never funded.
+$A_i$ indicates whether the credit outcome is observed; $\mathbf v_i$ contains pre-assessment selection and outcome covariates, including $\mathbf x_i$. For binary default, $\widehat q$ estimates $P(Y=1\mid\mathbf v)$ and $\widehat\pi$ estimates $P(A=1\mid\mathbf v)$. Fit both nuisance models without borrower fold $k(i)$, then predict that fold. The conditional loss $\widehat m_\theta$ changes whenever $\theta$ changes, even though the nuisance fits are fixed. For $A_i=0$, evaluate only the first term; do not access a missing $Y_i$ or multiply an undefined loss by zero.
 
 </div>
 
-Identification depends on overlap between the relevant applicant groups, adequate selection or outcome modeling, and defensible restrictions on any proposed instrument. In particular, a lender cutoff must affect selection without independently changing the outcome through an omitted pathway for the instrument interpretation to hold. These assumptions define how the result should be read.
+For each fixed predictor, the augmented risk is consistent if either the observation-probability model or the conditional outcome model is correct, provided $Y\perp A\mid\mathbf v$, consistency of the reference facility, and positive overlap hold. Fit the final predictor using the cross-fitted objective and evaluate it on an untouched test set. State a strictly positive overlap bound in the run manifest; if it fails, restrict and name the target population or stop. Clipping inverse weights changes the estimator and its bias, so record that as a separate version rather than retaining an exact doubly robust claim. A lender cutoff is a selection covariate here, not automatically a valid instrument. A nonignorable selection model would require a separate joint model and identification assumptions.
+
+<EvaluationProtocol kind="applicant" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT applicant */}
+<Visibility for="agents">
+
+### All-applicant target and time protocol
+
+The all-applicant reference endpoint uses all 59,009 applications with complete 365-day reference outcomes: 41,250 funded and 17,759 rejected. It predicts the credit-default cause with fraud retained as a separate competing cause. This differs from the 40,508-case credit-only benchmark that excludes fraud.
+
+| Element | Normative definition |
+| --- | --- |
+| Credit target | For application i, define Y_i(p) as first qualifying credit default within 365 days of the index assessment under reference facility p recorded for that application at the index date: product, amount, rate, term, and repayment schedule. Hold that facility fixed across the compared models and apply the same target rule to funded and rejected cases. Generate or observe this target independently of the model being evaluated; its own imputed PD is never the evaluation label. |
+| Eligibility and fraud | Use mutually exclusive endpoint labels with confirmed fraud taking precedence over credit default. Set Y_credit = 1 only for a qualifying nonfraud credit default; fraud and performing cases have Y_credit = 0. The 742 known funded fraud cases remain in the 59,009 denominator as competing-cause negatives. No additional rejected fraud count is assumed. Both model rows use the same independent reference outcomes and all 59,009 rows. A credit-only exclusion, combined default-or-fraud target, or incomplete-follow-up analysis is a separately named endpoint with its own denominator; incomplete follow-up is censored, not labeled zero. |
+| Retrospective split | Freeze borrower-disjoint training, tuning, and test membership; features stop at each assessment cutoff. Training and tuning labels may mature after early test assessment dates in this retrospective design. Model and calibrator are frozen before test outcomes are scored; no claim of availability at the earliest test date follows. |
+| Prospective alternative | For a walk-forward result, freeze the model and calibrator at each deployment date using only labels already matured on that date. Fit transforms and selection models on the same permissible past data. Report this as a separate evaluation version. |
+| Ranking and bias | AUROC gives half credit to positive-negative score ties. Make ten ascending-PD bins with a stable application-ID tie break and include their counts in the result record. Decile bias = 100 × (mean predicted PD - observed default fraction), in percentage points. A D9-D10 summary pools their counts; it is not an unweighted mean when sizes differ. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT applicant */}
 
 <ExtensionFigure figure="applicant-ranking" />
 
@@ -185,16 +207,23 @@ For borrower $i$ and product $p$, the loss estimate combines the chance and size
 
 <div className="lab-formula">
 
-**Equation 7.4b - Risk-adjusted return constraint**
+**Equation 7.4b - One-year risk-adjusted return constraint**
 
 $$
-\mathrm{RAROC}_{i,p}(A,r,T)=
-\frac{A(r-c_{\mathrm{fund}})-C_{\mathrm{op}}-\widehat{\mathrm{PD}}_{12m}^{\mathrm{DR}}\widehat{\mathrm{LGD}}_{i,p}\widehat{\mathrm{EAD}}_{i,p}(A)}
-{K_{\mathrm{econ}}(\widehat{\mathrm{PD}}_{12m}^{\mathrm{DR}},\widehat{\mathrm{LGD}}_{i,p},M_T)}
-\geq\tau_{\mathrm{hurdle}}.
+\begin{aligned}
+\mathrm{EL}_{H,p}&=\mathrm{PD}_{H,p}\,\mathrm{LGD}_{H,p}\,\mathrm{EAD}_{H,p},\\
+K_{H,p}&=\kappa_p(\mathrm{PD}_{H,p},\mathrm{LGD}_{H,p},M_p)\,\mathrm{EAD}_{H,p}>0,\\
+\mathrm{RAROC}_{H,p}
+&=\frac{I_{H,p}+F_{H,p}-C_{\mathrm{fund},H,p}-C_{\mathrm{op},H,p}-\mathrm{EL}_{H,p}}
+{K_{H,p}}\geq\tau_H,\qquad H=1\text{ year}.
+\end{aligned}
 $$
 
-The numerator subtracts funding cost, operating cost, and expected credit loss from modeled revenue. The denominator is economic capital. The source evaluates a 15% hurdle across term lending, revolving lines, receivables finance, equipment finance, and revenue-based finance. This hurdle is a study parameter, not a universal lending policy.
+Every numerator term and $K$ is in CAD over the same one-year horizon. $I$ and $F$ are contractual interest and fees before the separately modeled credit loss; principal repayments are excluded from income. Funding cost sums period-average funded balances times the period funding rate. $\kappa$ is a dimensionless, versioned economic-capital rate; its input schedule and positive bounds belong to the pricing configuration. A zero-capital case has no RAROC ratio.
+
+Use the actual amortization schedule for term and equipment loans, projected utilization for revolving lines, and purchased-receivable cash flows for receivables finance. For revenue-based contracts, separate return from principal in each contingent payment and apply the same horizon. Do not replace these schedules with original principal times a spread. Report portfolio RAROC as total net risk-adjusted income divided by total allocated economic capital, not a mean of borrower ratios.
+
+For a reference one-year constant-balance facility, interest CAD 8,000, fees CAD 0, funding cost CAD 4,000, operating cost CAD 1,000, PD 2%, LGD 40%, and EAD CAD 100,000 give expected loss CAD 800. With $\kappa=10\%$, capital is CAD 10,000 and RAROC is 22%. This passes a 15% reference hurdle. The separate 19.5% portfolio scorecard uses its own portfolio assumptions; it is not derived from this facility example.
 
 </div>
 
@@ -225,4 +254,5 @@ You can follow the foundations in [transaction evidence](/whitepapers/01-transac
 
 - [RP-2026-07 - Document integrity, applicant selection, and loss estimation](/whitepapers/07-document-loss-models): methods, equations 7.1-7.4, Figures 7.1-7.2, and benchmark definitions.
 - [RS-2026-06 - Document and agent evaluation results](/research/resources/lifecycle-results): document, applicant, refresh, loss, and return aggregates.
+- [Chakrabortty et al., M-estimation with missing outcomes](https://arxiv.org/abs/1911.11345): parameter-dependent augmented risk and missing-at-random identification.
 - [Research: document integrity](/research/document-integrity): research overview and related evidence.

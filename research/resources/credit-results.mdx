@@ -1,58 +1,131 @@
 ---
 title: "Credit discrimination and calibration results"
 sidebarTitle: "Credit results"
-description: "RS-2026-03: complete data tables, definitions, and formulas on this page."
+description: "RS-2026-03: canonical reference-scorecard metrics, calibration deciles, and a defined unit-exposure policy scenario."
 ---
-
-import { SupplementRecords, SupplementLines } from '/snippets/research-supplement-data.jsx';
-import { PaperBars } from '/snippets/whitepaper-figures.jsx';
 
 **RS-2026-03** · [Research library](/research/library)
 
-Inspect every credit-benchmark column and every calibration decile for the non-fraud Cohort C population.
-
-All values are shown below. Rates are fractions unless the field states another unit.
-
-**Read the comparison:** CRA-Business, CRA-Network, and CRA-Dual are AMLOK configurations. The other five rows are comparison methods, including a ledger-tuned Llama model and a TabPFN ensemble. Compare the same metric column across rows; for the plain-language differences, see [financial benchmarks](/research/model-benchmarks).
+The current result is **GAM-24 reference scorecard**, identifier `gam24-reference-2026-11-29`. It maps 24 supplied health scores to probabilities for **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**. The full Cohort C contains 41,250 assessments; its 742 confirmed-fraud cases are excluded from this credit evaluation.
 
 ## Credit benchmarks
 
-The twelve-month credit benchmark contains 40,508 non-fraud deals and 2,558 defaults. AUROC, precision-recall area, KS, Brier score, ECE, approval share, and loss rate retain their source definitions. All numbers are stored on a 0-1 scale. A lower Brier score, calibration error, or loss rate is better; higher discrimination and approval share are better under the specified comparison.
+Every current metric and decile on this page uses the same recorded probabilities. AUROC and KS measure discrimination; average precision and trapezoidal precision-recall area use distinct integration rules. Lower Brier and calibration error are better. Fractions are on a 0-1 scale.
 
-**8 records.**
+{/* BEGIN CANONICAL CREDIT METRICS */}
 
-<SupplementRecords columns={["Credit_PD_Model","Era","OOT_AUROC","PR_AUC","KS_Stat","Brier_Score","ECE","Approval_at_4_5pct_Loss","Loss_at_70pct_Approval"]} rows={[{"source_row":5,"values":["Commercial + Guarantor Bureau Logistic","Aug 2025",0.721,0.174,0.334,0.0568,0.014,0.542,0.0584]},{"source_row":6,"values":["Llama-3.3-70B Raw Ledger QLoRA [FAILED]","Nov 2025",0.714,0.162,0.318,0.0642,0.094,0.51,0.0602]},{"source_row":7,"values":["Flat Cash-Flow LightGBM (412 Ratios)","Oct 2025",0.798,0.268,0.446,0.0521,0.012,0.668,0.0478]},{"source_row":8,"values":["Bureau + Reconciled Cash-Flow GBDT (CashScore)","Dec 2025",0.816,0.295,0.472,0.0508,0.011,0.704,0.0446]},{"source_row":9,"values":["TabPFN-v2Sub + GBDT Ensemble","Q1 2026",0.819,0.301,0.478,0.0505,0.01,0.711,0.0441]},{"source_row":10,"values":["CRA-Business","Sep 2026",0.854,0.365,0.538,0.047,0.008,0.789,0.0384]},{"source_row":11,"values":["CRA-Network","Nov 2026",0.866,0.391,0.561,0.0458,0.007,0.812,0.0369]},{"source_row":12,"values":["CRA-Dual","Nov 2026",0.876,0.418,0.582,0.0446,0.006,0.836,0.0352]}]} />
+| Measure | Reference scorecard |
+| --- | ---: |
+| AUROC | 0.876002 |
+| KS separation | 0.589539 |
+| Average precision (step integration) | 0.410613 |
+| Precision-recall area (trapezoidal integration) | 0.410408 |
+| Brier score | 0.046248 |
+| ECE, ten equal-count bins | 0.001815 |
+| ECE, ten equal-width bins | 0.002248 |
+
+{/* END CANONICAL CREDIT METRICS */}
+
+AUROC counts half credit for a tied positive-negative pair. KS takes the maximum absolute class-CDF difference after each complete tied-score group. Average precision sums precision times the increase in recall at each descending score threshold. Trapezoidal PR area averages consecutive threshold precisions over that recall increase, starting at recall zero and precision one. Brier is `mean((default_label-predicted_PD)^2)`.
+
+Equal-count ECE uses the deciles below. Equal-width ECE uses bins `[0,.1), ... [.9,1]`, weights each nonempty bin by its record count, and gives empty bins zero weight. The two estimators have different bin definitions and need not agree. No unspecified “unbinned ECE” is mixed into this result.
 
 ## Calibration deciles
 
-The deciles run from lowest to highest predicted risk. Counts sum to 40,508 deals and 2,558 defaults. Default rates, predicted PD, absolute calibration gaps, and cumulative capture are source-reported fractions. The source labels its ten-decile ECE as 0.00076 (total cell 0.000763), while the benchmark table reports 0.006. These distinct source summaries are retained; do not substitute one for the other.
+Records are ordered by ascending predicted PD and then by assessment identifier. The first eight bins contain 4,051 records and the last two contain 4,050. Calculations use unrounded probabilities; the table rounds rates to four decimal percentage points.
 
-**11 records.**
+{/* BEGIN CANONICAL CREDIT DECILES */}
 
-<SupplementLines title="Calibration deciles" columns={["Risk_Decile","Deals_N","Observed_Defaults_N","Observed_Default_Rate","Mean_Predicted_PD","Absolute_Calib_Gap","Cumulative_Default_Capture"]} rows={[{"source_row":5,"values":["Decile 01 (Lowest Risk)",4051,11,0.002715,0.003,0.000285,0.0043]},{"source_row":6,"values":["Decile 02",4051,26,0.006418,0.0068,0.000382,0.0145]},{"source_row":7,"values":["Decile 03",4051,51,0.012589,0.0131,0.000511,0.0344]},{"source_row":8,"values":["Decile 04",4051,84,0.020736,0.0212,0.000464,0.0672]},{"source_row":9,"values":["Decile 05",4051,128,0.031597,0.0322,0.000603,0.1173]},{"source_row":10,"values":["Decile 06",4051,189,0.046655,0.0474,0.000745,0.1912]},{"source_row":11,"values":["Decile 07",4051,276,0.068131,0.0672,0.000931,0.2991]},{"source_row":12,"values":["Decile 08",4051,408,0.100716,0.0995,0.001216,0.4586]},{"source_row":13,"values":["Decile 09",4050,589,0.145432,0.1442,0.001232,0.6888]},{"source_row":14,"values":["Decile 10 (Highest Risk)",4050,796,0.196543,0.1978,0.001257,1]}]} indices={[3,4]} />
+| Risk decile | Deals | Defaults | Observed default rate | Mean predicted PD | Absolute gap (percentage points) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 4,051 | 3 | 0.0741% | 0.0943% | 0.0202 |
+| 2 | 4,051 | 13 | 0.3209% | 0.2937% | 0.0272 |
+| 3 | 4,051 | 22 | 0.5431% | 0.5736% | 0.0305 |
+| 4 | 4,051 | 42 | 1.0368% | 0.9738% | 0.0630 |
+| 5 | 4,051 | 52 | 1.2836% | 1.5611% | 0.2774 |
+| 6 | 4,051 | 104 | 2.5673% | 2.4582% | 0.1091 |
+| 7 | 4,051 | 159 | 3.9250% | 3.9152% | 0.0097 |
+| 8 | 4,051 | 287 | 7.0847% | 6.5159% | 0.5688 |
+| 9 | 4,050 | 473 | 11.6790% | 12.2049% | 0.5259 |
+| 10 | 4,050 | 1,403 | 34.6420% | 34.4586% | 0.1834 |
+| **Total** | **40,508** | **2,558** | **6.3148%** | **6.3041%** | **0.1815, weighted ECE** |
 
-<SupplementRecords columns={["Risk_Decile","Deals_N","Observed_Defaults_N","Observed_Default_Rate","Mean_Predicted_PD","Absolute_Calib_Gap","Cumulative_Default_Capture"]} rows={[{"source_row":5,"values":["Decile 01 (Lowest Risk)",4051,11,0.002715,0.003,0.000285,0.0043]},{"source_row":6,"values":["Decile 02",4051,26,0.006418,0.0068,0.000382,0.0145]},{"source_row":7,"values":["Decile 03",4051,51,0.012589,0.0131,0.000511,0.0344]},{"source_row":8,"values":["Decile 04",4051,84,0.020736,0.0212,0.000464,0.0672]},{"source_row":9,"values":["Decile 05",4051,128,0.031597,0.0322,0.000603,0.1173]},{"source_row":10,"values":["Decile 06",4051,189,0.046655,0.0474,0.000745,0.1912]},{"source_row":11,"values":["Decile 07",4051,276,0.068131,0.0672,0.000931,0.2991]},{"source_row":12,"values":["Decile 08",4051,408,0.100716,0.0995,0.001216,0.4586]},{"source_row":13,"values":["Decile 09",4050,589,0.145432,0.1442,0.001232,0.6888]},{"source_row":14,"values":["Decile 10 (Highest Risk)",4050,796,0.196543,0.1978,0.001257,1]},{"source_row":15,"values":["TOTAL_CALIBRATION",40508,2558,0.063148,0.06324,0.000763,1]}]} />
+{/* END CANONICAL CREDIT DECILES */}
 
-### Total calculations
+$$
+\mathrm{ECE}_{\mathrm{decile}}=\frac{1}{N}\sum_{b=1}^{10}n_b\left|\frac{D_b}{n_b}-\overline p_b\right|.
+$$
 
-The source total cells use the expressions below. Their totals are evaluated from the published rows; the other reported rates remain unchanged.
+`D_b` is the default count, `n_b` the assessment count and `p-bar_b` the mean prediction in the bin. Counts sum to 40,508 and 2,558. The total gap is the weighted mean absolute gap, not the absolute difference between the two full-book means.
 
-<div className="lab-formula">
+## Unit-exposure policy scenario
 
-**Cell B15**
+Scenario `unit-exposure-predicted-lgd-v1` uses only these credit-eligible records. Each deal receives one exposure unit. On default, its loss equals its recorded predicted LGD times that unit; otherwise loss is zero. There are no additional costs, recovery cash flows or discount factors. Predicted LGD defines a scenario severity; it is not observed recovery.
 
-`=SUM(B5:B14)` = **40,508**
+Accept ascending PD order, breaking ties by assessment identifier. The target 70% scenario accepts `floor(0.70*40,508)=28,355` records. For the 4.5% loss constraint, evaluate every nonempty prefix and select the largest one with `sum(default*predicted_LGD)/accepted_count <= 0.045`. Selection uses observed default labels retrospectively; it is not a prospective underwriting threshold.
 
-</div>
+{/* BEGIN CANONICAL CREDIT POLICY */}
 
-<div className="lab-formula">
+| Policy scenario | Accepted deals | Approval share | Count-default rate | Modeled loss rate |
+| --- | ---: | ---: | ---: | ---: |
+| Target 70% approval | 28,355 | 69.9985% | 1.3931% | 0.4654% |
+| Largest prefix within 4.5% modeled loss | 40,508 | 100.0000% | 6.3148% | 2.4328% |
 
-**Cell C15**
+{/* END CANONICAL CREDIT POLICY */}
 
-`=SUM(C5:C14)` = **2,558**
+The modeled loss totals are 131.9703 exposure units for the 70% target and 985.4852 units for the full book. The 4.5% constraint is nonbinding here. A monetary portfolio with unequal exposures, actual recoveries, costs, or a different approval rule requires a separate scenario and cannot reuse these rates without those assumptions.
 
-</div>
+## Reference scorecard weights
+
+For each supplied health input `S_d` in `[0,100]`, calculate `psi_d=5.5-0.11*S_d`. Then `PD=sigmoid(-3.926229+sum(w_d*psi_d))`. Weights sum to 1.000. There are no interactions in this reference configuration. Inputs outside the declared range or unsupported inputs require an explicit supported path; do not silently substitute zero.
+
+| Dimension | Input | Weight |
+| --- | --- | ---: |
+| 1 | `identity` | 0.030 |
+| 2 | `ownership_and_control` | 0.035 |
+| 3 | `cashflow` | 0.085 |
+| 4 | `liquidity` | 0.080 |
+| 5 | `revenue_quality` | 0.065 |
+| 6 | `profitability` | 0.045 |
+| 7 | `working_capital` | 0.045 |
+| 8 | `leverage` | 0.070 |
+| 9 | `repayment_capacity` | 0.090 |
+| 10 | `concentration` | 0.045 |
+| 11 | `collateral` | 0.040 |
+| 12 | `fraud_and_consistency` | 0.025 |
+| 13 | `income_and_affordability` | 0.045 |
+| 14 | `income_stability` | 0.035 |
+| 15 | `payment_behavior` | 0.065 |
+| 16 | `credit_history` | 0.050 |
+| 17 | `commerce_performance` | 0.025 |
+| 18 | `operating_resilience` | 0.030 |
+| 19 | `tax_and_compliance` | 0.030 |
+| 20 | `financial_reporting_quality` | 0.020 |
+| 21 | `data_quality` | 0.010 |
+| 22 | `forecasting_and_stress` | 0.015 |
+| 23 | `relationship_risk` | 0.010 |
+| 24 | `monitoring_change` | 0.010 |
+
+The FET-Dual architecture study in [paper 02](/whitepapers/02-financial-event-credit#financial-event-architecture-study) describes a broader event-to-dimension pipeline and separately constrained interactions. The current result begins with supplied health inputs and evaluates this fixed scorecard mapping.
+
+## Historical architecture comparison context
+
+The source comparison reports the following configurations and AUROC values. Keep their identities separate from the current reference result. These ranking values do not supply exposure or recovery assumptions for a comparable monetary-loss table.
+
+| Historical configuration | Reported AUROC |
+| --- | ---: |
+| Bureau logistic baseline | 0.721 |
+| Llama-3.3-70B ledger QLoRA | 0.714 |
+| Cash-flow LightGBM | 0.798 |
+| Bureau + reconciled cash-flow GBDT | 0.816 |
+| TabPFN-v2Sub + GBDT ensemble | 0.819 |
+| CRA-Business architecture comparison | 0.854 |
+| CRA-Network architecture comparison | 0.866 |
+
+The Llama row identifies the evaluated ledger QLoRA configuration. Its outcome does not generalize to every Llama-based system. The tabular and architecture rows remain visible alongside it.
 
 ## Related methods
 
-- [Read 02 financial event credit](/whitepapers/02-financial-event-credit)
+- [Financial event representation and credit risk](/whitepapers/02-financial-event-credit)
+- [Credit models and explanations](/research/credit-models)
+- [Locked fraud operating point and lifecycle](/whitepapers/03-entity-network-risk#capture-before-and-after-funding)

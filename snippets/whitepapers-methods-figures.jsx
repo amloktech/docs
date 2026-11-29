@@ -26,7 +26,7 @@ export function CapacityRoutingFigure() {
 export function CapacityResultsFigures() {
   return <>
     <PaperBars title="Figure 4.2 - Forecast error by history length" description="Net-cash-flow WAPE. Lower is better. Short-history and established businesses remain separate." rows={capacityRows} series={[{ key: 'short', label: 'Under 12 months', color: '#b45309' }, { key: 'established', label: 'At least 12 months', color: '#1947d2' }]} unit="%" decimals={1} max={40} sources={papers.capacity} />
-    <PaperBars title="Figure 4.3 - Overall forecast error" description="Reported weighted net-cash-flow WAPE across the active-business population. Lower is better." rows={capacityRows} series={[{ key: 'weighted', label: 'Weighted WAPE' }]} unit="%" decimals={1} max={30} sources={papers.capacity} />
+    <PaperBars title="Figure 4.3 - Overall forecast error" description="Case-weighted mean of short-history and established-history subgroup WAPEs (12,952 and 26,978 cases). Lower is better." rows={capacityRows} series={[{ key: 'weighted', label: 'Case-weighted subgroup WAPE' }]} unit="%" decimals={1} max={30} sources={papers.capacity} />
     <PaperBars title="Figure 4.4 - Collateral recovery error" description="Mean absolute percentage error of collateral recovery estimates. Lower is better." rows={capacityRows} series={[{ key: 'recovery', label: 'Recovery MAPE' }]} unit="%" decimals={1} max={30} sources={papers.capacity} />
     <PaperBars title="Figure 4.5 - Debt-service coverage breaches" description="Share of assessed cases that breach the study's DSCR requirement. Lower is better." rows={capacityRows} series={[{ key: 'breach', label: 'DSCR breach rate' }]} unit="%" decimals={1} max={20} sources={papers.capacity} note="The source figure uses a 10% research scenario reference. It is not a product policy or a guarantee." />
   </>;
@@ -34,7 +34,7 @@ export function CapacityResultsFigures() {
 
 const monitoringRows = [
   { label: 'Claude Sonnet 4.6', values: { rawF1: 61.4, calibratedF1: 69.8, rawFP: 2.41, calibratedFP: 1.08, rawHallucination: 3.1, calibratedHallucination: 0.6, rawBias: 28.4, calibratedBias: 3.1, rawStale: 18.9, calibratedStale: 0 } },
-  { label: 'Qwen3-72B', values: { rawF1: 71.2, calibratedF1: 80.4, rawFP: 2.15, calibratedFP: 0.84, rawHallucination: 4.4, calibratedHallucination: 0.6, rawBias: 22.6, calibratedBias: 2.2, rawStale: 18.9, calibratedStale: 0 } },
+  { label: '72B open-weight comparator', values: { rawF1: 71.2, calibratedF1: 80.4, rawFP: 2.15, calibratedFP: 0.84, rawHallucination: 4.4, calibratedHallucination: 0.6, rawBias: 22.6, calibratedBias: 2.2, rawStale: 18.9, calibratedStale: 0 } },
   { label: 'DeepSeek V4 Pro', values: { rawF1: 77.4, calibratedF1: 77.6, rawFP: 1.48, calibratedFP: 1.19, rawHallucination: 2.7, calibratedHallucination: 0.8, rawBias: 19.5, calibratedBias: 2.8, rawStale: 18.9, calibratedStale: 0 } },
   { label: 'GPT-5.5', values: { rawF1: 80.1, calibratedF1: 84.3, rawFP: 1.82, calibratedFP: 0.88, rawHallucination: 1.9, calibratedHallucination: 0.3, rawBias: 24.2, calibratedBias: 2, rawStale: 18.9, calibratedStale: 0 } },
   { label: 'Gemini 3.1 Pro', values: { rawF1: 81.5, calibratedF1: 86.8, rawFP: 1.14, calibratedFP: 0.42, rawHallucination: 1.6, calibratedHallucination: 0.2, rawBias: 26.8, calibratedBias: 1.9, rawStale: 18.9, calibratedStale: 0 } },
@@ -44,7 +44,7 @@ const investigationMeasures = [
   ['F1', 'Finding the right financial issues', 'Case F1 balances precision and recall on 600 investigation cases. Higher is better.', '%', 1, 100, 'Change (pp)', 'For Gemini 3.1 Pro, the reported case F1 rises from 81.5% to 86.8%: a 5.3 percentage-point increase.'],
   ['FP', 'Reducing false financial alerts', 'Average false-positive flags per case in the same investigation test. Lower is better.', '', 2, 3, 'Change per case', 'For Gemini 3.1 Pro, false-positive flags fall from 1.14 to 0.42 per case, a reduction of 0.72 per case.'],
   ['Hallucination', 'Reducing unsupported factual claims', 'Reported unsupported-claim rate in the investigation test. Lower is better.', '%', 1, 5, 'Change (pp)', 'For Gemini 3.1 Pro, the reported rate falls from 1.6% to 0.2%, a reduction of 1.4 percentage points.'],
-  ['Bias', 'Counterfactual name disparity', 'Reported difference in false-positive flagging for Quebec French and non-Anglo names. Lower is better.', '%', 1, 30, 'Change (pp)', 'This counterfactual name test measures a particular disparity; it does not establish fairness across all populations.'],
+  ['Bias', 'Counterfactual name disparity', 'Absolute paired false-positive case-rate gap under the reference scoring definition. Lower is better.', 'percentage points', 1, 30, 'Change (pp)', 'This counterfactual name test measures a particular disparity; it does not establish fairness across all populations.'],
   ['Stale', 'Stale-feed false alerts', 'False monitoring alerts under the stale-feed test. Lower is better.', '%', 1, 20, 'Change (pp)', 'Zero describes the tested stale-feed configuration, not a guarantee for every monitoring condition.'],
 ];
 
@@ -55,11 +55,11 @@ export function InvestigationComparisonFigure({ measure = 'F1', numbered = false
   return <PaperBars
     title={numbered ? `Figure 5.${index + 1} - ${title}` : title}
     description={description}
-    rows={monitoringRows}
-    series={[{ key: `raw${key}`, label: 'Model-only assessment', color: '#64748b' }, { key: `calibrated${key}`, label: 'AMLOK + same model', color: '#2454c5' }]}
+    rows={key === 'Stale' ? [{label:'Shared comparable-scope control',values:{rawStale:18.9,calibratedStale:0}}] : monitoringRows}
+    series={[{ key: `raw${key}`, label: key === 'Stale' ? 'Unadjusted account scope' : 'Model-only assessment', color: '#64748b' }, { key: `calibrated${key}`, label: key === 'Stale' ? 'Comparable account scope' : 'AMLOK + same model', color: '#2454c5' }]}
     difference={{baselineKey: `raw${key}`, resultKey: `calibrated${key}`, label: differenceLabel, decimals}}
     unit={unit} decimals={decimals} max={max} sources={papers.monitoring}
-    note={`${takeaway} Each pair uses the same model backbone. AMLOK adds the study's evidence checks and assessment controls. pp means percentage points.`}
+    note={key === 'Stale' ? 'One shared deterministic scope-control test; these values are not independent results for each backbone.' : `${takeaway} Each pair compares the whole control stack with the same backbone. Model-family labels require exact run-manifest revisions. pp means percentage points.`}
   />;
 }
 
@@ -100,7 +100,7 @@ export function CatalogEconomicFigure() {
           <text x={132.5 + i * 134} y="370" textAnchor="middle" fontSize="11" fill="currentColor">{row.label.split(' ').slice(0, 2).join(' ')}</text>
           <text x={132.5 + i * 134} y="387" textAnchor="middle" fontSize="11" fill="currentColor">{row.label.split(' ').slice(2).join(' ')}</text>
         </g>)}
-        <text x="65" y="428" fontSize="12" fill="currentColor">CAD millions. Subtotals and totals are not additional contributions.</text>
+        <text x="65" y="428" fontSize="12" fill="currentColor">Axis: CAD millions; bar labels: CAD thousands. Totals are not additional contributions.</text>
       </svg>
     </div>
     <div className="paper-data-table" role="region" aria-label="Portfolio scenario exact amounts" tabIndex={0}><table><caption>Exact amounts in the portfolio scenario</caption><thead><tr><th scope="col">Component</th><th scope="col">Role</th><th scope="col">Annual amount</th></tr></thead><tbody>{rows.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.kind}</td><td>{money(row.value)}</td></tr>)}</tbody></table></div>

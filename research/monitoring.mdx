@@ -5,6 +5,8 @@ sidebarTitle: "Monitoring"
 keywords: ["AMLOK research", "monitoring", "incremental state", "evidence coverage"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 AMLOK monitoring research asks what changed since the last supported assessment. A lower observed balance can mean less cash, but it can also mean that an account stopped reporting. You can separate these explanations by checking evidence coverage before interpreting a risk signal.
 
 Two papers develop this approach. [RP-2026-05](/whitepapers/05-monitoring-investigation) studies comparable account scopes and gates that select changes for deeper investigation. [RP-2026-08](/whitepapers/08-borrower-state-agents) studies a persistent, versioned borrower state and the cost of updating it. Their source-reported results cover monitoring behavior and changes in borrower histories.
@@ -19,9 +21,27 @@ The question is **whether a financial change is real or caused by a change in th
 | --- | ---: | ---: | --- |
 | Stale-feed false-alert rate | 18.9% | 0.0% | **18.9 percentage points lower** |
 
-
 </div>
-The tested configuration avoids the false deterioration alerts recorded in those scope-change cases. This compares evidence-handling methods, not competing language-model brands. Zero alerts in this test does not guarantee zero false alerts on other inputs. Source: [RP-2026-05, comparable-scope monitoring benchmark](/whitepapers/05-monitoring-investigation). Batch suppression, warning lead time, and update latency below answer separate questions and use separate evaluation units.
+
+The shared deterministic scope-control test avoids the false deterioration alerts recorded in those cases. This is the same test when shown beside multiple language-model backbones. This compares evidence-handling methods, not competing language-model brands. Zero alerts in this test does not guarantee zero false alerts on other inputs. Source: [RP-2026-05, comparable-scope monitoring benchmark](/whitepapers/05-monitoring-investigation). Batch suppression, warning lead time, and update latency below answer separate questions and use separate evaluation units.
+
+<EvaluationProtocol kind="monitoring" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT monitoring */}
+<Visibility for="agents">
+
+### Monitoring evaluation protocol
+
+Scope control and event detection are separate tasks. Evaluate scope invariance once for the deterministic evidence gate; reuse that result across backbone displays only as the same control test.
+
+| Element | Normative definition |
+| --- | --- |
+| Stale-feed test | Hold borrower transactions constant and vary account availability or feed age. Recompute both periods on the intersection of usable accounts. An empty intersection or unsupported positive baseline produces unavailable financial change and a coverage result, not a zero or deterioration alert. Count an erroneous financial-change alert as a false alert; stale-source status is a separate data-quality output. Report false-alert batches / all no-financial-change batches, with batch count and borrower count. |
+| Lead time | At each assessment cutoff, use only then-available evidence. Follow eligible borrowers for 365 days. For each first qualifying default, measure days from the first qualifying alert in the preceding 90 days to default. Report median and quartiles among detected events alongside detected defaults / all observed defaults, false alerts per borrower-year, and the same quantities for the named baseline. |
+| Follow-up | Do not count an incompletely observed borrower as a nondefault. Report numbers at risk, observed defaults, censoring, and completed follow-up. If inverse-censoring weights are used, record their model and weights as a separate estimator. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT monitoring */}
 
 ## Compare the same evidence scope
 
@@ -78,9 +98,9 @@ This makes the research workflow selective: routine batches update state, while 
 | --- | --- | --- |
 | 98.40% of batches suppressed from deeper investigation | [RP-2026-05, streaming gate](/whitepapers/05-monitoring-investigation) | Measures how often the study avoided deeper investigation. Detection quality needs separate evaluation. |
 | 0.0% stale-feed false alerts in the reported test | [RP-2026-05, monitoring benchmark](/whitepapers/05-monitoring-investigation) | The source reports no such alerts in its scope-change cases. |
-| 34.6-day median default lead time | [RP-2026-05, streaming gate](/whitepapers/05-monitoring-investigation) | Requires the event definition, detection coverage and comparator to interpret fully. |
+| 34.6-day median default lead time | [RP-2026-05, streaming gate](/whitepapers/05-monitoring-investigation) | Detected-event median under the monitoring protocol; report default-event coverage and the matched baseline separately. |
 | 6.2% of dependency nodes recomputed per batch | [RP-2026-08, incremental state](/whitepapers/08-borrower-state-agents) | Measures incremental workload for the studied batches. |
-| 5.1 ms update latency and 15.8x speedup | [RP-2026-08, incremental state](/whitepapers/08-borrower-state-agents) | Measures component performance under the reported setup. |
+| 5.1 ms update latency and 15.4x speedup | [RP-2026-08, incremental state](/whitepapers/08-borrower-state-agents) | Measures component performance under the reported setup. |
 
 </div>
 

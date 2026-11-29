@@ -4,6 +4,8 @@ sidebarTitle: "Collaboration and transfer"
 description: "RP-2026-09: blinded claim matching, private graph learning, and adapting financial representations across jurisdictions."
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 import { PaperBars, PaperFlow } from '/snippets/whitepaper-figures.jsx';
 
@@ -70,11 +72,11 @@ $$
 &=H_2\left(c,\left(H_1(c)^{r_a}\right)^{k_{\mathrm{HSM}}\cdot r_a^{-1}}\right)
 =H_2\left(c,H_1(c)^{k_{\mathrm{HSM}}}\right),\\
 \mathrm{DupPledge}(c,\Delta W)
-&=\mathbb I\left(\left|\{a:\tau_{a,c}\in\mathcal T_{\Delta W}\}\right|\geq2\right).
+&=\mathbb I\left(\left|\{a:(a,\tau(c))\in\mathcal S_{\Delta W}^{\mathrm{auth}}\}\right|\geq2\right).
 \end{aligned}
 $$
 
-$c$ is a canonical claim, $a$ identifies a participant, and $r_a$ is a blinding factor. Removing that factor leaves a shared-key token for equivalent claims. The indicator becomes one when the token appears for at least two participants in window $\Delta W$. A match establishes shared claim evidence, not by itself a fraud conclusion.
+$c$ is a canonical claim, $a$ identifies a participant, and $r_a$ is a blinding factor. Removing that factor leaves a shared-key token for equivalent claims. The set $\mathcal S_{\Delta W}^{\mathrm{auth}}$ contains authenticated participant-token submissions accepted in window $\Delta W$, with participant identity bound to each submission. Count distinct participant IDs for the token, not entries in a common untagged token set. One participant submitting repeatedly counts once; two distinct authenticated participants submitting the same claim count twice. The indicator becomes one only in the second case. A match establishes shared claim evidence, not by itself a fraud conclusion.
 
 </div>
 
@@ -88,32 +90,53 @@ Clipping limits the contribution represented in one update. Noise trades some st
 
 <div className="lab-formula">
 
-**Equation 9.2 - Clipped, noisy gradient aggregation**
+**Equation 9.2 - Institution-level Gaussian reference mechanism**
 
 $$
 \begin{aligned}
-\widetilde{\mathbf g}_b
-&=\sum_{a=1}^{K}\mathrm{Clip}_C\left(\nabla_\theta\mathcal L_a(\mathbf h_b)\right)
-+\mathcal N\left(\mathbf0,\sigma_{\mathrm{DP}}^2C^2\mathbf I\right),\\
-\sigma_{\mathrm{DP}}
-&=\frac{\sqrt{2\ln(1.25/\delta)}}{\varepsilon}.
+\mathbf u_{a,t}&=\mathbf g_{a,t}\min\left(1,\frac{C}{\|\mathbf g_{a,t}\|_2}\right),\qquad C=1,\\
+\widetilde{\mathbf g}_t
+&=\frac1{12}\left[\sum_a\mathbf u_{a,t}+\mathcal N(\mathbf0,20^2C^2\mathbf I)\right],\quad t=1,\ldots,10,\\
+\varepsilon_{\mathrm{RDP}}(\alpha)&=10\frac{\alpha}{2(20)^2},\\
+\varepsilon(\delta)&\leq\varepsilon_{\mathrm{RDP}}(34)+\frac{\ln(1/\delta)}{33}
+=0.843651835\ldots,\qquad\delta=10^{-6}.
 \end{aligned}
 $$
 
-$C$ bounds gradient norm, $K$ counts participants, and the Gaussian term perturbs the aggregate. The displayed noise calibration is the paper's compact mechanism expression. Privacy accounting also depends on the protected unit, sampling, release schedule, and composition across updates.
+Define the zero-gradient clip as zero. Neighbouring datasets differ by the presence or absence of one institution's entire data contribution across all ten rounds. Clip each institution's complete round update to norm one. The sum has add/remove sensitivity one; the fixed divisor twelve gives sensitivity $1/12$ and noise standard deviation $20/12$. Use a fixed public participant-slot count, zero-fill absent slots, and no sampling amplification. Changing an institution's data is a replace-one relation and needs a different sensitivity/accounting calculation.
 
 </div>
 
-The source specifies $\varepsilon=1.0$ and $\delta=10^{-6}$ per training epoch for the selected configuration. A per-epoch value is not the privacy budget for an unlimited number of releases. The cumulative interpretation must compose the relevant steps and preserve the same adjacency and participation assumptions. [RP-2026-09, privacy specification](/whitepapers/09-private-collaboration-transfer).
+This bound applies to the reference mechanism above. Utility and attack metrics use their own evaluation configurations. At Rényi order 34, each Gaussian release costs $34/800$; ten releases cost 0.425 RDP. Converting once at $\delta=10^{-6}$ gives the stated cumulative bound. Each local update uses only that institution's data and the previously released noisy model. Adaptive updates may depend on previous private releases, provided each round preserves the sensitivity bound. Any additional private cross-institution feature exchange requires separate accounting; the guarantee here covers the released noisy aggregates, not participant metadata. Stop after ten releases or account for every additional release before issuing it. Secure aggregation must preserve the stated noise against the declared collusion model; publishing an individual unclipped update would be a different mechanism. The guarantee protects one institution's participation, not automatically a borrower appearing at several institutions. An empirical membership-attack AUROC remains a separate measurement.
 
 <PaperFlow title="Privacy and utility controls" steps={[
   {title:'Bound an update',body:'Clip local gradient contribution to the selected norm before aggregation.'},
   {title:'Aggregate without a raw-graph pool',body:'Combine authorized contributions while preserving the participant-level access boundary.'},
-  {title:'Add calibrated noise',body:'Apply the selected noise mechanism and track its cumulative privacy accounting.'},
+  {title:'Add calibrated noise',body:'Apply the reference noise mechanism and compose all ten releases at the stated protected unit.'},
   {title:'Measure both outcomes',body:'Report detection and credit metrics alongside an explicit membership-inference attack evaluation.'}
 ]} sources={[{label:'RP-2026-09, Figure 9.1',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 ## Consortium-size results
+
+<EvaluationProtocol kind="transfer" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT transfer */}
+<Visibility for="agents">
+
+### Network and jurisdiction evaluation protocol
+
+The scorecard varies institution count and adapter configuration. These are separate evaluation axes. The 5,000 local cases per jurisdiction are a calibration budget, not a test denominator.
+
+| Element | Normative definition |
+| --- | --- |
+| Network population | Fix a borrower/claim test panel and a canonical institution order, then expose the nested K = 1, 2, 4, 8, 12 views of that panel. Freeze event labels against the full authorized panel; an invisible positive remains a miss in a smaller view. Also report visibility-conditioned recall separately. The detector may use local forensic features when a cross-institution token match is unavailable; a K=1 match indicator alone is always zero and is not the whole detection model. Hold training/test borrower clusters apart across institutions. |
+| Detection units | Duplicate-claim recall uses canonical claim-window pairs; a positive is the same claim submitted by at least two authenticated institutions within the defined 48-hour window. Stacking recall uses borrower-window pairs with at least two independently adjudicated concurrent obligations. Ring recall uses adjudicated connected components; fix the component definition and matching rule before scoring. Record TP/FN and clean-unit FP/TN for each task and K. |
+| Credit population | Use nonfraud borrowers with a common 365-day default target and fixed reference facility. Deduplicate borrowers across institutions. For each K, record positives, negatives, censoring, and exposure to institutions; compare the Canadian reference, K=1, and K=12 configuration IDs explicitly. |
+| Jurisdiction transfer | Keep adapter fitting, the 5,000-case local calibration allocation, and final test borrowers disjoint. Freeze the Canadian backbone and all local transforms before final scoring. Enumerate countries in the EU panel and report per-country and pooled counts/defaults. The pooled AUROC comes from all eligible score-label pairs, not an average of country AUROCs. |
+| Attack evaluation | Define member and nonmember units, attacker access, training/query budget, and held-out attack test counts. AUROC gives half credit to ties. Report attack uncertainty separately from the formal privacy budget; a score near 0.5 is not a differential-privacy certificate. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT transfer */}
 
 All five workbook network sizes appear below. Each metric has its own graphic and exact values. Larger networks provide more opportunities to observe a shared invoice, concurrent obligation, or connected ring in the evaluated scenarios.
 
@@ -202,4 +225,5 @@ The methods extend [entity and relationship evidence](/research/entity-relations
 ## References
 
 - [RP-2026-09 - Private institutional collaboration and geographic adaptation](/whitepapers/09-private-collaboration-transfer): equations 9.1-9.4, consortium design, privacy and transfer methods, and Figures 9.1-9.2.
+- [Mironov, Rényi differential privacy](https://arxiv.org/abs/1702.07476): Gaussian RDP, adaptive composition, and conversion to an epsilon-delta bound.
 - [RS-2026-07 - Institutional, transfer, and robustness results](/research/resources/robustness-results): all five network sizes, US/EU detection and credit results, and membership-inference measurements.

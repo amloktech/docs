@@ -22,14 +22,14 @@ This study asks how accurately a system can forecast business cash flow before s
 
 | Financial task | Baseline result | AMLOK configuration and result | Difference |
 | --- | --- | --- | --- |
-| Forecast cash flow across active businesses | Industry XGBoost + gross collateral: 19.8% weighted WAPE | Supplier-stressed model + priority-adjusted collateral: 14.8% | 5.0 percentage points lower error |
-| Forecast cash flow across the same businesses | Uniform monthly transformer: 20.8% weighted WAPE | Supplier-stressed configuration: 14.8% | 6.0 percentage points lower error |
+| Forecast cash flow across active businesses | Industry XGBoost + gross collateral: 19.8% case-weighted subgroup WAPE | Supplier-stressed model + priority-adjusted collateral: 14.8% | 5.0 percentage points lower error |
+| Forecast cash flow across the same businesses | Uniform monthly transformer: 20.8% case-weighted subgroup WAPE | Supplier-stressed configuration: 14.8% | 6.0 percentage points lower error |
 | Forecast businesses with under 12 months of history | Uniform monthly transformer: 34.8% WAPE | Supplier-stressed configuration: 20.1% | 14.7 percentage points lower error |
 | Forecast businesses with at least 12 months of history | Uniform monthly transformer: 14.1% WAPE | Supplier-stressed configuration: 12.3% | 1.8 percentage points lower error |
 
 
 </div>
-The evaluation contains **39,930 active cases**: **12,952 short-history** and **26,978 established-history** cases. WAPE divides total absolute forecast error by total absolute observed cash flow; lower is better. Quantile LightGBM is part of AMLOK's short-history route. The results compare forecasting pipelines on cash flow, rather than language models answering general questions.
+The evaluation contains **39,930 active cases**: **12,952 short-history** and **26,978 established-history** cases. Within each history subgroup, WAPE divides total absolute forecast error by total absolute observed cash flow. The overall column is **case-weighted subgroup WAPE**, defined in section 6; lower is better. Quantile LightGBM is part of AMLOK's short-history route. The results compare forecasting pipelines on cash flow, rather than language models answering general questions.
 
 Source: [RP-2026-04, evaluation results](/whitepapers/04-lending-capacity#6-evaluation-results), capacity benchmark table and Figures 4.1-4.3. Collateral recovery and coverage-breach results remain separate measures below.
 
@@ -37,7 +37,7 @@ Source: [RP-2026-04, evaluation results](/whitepapers/04-lending-capacity#6-eval
 
 A business can have a low estimated probability of default and still lack enough cash to support a proposed payment schedule. This paper joins cash-flow forecasting, receipt timing, customer retention, supported collateral and debt-service constraints in one capacity assessment. It routes short and established histories through different forecasting methods, then sizes an obligation against stressed monthly coverage and a 13-week cash floor.
 
-The reported active-business evaluation contains 39,930 cases. The selected configuration records 14.8% weighted net-cash-flow error, 5.1% collateral recovery error and an 8.5% debt-service coverage breach rate. Its event-timing accuracy is 79.6% within one day, and its nominal 90% prediction intervals cover 90.1% of outcomes. This paper also defines 58 financial metrics across eight dimensions. [Source: RP-2026-04, capacity results and metric specification](/whitepapers/04-lending-capacity).
+The reported active-business evaluation contains 39,930 cases. The selected configuration records 14.8% case-weighted subgroup WAPE, 5.1% collateral recovery error and an 8.5% debt-service coverage breach rate. Its event-timing accuracy is 79.6% within one day, and its nominal 90% prediction intervals cover 90.1% of outcomes. This paper also defines 58 financial metrics across eight dimensions. [Source: RP-2026-04, capacity results and metric specification](/whitepapers/04-lending-capacity).
 
 ## 1. The capacity problem
 
@@ -125,7 +125,7 @@ The expression scales observed sales by the share of the period with stock avail
 
 ## 4. Value supported collateral
 
-The receivables calculation removes aging exclusions, related-party balances, contra balances, concentration excess and open disputes. Inventory eligibility follows ownership: consigned and third-party goods do not become owned collateral merely because they appear in an inventory system. The study then applies expiry adjustments, paid-but-unfulfilled order deductions and scenario-specific tax-priority deductions.
+The receivables calculation removes the union of invoice-level aging, related-party, contra, and dispute exclusions once, then applies concentration limits to the surviving balances. Inventory eligibility follows ownership: consigned and third-party goods do not become owned collateral merely because they appear in an inventory system. The study then applies expiry adjustments, paid-but-unfulfilled order deductions and scenario-specific tax-priority deductions.
 
 <div className="lab-formula">
 
@@ -133,14 +133,15 @@ The receivables calculation removes aging exclusions, related-party balances, co
 
 $$
 \begin{aligned}
-AR_{\mathrm{eligible}}={}&AR_{\mathrm{trade}}-AR_{90+}-AR_{\mathrm{related}}\\
-&-AR_{\mathrm{contra}}-AR_{\mathrm{concentration}}-V_{\mathrm{disputes}}\\
-V_{\mathrm{realizable}}=\max\bigl(0,{}&0.85AR_{\mathrm{eligible}}+(1-h_0)I_{\mathrm{owned}}\\
-&-I_{\mathrm{expiry}}-V_{\mathrm{unfulfilled}}-T_{\mathrm{priority}}\bigr)
+E_r&=\operatorname{Bal}_r-\operatorname{Amount}(\operatorname{UnionExcludedSlices}_r),\\
+AR_{\mathrm{eligible}}&=\sum_r\operatorname{AllowedAfterConcentration}(E_r),\\
+I_{\mathrm{eligible}}&=\sum_\ell\max(0,C_\ell-U_\ell-L_\ell),\\
+V_{\mathrm{realizable}}&=\max\bigl(0,0.85AR_{\mathrm{eligible}}+(1-h_0)I_{\mathrm{eligible}}\\
+&\qquad -V_{\mathrm{unfulfilled,residual}}-T_{\mathrm{priority,residual}}\bigr)
 \end{aligned}
 $$
 
-`h_0` is the inventory haircut. The 85% receivables factor and tax-priority deduction belong to the paper's scenario. `T_priority` represents supported overdue tax liabilities included under those assumptions. The formula does not determine the legal priority of a particular claim or set an institution's advance rate. [Source: RP-2026-04, equation 4.3 and collateral specification](/whitepapers/04-lending-capacity).
+`C_l` is an owned lot's current carrying value after booked write-downs; `U_l` is the remaining value of wholly ineligible or expired amounts, and `L_l` is incremental supported impairment on the eligible remainder. They cannot overlap or exceed `C_l`. `h_0` is the haircut applied after eligibility and impairment. Residual unfulfilled-order and priority claims exclude any amount already removed from the AR/inventory pool. [Calculation policies](/research/resources/metric-specifications#receivables-inventory-and-debt-identities) specify the allocations and prevent double deductions. The 85% receivables factor and tax-priority deduction belong to the paper's scenario. `T_priority` represents supported overdue tax liabilities included under those assumptions. The formula does not determine the legal priority of a particular claim or set an institution's advance rate. [Source: RP-2026-04, equation 4.3 and collateral specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -188,9 +189,17 @@ Headroom measures additional payment capacity, in currency, under the specified 
 
 ## 6. Evaluation results
 
-The comparison separates history length from overall forecast error. The uniform monthly transformer records 34.8% error on short histories and 14.1% on established histories. This contrast supports matching forecasting complexity to evidence length. The selected supplier-stressed configuration records 20.1% and 12.3% respectively, with 14.8% weighted error. [Source: RP-2026-04, capacity benchmark table](/whitepapers/04-lending-capacity).
+The comparison separates history length from overall forecast error. The uniform monthly transformer records 34.8% error on short histories and 14.1% on established histories. This contrast supports matching forecasting complexity to evidence length. The selected supplier-stressed configuration records 20.1% and 12.3% respectively, with 14.8% case-weighted subgroup WAPE. [Source: RP-2026-04, capacity benchmark table](/whitepapers/04-lending-capacity).
 
-WAPE divides total absolute forecast error by total absolute observed cash flow. Collateral MAPE averages percentage recovery errors over the evaluated collateral outcomes. DSCR breach rate counts assessed cases below the study's coverage requirement. These denominators differ, so the measures should remain separate.
+For each history subgroup `g`, define `WAPE_g = sum(abs(forecast - actual)) / sum(abs(actual))` on its supported evaluation cases, requiring a positive denominator. The overall statistic uses case counts:
+
+$$
+\mathrm{CW\text{-}WAPE}=\frac{12{,}952\,\mathrm{WAPE}_{\mathrm{short}}+26{,}978\,\mathrm{WAPE}_{\mathrm{established}}}{39{,}930}.
+$$
+
+The five displayed overall percentages are this **case-weighted subgroup WAPE**, rounded to one decimal from the displayed subgroup rates. Pooled WAPE would instead weight each subgroup by its absolute actual cash-flow sum. Those denominator sums are not supplied here, so no pooled estimate is claimed. For example, subgroup errors 20 and 90 on absolute actuals 100 and 900 yield pooled WAPE 11%, while two equally sized subgroups yield case-weighted subgroup WAPE 15%.
+
+Collateral MAPE averages percentage recovery errors over the evaluated collateral outcomes. DSCR breach rate counts assessed cases below the study's coverage requirement. These denominators differ, so the measures should remain separate.
 
 <CapacityResultsFigures />
 
@@ -202,6 +211,8 @@ WAPE divides total absolute forecast error by total absolute observed cash flow.
 Source: [RP-2026-04, forecasting results](/whitepapers/04-lending-capacity). Interval coverage, point-forecast error and debt-service outcomes answer different questions. None substitutes for the others.
 
 ## 7. Complete metric specification
+
+These formulas use [research-financial-v2](/research/resources/metric-specifications#calculation-version-and-domain-policies). Debt service unions identified payment records before summing currency. Explicit refinance mappings remove only superseded future obligations and include the payoff once; equal amounts alone never identify duplicates.
 
 The following 58 definitions preserve the paper's metric keys, scopes and units. `t_0` is the assessment time; `W` is the aligned observation window. `Div+(a,b)` means division with a supported, strictly positive denominator. Missing inputs or an invalid denominator do not become zero. Currency amounts use a consistent assessed currency and period. Sets remove duplicate records where the definition requires distinct members.
 
@@ -522,7 +533,7 @@ Observed active facilities funded during the 90 days ending at the assessment ti
 Scope and unit: business (ratio).
 
 ```text
-Div+( total_debt, AnnualizedOperatingReceipts )
+Div+( total_debt, (365 / |W|_days) * operating_cash_inflows(W) ) [90 to 365 complete consecutive days; annualized research convention]
 ```
 
 Supported total debt relative to observed operating receipts over the trailing year.
@@ -588,7 +599,7 @@ Supported earnings before interest and tax relative to interest expense for the 
 Scope and unit: business (currency).
 
 ```text
-sum_{f in F_existing} (ContractualPrincipal_f(W) + Interest_f(W) + MandatoryFees_f(W))
+sum_{p in UniqueScheduledPayments(F_existing; W)} (Principal_p + Interest_p + MandatoryFees_p)
 ```
 
 Contractual principal, interest and mandatory debt fees on existing obligations over the assessment window.
@@ -604,7 +615,7 @@ Contractual principal, interest and mandatory debt fees on existing obligations 
 Scope and unit: business (currency).
 
 ```text
-AmortizationSchedulePayment(A_proposed, r_proposed, Term, W) + MandatoryFees_prop(W)
+sum_{p in UniqueScheduledPayments(F_proposed; W)} (Principal_p + Interest_p + MandatoryFees_p)
 ```
 
 Contractual payments and mandatory debt fees associated with the exact financing terms being assessed.
@@ -620,7 +631,7 @@ Contractual payments and mandatory debt fees associated with the exact financing
 Scope and unit: business (currency).
 
 ```text
-DeduplicatedUnion( existing_debt_service, proposed_debt_service )
+sum_{p in UniqueScheduledPayments(F_existing union F_proposed; W; Replacements)} (Principal_p + Interest_p + MandatoryFees_p)
 ```
 
 The combined, deduplicated contractual payments for existing and proposed obligations over the assessment window.
@@ -750,7 +761,7 @@ Supported realizable collateral value after approved reductions relative to secu
 Scope and unit: business (currency).
 
 ```text
-AR_trade - AR_90_plus - AR_related_party - AR_contra - ConcentrationExcess - OpenDisputeExposure
+sum_{r in TradeInvoices(t_0)} AllowedBalanceAfterConcentration(r)
 ```
 
 Receivables that meet the institution's stated borrowing-base eligibility and concentration rules.
@@ -896,7 +907,7 @@ Recurring revenue retained from the opening customer cohort after churn, contrac
 Scope and unit: business (days).
 
 ```text
-Div+( sum_{(sale_p, bank_b) in Matched} Amount_p * (t_b - t_capture_p), sum_p Amount_p )
+Div+( sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m * DelayDays_m, sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m )
 ```
 
 The amount-weighted elapsed time between captured sales and their matched bank settlements.

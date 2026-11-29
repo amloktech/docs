@@ -17,15 +17,19 @@ import { LabChart } from "/snippets/research-lab-charts.jsx";
 
 You need the test unit as well as the model name. The following benchmarks answer different questions and do not share a denominator.
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Task\"", "--lab-col-2": "\"Evaluation population\"", "--lab-col-3": "\"What one evaluated item represents\""}}>
+
 | Task | Evaluation population | What one evaluated item represents |
 | --- | --- | --- |
 | Credit ranking | 40,508 non-fraud Cohort C assessments | One deal assessment with the study's twelve-month default outcome |
 | Transaction classification | 125,000 audited bilingual transactions | One transaction assigned a reference category |
 | Investigation quality | 600 investigation cases | One case evaluated with a named backbone and workflow |
 
+</div>
+
 Sources: [RS-2026-01](/research/resources/study-cohorts), [RS-2026-03](/research/resources/credit-results), [RP-2026-01, transaction benchmark](/whitepapers/01-transaction-reconciliation), and [RP-2026-05, investigation benchmark](/whitepapers/05-monitoring-investigation).
 
-For example, the credit comparison reports **0.819 AUROC for the TabPFN-v2Sub + GBDT ensemble and 0.876 for CRA-Dual**, a difference of **0.057 AUROC points** on the 40,508-assessment credit population. That difference cannot be transferred to the transaction or investigation tests. See the [credit benchmark](/research/resources/credit-results#credit-benchmarks) and [study methods](/research/reproducibility).
+For example, the historical TabPFN-v2Sub + GBDT configuration reports **0.819 AUROC**, while the current **GAM-24 reference scorecard reports 0.876** on the 40,508-assessment credit population. The **0.057 AUROC-point difference** compares these configurations descriptively; it does not isolate an architecture component or transfer to the transaction or investigation tests. See the [credit benchmark](/research/resources/credit-results#credit-benchmarks) and [study methods](/research/reproducibility).
 
 ## Four chronological cohorts
 
@@ -68,11 +72,11 @@ Cohort C represents approximately 15% of the full study. Its benchmark results d
 
 Inspect the reported deal counts across training, validation, test, and shadow cohorts.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RS-2026-01 reports chronological cohorts. The shadow cohort is censored as of November 28, 2026; its outcome rates are not directly comparable with mature cohorts.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Retrospective chronological holdout. Features stop at each assessment cutoff; labels mature later. Business totals are cohort-scoped memberships. Shadow follow-up is censored on November 28, 2026.
 
 The table preserves the source numeric values. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
-| Method or cohort | Deals (count) | SMB counts (count) | Canonical events (count) |
+| Method or cohort | Deals (count) | Cohort-scoped business memberships (count) | Assessment-event records (count) |
 | --- | ---: | ---: | ---: |
 | Training: Jan 2021 - Mar 2024 | 178500 | 125704 | 924630000 |
 | Validation: Apr - Sep 2024 | 33000 | 23239 | 170940000 |
@@ -83,9 +87,9 @@ The table preserves the source numeric values. Each measure appears in a separat
 
 - **Deals:** Reported deal counts for each chronological cohort. A deal is an assessment unit; one business can have more than one deal. Interpret in context.
   Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `D5:D8`.
-- **SMB counts:** Reported distinct-business counts within each cohort. Business counts and deal counts measure different units. Interpret in context.
+- **Cohort-scoped business memberships:** Distinct (cohort_id, tenant_id, borrower_id) memberships within each cohort. The sum is not a cross-cohort deduplicated legal-entity count. Interpret in context.
   Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `E5:E8`.
-- **Canonical events:** Reported canonical financial-event counts for each cohort. Interpret in context.
+- **Assessment-event records:** Financial observations in assessment histories; repeated histories count separate assessment-event records. Interpret in context.
   Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `M5:M8`.
 
 **Sources**
@@ -97,9 +101,15 @@ The table preserves the source numeric values. Each measure appears in a separat
 
 ## Distinguish assessments, businesses, and events
 
-The cohort table in [RS-2026-01](/research/resources/study-cohorts) reports business counts of **125,704 in A, 23,239 in B, 29,049 in C, and 15,683 in D**. These within-cohort counts sum to **193,675**. Business counts describe the businesses assessed; deal counts describe their financing assessments. Keep the within-cohort counting rule when interpreting the total.
+The cohort table in [RS-2026-01](/research/resources/study-cohorts) reports business counts of **125,704 in A, 23,239 in B, 29,049 in C, and 15,683 in D**. These sum to **193,675 cohort-scoped business memberships**. The membership key is `(cohort_id, tenant_id, borrower_id)`. A business appearing in two cohorts contributes one membership to each; the sum is not a count of globally distinct legal entities.
 
-The same table reports **1,424,598,420 canonical financial events** across all four cohorts. Events are the individual financial observations represented in the study. [RP-2026-02](/whitepapers/02-financial-event-credit) separately refers to approximately 1.425 billion training tokens. Tokens, events, businesses, and assessments are different units.
+An assessment has one `(tenant_id, assessment_id, as_of_ts)` key. Reassessment of the same facility is another assessment, not another business. The core table counts funded-deal assessments; the all-applicant extension adds rejected or unfunded applications using a distinct application key. Count assessments, facilities, applications, and business memberships separately.
+
+The same table reports **1,424,598,420 canonical financial events** across all four cohorts. An event is a financial observation in an assessment history; the same underlying transaction appearing in two assessment histories occupies two assessment-event records. [RP-2026-02](/whitepapers/02-financial-event-credit) separately defines the approximately 1.425 billion pretraining token budget. Token accounting counts the encoder positions processed under its tokenizer and pass schedule. It is not the sum of events across the held-out cohorts.
+
+## Temporal evaluation convention
+
+The cohort comparison is a **retrospective chronological holdout**. Assessment features include only information available at their assessment cutoff; later matured outcomes supply labels. Model fitting and calibration use the designated A/B partitions, and C remains held out from those fits. A label maturing after an early C assessment does not mean the model was available for deployment on that earlier date. A prospective evaluation would instead freeze every model and calibrator using only labels available before each prediction period. Cohort D remains a separate censored shadow-monitoring population.
 
 ## Match the denominator to the task
 

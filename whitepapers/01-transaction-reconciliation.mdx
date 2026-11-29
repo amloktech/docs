@@ -54,7 +54,7 @@ Calendar boundaries create another problem. Payments on January 31 and February 
 
 ## Hierarchical bilingual classification
 
-TE-327 uses a ModernBERT-395M encoder. Instead of treating all 327 categories as unrelated labels, it predicts a path through the classification tree. A leaf probability is the product of the probabilities along that path. An uncertain macro-group prediction becomes `unknown.unclassified`; an uncertain leaf inside a supported group becomes that group's `.unspecified` category. This preserves uncertainty instead of forcing an unsupported detailed classification.
+TE-327 uses a ModernBERT-395M encoder. Instead of treating all 327 categories as unrelated labels, it predicts a path through the classification tree. A leaf probability is the product of the probabilities along that path. An uncertain macro prediction becomes `unknown.unclassified`. A supported macro with an uncertain group produces `macro_only`; a supported group with an uncertain leaf produces `group_only`, with a null category. These uncertainty states preserve the supported parent without inventing an unspecified leaf. This preserves uncertainty instead of forcing an unsupported detailed classification.
 
 <div className="lab-formula">
 
@@ -65,12 +65,14 @@ $$
 P(c_{L3}\mid x_j,s_j)&=P(g_{L1}\mid\mathbf h_j)P(g_{L2}\mid g_{L1},\mathbf h_j)P(c_{L3}\mid g_{L2},\mathbf h_j)\\
 \widehat c_j&=\begin{cases}
 \text{unknown.unclassified},&\max P(g_{L1})<\tau_1\\
-g_{L2}.\text{unspecified},&\max_{c\in g_{L2}}P(c\mid g_{L2})<\tau_3
+\text{NULL (macro only)},&\max P(g_{L2}\mid\widehat g_{L1})<\tau_2\\
+\text{NULL (group only)},&\max P(c\mid\widehat g_{L2})<\tau_3\\
+\arg\max_{c\in\widehat g_{L2}}P(c\mid\widehat g_{L2}),&\text{otherwise}
 \end{cases}
 \end{aligned}
 $$
 
-`x_j` is a transaction, `s_j` its surface, and `h_j` its encoded representation. The thresholds control whether the model has enough confidence to publish the relevant level of detail. Otherwise the supported highest-probability leaf is used.
+`x_j` is a transaction, `s_j` its surface, and `h_j` its encoded representation. The thresholds control whether the model has enough confidence to publish the relevant level of detail. Choose each parent by its highest posterior within the supported preceding parent, using a stable key order to break ties. Thresholds `tau_1`, `tau_2`, and `tau_3` are explicit classifier-version inputs in `[0,1]`. Return the supported parent IDs and uncertainty status alongside a null leaf. The [complete parent/child map](/research/resources/metric-taxonomy#complete-parent-and-child-map) defines the 45 stable group IDs and preserves all 327 category keys.
 
 Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.1.
 
@@ -126,6 +128,8 @@ Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.3.
 
 ## Cash-flow statistics and liquidity
 
+All metric expressions use [research-financial-v2](/research/resources/metric-specifications#calculation-version-and-domain-policies). Signed operating cash effects include refunds, chargebacks, supported recoveries, and reversals once. A net processor deposit is counted as cash once; embedded fees and refunds are not deducted again. Free cash flow subtracts supported cash CapEx, excluding securities, deposits, and loans advanced. Revenue exclusions affect only the same supported revenue records in which the excluded amounts were included.
+
 Events are sorted once in chronological order. Sparse category slices then use compressed-sparse-row indexing, prefix sums, and Welford second moments. Sorting costs `O(M log M)` for `M` events; the subsequent sketch pass is linear. The source reports 7,044 bank-cash-flow attributes and 5,761 card-activity attributes across seven windows and ten statistics, with a 4.8 ms sketch runtime per borrower under its benchmark conditions.
 
 <div className="lab-formula">
@@ -134,11 +138,15 @@ Events are sorted once in chronological order. Sparse category slices then use c
 
 $$
 \begin{aligned}
-S_{1,k}&=\sum_{m=1}^{k}x_m\\
-M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k)\\
-\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}
+S_{1,k}&=S_{1,k-1}+x_k,\quad \bar x_k=\bar x_{k-1}+(x_k-\bar x_{k-1})/k,\\
+M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\
+n&=b-a,\quad \bar x_{(a,b]}=(b\bar x_b-a\bar x_a)/n,\\
+\Delta_{ab}&=\frac{an}{b}(\bar x_a-\bar x_{(a,b]})^2,\\
+\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{n-1}},\quad n\ge2.
 \end{aligned}
 $$
+
+Initialize `S_1,0 = M_2,0 = mean_0 = 0`. For `a = 0`, set `Delta_ab = 0`. The displayed subtraction is the inverse of combining two centered-moment states. In floating-point arithmetic, clamp a negative residual moment to zero only when its magnitude is at most `1e-12 * max(1, abs(M_2,b), abs(M_2,a), abs(Delta_ab))`; a larger negative residual requires recomputing the interval from its observations or returning a numerical-error state. Do not silently take the square root of a materially negative value. Two supported observations are the minimum for sample SD.
 
 The prefix sum supports window totals without rescanning every event. Welford accumulation keeps variance numerically stable. The source uses `Delta_ab` for the correction needed when subtracting prefix second moments to recover a window variance.
 
@@ -148,7 +156,7 @@ Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.4.
 
 ### Consolidated cash and account-level overdrafts
 
-A business can have one overdrawn account while its total balance remains positive. `negative_balance_days` tests the sum across assessed accounts. `overdraft_days` tests whether any assessed account is negative, counting each calendar day once. Cash shocks compare the consolidated balance with a rolling 60-day median and median absolute deviation. Recovery requires five consecutive days at or above 90% of the reference balance.
+A business can have one overdrawn account while its total balance remains positive. `negative_balance_days` tests the sum across assessed accounts. `overdraft_days` tests whether any assessed account is negative, counting each calendar day once. Cash shocks compare the consolidated balance with the preceding 60-day median and median absolute deviation. Freeze the positive median at the episode start. Recovery requires completing five consecutive covered days at or above 90% of that frozen reference.
 
 <div className="lab-formula">
 
@@ -158,12 +166,13 @@ $$
 \begin{aligned}
 \operatorname{negative\_balance\_days}(W)&=\sum_{d\in W}\mathbb I\!\left(\sum_{a\in\mathcal A}B_{a,d}<0\right)\\
 \operatorname{overdraft\_days}(W)&=\sum_{d\in W}\mathbb I\!\left(\min_{a\in\mathcal A}B_{a,d}<0\right)\\
-B_{\mathrm{shock}}(d)&=\max\!\left(B_{\mathrm{floor}},\operatorname{Med}_{60d}(B)-2.5\operatorname{MAD}_{60d}(B)\right)\\
-d_{\mathrm{rec},k}&=\min\{d>d_{\mathrm{start},k}:B_{d\ldots d+4}\ge0.9\operatorname{Med}_{60d}(B)\}
+B_{\mathrm{ref},k}&=\operatorname{Med}(B_{d_{\mathrm{start},k}-60:\,d_{\mathrm{start},k}-1})>0,\\
+B_{\mathrm{shock}}(d)&=\max\!\left(B_{\mathrm{floor}},\operatorname{Med}_{60\mathrm{pre}}(B)-2.5\operatorname{MAD}_{60\mathrm{pre}}(B)\right),\\
+d_{\mathrm{rec},k}&=\min\{d\ge d_{\mathrm{start},k}+4:\ \forall u\in[d-4,d],\ B_u\ge0.9B_{\mathrm{ref},k}\ \land\ m_u=1\}
 \end{aligned}
 $$
 
-`B_a,d` is the closing balance for account `a` on day `d`. The floor is the declared balance threshold. The recovery condition applies throughout the five-day interval. An unrecovered excursion remains open at the assessment time.
+`B_a,d` is the closing balance for account `a` on day `d`. The floor is the declared balance threshold. The recovery date is the fifth qualifying covered day. There is at most one open episode; missing days interrupt the run. Require 60 consecutive covered pre-start balances, and carry episode state across requested windows. The reference stays frozen during a prolonged shortfall. An unrecovered excursion remains open at assessment and has a null recovery duration. The [versioned domain policies](/research/resources/metric-specifications#receipt-timing-settlement-and-shock-episodes) govern counts and unsupported histories.
 
 Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.5.
 
@@ -186,7 +195,7 @@ $$
 \end{aligned}
 $$
 
-Each receipt date becomes an angle. `R-bar` measures how tightly those angles cluster. The last expression converts circular dispersion back to an equivalent number of days.
+Each receipt date becomes an angle. `R-bar` measures how tightly those angles cluster. The last expression converts circular dispersion back to an equivalent number of days. Publish it only with at least three distinct supported receipt dates and `R-bar > 1e-12`; a zero resultant has unbounded dispersion and returns `NULL_UNBOUNDED`. Clip roundoff to `[0,1]` only within `1e-12`; larger violations are errors. The two-date example illustrates geometry and does not meet the publication minimum.
 
 Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.6.
 
@@ -212,6 +221,16 @@ $$
 &+\psi_{\mathrm{unm}}\sum_{p=1}^{M_p}\left(1-\sum_{b=1}^{M_b}X_{pb}\right)
 \end{aligned}
 $$
+
+The binary assignment satisfies
+
+$$
+\sum_b X_{pb}\le1\quad\forall p,\qquad
+\sum_p X_{pb}\le1\quad\forall b,\qquad
+X_{pb}=0\text{ for unsupported candidate pairs}.
+$$
+
+Payout and deposit IDs identify distinct settled batches. Split or merged settlements must first be represented as supported disjoint bundles; an original cash record can belong to at most one bundle in this assignment. Otherwise use an explicitly capacity-constrained amount-allocation model and report that separate configuration. Do not reuse a receipt to match two payouts. Require nonnegative lag weights summing to one, positive candidate expected deposits, and nonnegative penalty coefficients. Negative settlements use a separately typed debit matching problem.
 
 `S`, `R`, `f`, and `Delta H` represent sales, refunds, fees, and reserve changes. `kappa` is the lag weight. The matching objective penalizes date mismatch, relative amount mismatch, and unmatched payouts; assignment constraints prevent duplicate matching.
 
@@ -354,7 +373,7 @@ Scope and unit: business, person [currency].
 
 Scope and unit: business, person [currency].
 
-<code>{"sum_{a_j > 0} a_j * I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+<code>{"sum_{j in OperatingCashEffects(W) : a_j > 0} a_j"}</code>
 
 </div>
 
@@ -364,7 +383,7 @@ Scope and unit: business, person [currency].
 
 Scope and unit: business, person [currency].
 
-<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.* union tax.* union financial.fee.*)"}</code>
+<code>{"sum_{j in OperatingCashEffects(W) : a_j < 0} |a_j|"}</code>
 
 </div>
 
@@ -414,7 +433,7 @@ Scope and unit: business, person [ratio].
 
 Scope and unit: business, person [ratio].
 
-<code>{"Div+( std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) )"}</code>
+<code>{"Div+( sample_std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) ) [at least 2 complete months]"}</code>
 
 </div>
 
@@ -444,7 +463,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [count].
 
-<code>{"sum_{a_j > 0} I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+<code>{"|{ j in OperatingCashEffects(W) : a_j > 0 }|"}</code>
 
 </div>
 
@@ -646,7 +665,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"sqrt( (1 / (|D_cov| - 1)) * sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 )"}</code>
+<code>{"sqrt(sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 / (|D_cov| - 1)) [|D_cov| >= 2; complete comparable balances]"}</code>
 
 </div>
 
@@ -706,7 +725,7 @@ Scope and unit: business [currency].
 
 Scope and unit: business [count].
 
-<code>{"|{ k : B_cons(d_start_k) < max(B_floor, Med_60d(B) - 2.5*MAD_60d(B)) }|"}</code>
+<code>{"|{ k in NonoverlappingCashShockEpisodes : d_start_k in W }|"}</code>
 
 </div>
 
@@ -716,7 +735,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [days].
 
-<code>{"(d_rec_K - d_start_K) where B_cons(d..d+4) >= 0.90*Med_60d(B_pre)"}</code>
+<code>{"d_rec_K - d_start_K [K = latest episode starting in W; five-day recovery completion against frozen positive B_ref_K; NULL if absent or open]"}</code>
 
 </div>
 
@@ -726,7 +745,7 @@ Scope and unit: business [days].
 
 Scope and unit: business [count].
 
-<code>{"|{ k : d_rec_k == infinity as of t_0 }|"}</code>
+<code>{"|{ k in NonoverlappingCashShockEpisodes : d_start_k in W and d_rec_k > t_0 }|"}</code>
 
 </div>
 
@@ -738,7 +757,7 @@ Scope and unit: business [count].
 
 Scope and unit: business [currency].
 
-<code>{"Rev_corroborated(W) - circular_flow_amount(W)"}</code>
+<code>{"sum_{r in CorroboratedRevenue(W)} (IncludedAmount_r - SupportedExcludedOverlap_r)"}</code>
 
 </div>
 
@@ -858,7 +877,7 @@ Scope and unit: business [days].
 
 Scope and unit: business [days].
 
-<code>{"(30.4375 / (2*pi)) * sqrt( -2 * ln(R_bar_vonMises) )"}</code>
+<code>{"(30.4375 / (2*pi)) * sqrt(-2 * ln(clip(R_bar_vonMises, 0, 1))) [at least 3 distinct receipt dates; R <= 1e-12: NULL_UNBOUNDED]"}</code>
 
 </div>
 
@@ -940,7 +959,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"operating_profit + Depr_stmt + Amort_stmt [zero automatic discretionary addbacks]"}</code>
+<code>{"operating_profit + Depr_stmt + Amort_stmt  [zero automatic discretionary addbacks]"}</code>
 
 </div>
 
@@ -1000,7 +1019,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"operating_net_cash_flow - sum_{a_j<0} |a_j|*I(c_j in investing.acquisition.*)"}</code>
+<code>{"operating_net_cash_flow - sum_{j in SupportedCapExCashEffects(W)} |a_j|"}</code>
 
 </div>
 
@@ -1022,7 +1041,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business, person [count].
 
-<code>{"|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)| [excludes fee as separate event]"}</code>
+<code>{"|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)|  [excludes fee as separate event]"}</code>
 
 </div>
 
@@ -1032,7 +1051,7 @@ Scope and unit: business, person [count].
 
 Scope and unit: business, person [days].
 
-<code>{"sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 ) [deduplicated across accounts per day]"}</code>
+<code>{"sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 )  [deduplicated across accounts per day]"}</code>
 
 </div>
 
@@ -1042,7 +1061,7 @@ Scope and unit: business, person [days].
 
 Scope and unit: business, person [currency].
 
-<code>{"sum_{p in DistinctReturnedPaymentPrincipals} |a_p| [excludes duplicate fee rows]"}</code>
+<code>{"sum_{p in DistinctReturnedPaymentPrincipals} |a_p|  [excludes duplicate fee rows]"}</code>
 
 </div>
 
