@@ -12,6 +12,25 @@ import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
 
 **Research period:** August 2025 - November 2026 · [Research timeline](/research/index#research-timeline)
 
+## What this study compares
+
+This study compares ways to rank borrowers by twelve-month default risk. **CRA-Dual** is AMLOK's complete credit pipeline: financial-event representations of business and guarantor histories feed the interpretable GAM-24 model. The Llama row is a ledger-specific QLoRA configuration; LightGBM and TabPFN are evaluated financial baselines. Each row answers the same credit question with its stated configuration.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Baseline result | AMLOK configuration and result | Difference |
+| --- | --- | --- | --- |
+| Rank twelve-month default risk | Llama-3.3-70B ledger QLoRA: 0.714 AUROC | CRA-Dual + GAM-24: 0.876 AUROC | 0.162 AUROC points higher |
+| Rank twelve-month default risk | Cash-flow LightGBM: 0.798 AUROC | CRA-Dual + GAM-24: 0.876 AUROC | 0.078 AUROC points higher |
+| Rank twelve-month default risk | TabPFN-v2Sub + GBDT ensemble: 0.819 AUROC | CRA-Dual + GAM-24: 0.876 AUROC | 0.057 AUROC points higher |
+| Approve applications at the study's 4.5% loss level | TabPFN-v2Sub + GBDT ensemble: 71.1% approval | CRA-Dual + GAM-24: 83.6% approval | 12.5 percentage points higher approval |
+
+
+</div>
+All rows use the **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**. AUROC measures ranking, with higher values indicating better separation of defaults and non-defaults. The approval result uses a separate lending-policy measure. These comparisons describe the evaluated pipelines and point estimates; they do not turn AUROC into accuracy or establish performance for every system built on the named backbones.
+
+Source: [RS-2026-03, credit results](/research/resources/credit-results), `01_Credit_PD_Benchmarks`, C5:C12 and H5:H12; [RP-2026-02](/whitepapers/02-financial-event-credit), section 5 and credit benchmark table.
+
 ## Abstract
 
 Financial events arrive at irregular times. A monthly total can conceal a slowing payment cadence, an interrupted income stream, or a rapid change in liquidity. **FET-Dual**, the Financial Event Transformer for business and guarantor histories, represents those sequences before **GAM-24**, a Monotonic Generalized Additive Model, combines their supported financial signals into credit risk.
@@ -169,7 +188,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Full credit AUROC"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.816}}, {"label": "CRA-Business", "values": {"value": 0.854}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.876}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.816}}, {"label": "AMLOK CRA-Business", "values": {"value": 0.854}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.876}}]}
   series={[{"key": "value", "label": "Full credit AUROC"}]}
   unit={""}
   decimals={3}
@@ -180,7 +199,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Guarantor-subgroup AUROC"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.718}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.709}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.812}}, {"label": "CRA-Business", "values": {"value": 0.851}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.879}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.718}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.709}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.812}}, {"label": "AMLOK CRA-Business", "values": {"value": 0.851}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.879}}]}
   series={[{"key": "value", "label": "Guarantor-subgroup AUROC"}]}
   unit={""}
   decimals={3}
@@ -191,7 +210,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Thin-file AUROC"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.548}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.682}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.774}}, {"label": "CRA-Business", "values": {"value": 0.838}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.848}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.548}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.682}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.774}}, {"label": "AMLOK CRA-Business", "values": {"value": 0.838}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.848}}]}
   series={[{"key": "value", "label": "Thin-file AUROC"}]}
   unit={""}
   decimals={3}
@@ -202,7 +221,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Kolmogorov-Smirnov separation"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 33.4}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 31.8}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 47.2}}, {"label": "CRA-Business", "values": {"value": 53.8}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 58.2}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 33.4}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 31.8}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 47.2}}, {"label": "AMLOK CRA-Business", "values": {"value": 53.8}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 58.2}}]}
   series={[{"key": "value", "label": "Kolmogorov-Smirnov separation"}]}
   unit={"%"}
   decimals={1}
@@ -213,7 +232,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Overall expected calibration error"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.014}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.094}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.011}}, {"label": "CRA-Business", "values": {"value": 0.008}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.006}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.014}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.094}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.011}}, {"label": "AMLOK CRA-Business", "values": {"value": 0.008}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.006}}]}
   series={[{"key": "value", "label": "Overall expected calibration error"}]}
   unit={""}
   decimals={3}
@@ -224,7 +243,7 @@ The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately repor
 <PaperBars
   title={"Loss at 70% approval"}
   description={"Five model configurations from the paper's credit benchmark table."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"value": 5.84}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 6.02}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 4.46}}, {"label": "CRA-Business", "values": {"value": 3.84}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 3.52}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 5.84}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 6.02}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 4.46}}, {"label": "AMLOK CRA-Business", "values": {"value": 3.84}}, {"label": "AMLOK CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 3.52}}]}
   series={[{"key": "value", "label": "Loss at 70% approval"}]}
   unit={"%"}
   decimals={2}
@@ -239,7 +258,7 @@ Figure 2.1 also compares a tabular ensemble and the network-enhanced configurati
 <PaperBars
   title={"Credit model progression"}
   description={"Full non-fraud book; twelve-month default AUROC."}
-  rows={[{"label": "Bureau logistic baseline", "values": {"auroc": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"auroc": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"auroc": 0.816}}, {"label": "TabPFN + GBDT ensemble", "values": {"auroc": 0.819}}, {"label": "CRA-Business", "values": {"auroc": 0.854}}, {"label": "CRA-Network", "values": {"auroc": 0.866}}, {"label": "CRA-Dual", "values": {"auroc": 0.876}}]}
+  rows={[{"label": "Bureau logistic baseline", "values": {"auroc": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"auroc": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"auroc": 0.816}}, {"label": "TabPFN + GBDT ensemble", "values": {"auroc": 0.819}}, {"label": "AMLOK CRA-Business", "values": {"auroc": 0.854}}, {"label": "AMLOK CRA-Network", "values": {"auroc": 0.866}}, {"label": "AMLOK CRA-Dual", "values": {"auroc": 0.876}}]}
   series={[{"key": "auroc", "label": "AUROC"}]}
   unit={""}
   decimals={3}

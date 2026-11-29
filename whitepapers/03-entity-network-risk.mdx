@@ -12,6 +12,24 @@ import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
 
 **Research period:** August 2025 - November 2026 · [Research timeline](/research/index#research-timeline)
 
+## What this study compares
+
+The financial question is whether relationship and payment-flow evidence helps identify confirmed fraud while reducing unnecessary review. AMLOK combines entity matching, chronological graph analysis, and risk models. The first comparison holds fraud recall fixed; the network extension separately tests how additional relationship evidence changes wash-payment and kiting detection.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Baseline result | AMLOK configuration and result | Difference |
+| --- | --- | --- | --- |
+| Identify fraud at 65% recall | Raw-ledger language-model baseline: 11.8% precision | CRA-Dual fraud configuration: 65.5% precision | 53.7 percentage points higher precision |
+| Identify fraud at the same recall | Flat GBDT: 24.8% precision | CRA-Dual fraud configuration: 65.5% precision | 40.7 percentage points higher precision |
+| Detect wash payments and kiting | Bank-only counterparty graph: 48.1% recall | Full network configuration: 85.1% recall | 37.0 percentage points higher recall |
+
+
+</div>
+The fixed-recall comparison uses **41,250 Cohort C deals**, including **742 confirmed fraud cases**, and reports **482 true positives** at its rounded 65% recall operating point. Precision tells you how many flagged deals are confirmed fraud. The network comparison uses the separate **154-case wash/kiting subset**: 74 cases captured by the bank-only graph and 131 by the full configuration. The paper labels its raw-ledger baseline generically; it does not identify a frontier model for that row.
+
+Sources: [RP-2026-03, fixed-recall comparison](/whitepapers/03-entity-network-risk#fraud-review-workload-at-a-fixed-recall), Figure 3.1A; [RS-2026-04, graph results](/research/resources/graph-results), `01_EXP11_Stepwise_Ablation`, I5:I11. The lifecycle results below use a different operating point and keep pre-funding capture separate from later detection.
+
 ## Abstract
 
 A financial relationship is useful only when the parties, timing, and underlying economic flow are understood. This paper connects bilingual entity resolution, ownership paths, graph representations, and time-ordered flow analysis. Its companion network study extends the method to payment intermediaries, supplier substitutability, payment-term changes, and fulfillment evidence.
@@ -125,7 +143,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"False-positive review workload"}
   description={"Same reported 65% recall operating point, with 482 true positives."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "CRA-Dual fraud configuration", "values": {"fp": 254}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "AMLOK CRA-Dual fraud configuration", "values": {"fp": 254}}]}
   series={[{"key": "fp", "label": "False positives"}]}
   unit={"cases"}
   decimals={0}
@@ -136,7 +154,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"Precision at 65% fraud recall"}
   description={"Higher precision means a greater share of flagged deals are confirmed fraud."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "CRA-Dual fraud configuration", "values": {"precision": 65.5}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "AMLOK CRA-Dual fraud configuration", "values": {"precision": 65.5}}]}
   series={[{"key": "precision", "label": "Precision"}]}
   unit={"%"}
   decimals={1}
@@ -415,7 +433,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Counterparty concentration error"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 46.8}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 19.4}}, {"label": "Add intermediary unbundling", "values": {"value": 6.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 5.8}}, {"label": "Add temporal payment-term memory", "values": {"value": 5.8}}, {"label": "Add fulfillment hypergraph", "values": {"value": 5.8}}, {"label": "Full network configuration", "values": {"value": 5.8}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 46.8}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 19.4}}, {"label": "Add intermediary unbundling", "values": {"value": 6.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 5.8}}, {"label": "Add temporal payment-term memory", "values": {"value": 5.8}}, {"label": "Add fulfillment hypergraph", "values": {"value": 5.8}}, {"label": "AMLOK Full network configuration", "values": {"value": 5.8}}]}
   series={[{"key": "value", "label": "HHI MAPE"}]}
   unit={"%"}
   decimals={1}
@@ -426,7 +444,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Credit ranking among intermediated deals"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.809}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.842}}, {"label": "Add intermediary unbundling", "values": {"value": 0.851}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.858}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.865}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.867}}, {"label": "Full network configuration", "values": {"value": 0.869}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.809}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.842}}, {"label": "Add intermediary unbundling", "values": {"value": 0.851}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.858}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.865}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.867}}, {"label": "AMLOK Full network configuration", "values": {"value": 0.869}}]}
   series={[{"key": "value", "label": "Intermediated-deal AUROC"}]}
   unit={""}
   decimals={3}
@@ -437,7 +455,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Full credit comparison"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.844}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.854}}, {"label": "Add intermediary unbundling", "values": {"value": 0.858}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.861}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.864}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.865}}, {"label": "Full network configuration", "values": {"value": 0.866}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.844}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.854}}, {"label": "Add intermediary unbundling", "values": {"value": 0.858}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.861}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.864}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.865}}, {"label": "AMLOK Full network configuration", "values": {"value": 0.866}}]}
   series={[{"key": "value", "label": "Full credit AUROC"}]}
   unit={""}
   decimals={3}
@@ -448,7 +466,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Fraud precision at 65% recall"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.2}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 54.1}}, {"label": "Add intermediary unbundling", "values": {"value": 55.6}}, {"label": "Add entity matching and SVVI", "values": {"value": 56.4}}, {"label": "Add temporal payment-term memory", "values": {"value": 57.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 59.4}}, {"label": "Full network configuration", "values": {"value": 60.3}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.2}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 54.1}}, {"label": "Add intermediary unbundling", "values": {"value": 55.6}}, {"label": "Add entity matching and SVVI", "values": {"value": 56.4}}, {"label": "Add temporal payment-term memory", "values": {"value": 57.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 59.4}}, {"label": "AMLOK Full network configuration", "values": {"value": 60.3}}]}
   series={[{"key": "value", "label": "Precision"}]}
   unit={"%"}
   decimals={1}
@@ -459,7 +477,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"False-positive review count"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 518}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 409}}, {"label": "Add intermediary unbundling", "values": {"value": 385}}, {"label": "Add entity matching and SVVI", "values": {"value": 373}}, {"label": "Add temporal payment-term memory", "values": {"value": 356}}, {"label": "Add fulfillment hypergraph", "values": {"value": 329}}, {"label": "Full network configuration", "values": {"value": 318}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 518}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 409}}, {"label": "Add intermediary unbundling", "values": {"value": 385}}, {"label": "Add entity matching and SVVI", "values": {"value": 373}}, {"label": "Add temporal payment-term memory", "values": {"value": 356}}, {"label": "Add fulfillment hypergraph", "values": {"value": 329}}, {"label": "AMLOK Full network configuration", "values": {"value": 318}}]}
   series={[{"key": "value", "label": "False positives"}]}
   unit={"cases"}
   decimals={0}
@@ -470,7 +488,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"E-commerce cash-flow forecast error"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 19.6}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 15.1}}, {"label": "Add intermediary unbundling", "values": {"value": 13.7}}, {"label": "Add entity matching and SVVI", "values": {"value": 12.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 12.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 12.5}}, {"label": "Full network configuration", "values": {"value": 12.4}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 19.6}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 15.1}}, {"label": "Add intermediary unbundling", "values": {"value": 13.7}}, {"label": "Add entity matching and SVVI", "values": {"value": 12.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 12.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 12.5}}, {"label": "AMLOK Full network configuration", "values": {"value": 12.4}}]}
   series={[{"key": "value", "label": "Weighted absolute percentage error"}]}
   unit={"%"}
   decimals={1}
@@ -481,7 +499,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Debt-service breaches in high-concentration cases"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 16.4}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 11.2}}, {"label": "Add intermediary unbundling", "values": {"value": 10.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 8.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 8.7}}, {"label": "Add fulfillment hypergraph", "values": {"value": 8.7}}, {"label": "Full network configuration", "values": {"value": 8.7}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 16.4}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 11.2}}, {"label": "Add intermediary unbundling", "values": {"value": 10.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 8.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 8.7}}, {"label": "Add fulfillment hypergraph", "values": {"value": 8.7}}, {"label": "AMLOK Full network configuration", "values": {"value": 8.7}}]}
   series={[{"key": "value", "label": "Breach rate"}]}
   unit={"%"}
   decimals={1}
@@ -492,7 +510,7 @@ The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 inter
 <PaperBars
   title={"Wash-payment and kiting recall"}
   description={"Progressive network configurations; all seven source workbook rows are shown."}
-  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.1}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 68.8}}, {"label": "Add intermediary unbundling", "values": {"value": 73.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 75.3}}, {"label": "Add temporal payment-term memory", "values": {"value": 77.9}}, {"label": "Add fulfillment hypergraph", "values": {"value": 83.1}}, {"label": "Full network configuration", "values": {"value": 85.1}}]}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.1}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 68.8}}, {"label": "Add intermediary unbundling", "values": {"value": 73.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 75.3}}, {"label": "Add temporal payment-term memory", "values": {"value": 77.9}}, {"label": "Add fulfillment hypergraph", "values": {"value": 83.1}}, {"label": "AMLOK Full network configuration", "values": {"value": 85.1}}]}
   series={[{"key": "value", "label": "Recall"}]}
   unit={"%"}
   decimals={1}

@@ -11,6 +11,20 @@ A detector can perform well on a fixed test and weaken when the behavior it obse
 
 These are three separate research tasks with distinct evaluation settings. Read fraud recall, counterfactual feasibility, and runtime as distinct measurements. The [dataset guide](/research/datasets) explains why each task needs its own population and outcome definition.
 
+## Read the comparison
+
+The first question is **how much fraud the detector still finds after attacks adapt**. At round five, the paper compares a static detector with its hardened configuration at the same stated 1% false-positive rate.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Measure at round five\"", "--lab-col-2": "\"Static detector\"", "--lab-col-3": "\"Hardened detector\"", "--lab-col-4": "\"Difference\""}}>
+
+| Measure at round five | Static detector | Hardened detector | Difference |
+| --- | ---: | ---: | --- |
+| Fraud recall | 48.2% | 74.5% | **26.3 percentage points higher** |
+
+
+</div>
+The hardened detector finds more of the labeled fraud cases in that challenge setting. This is a detector-training comparison, not a general ranking of language models. Sources: [RS-2026-07, adaptive-defense results, B9:C9](/research/resources/robustness-results) and [RP-2026-10](/whitepapers/10-adaptive-defense-recourse). The counterfactual and embedded-runtime sections below evaluate different tasks; this recall gain does not establish their feasibility or speed.
+
 ## Test against changing behavior
 
 The adaptive-defense study uses a two-sided training setup. One component generates challenging variations, while another tries to detect them. The paper describes five rounds of adaptation covering document manipulation, payment patterns and graph structure. See [RP-2026-10, adaptive-defense experiment](/whitepapers/10-adaptive-defense-recourse).

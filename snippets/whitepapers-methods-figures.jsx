@@ -10,8 +10,8 @@ const capacityRows = [
   { label: 'Three-month mean + frequency rules', values: { short: 31.4, established: 23.8, weighted: 26.3, recovery: 24.6, breach: 18.9 } },
   { label: 'Industry XGBoost + gross collateral', values: { short: 22.8, established: 18.4, weighted: 19.8, recovery: 24.6, breach: 12.4 } },
   { label: 'Uniform monthly transformer', values: { short: 34.8, established: 14.1, weighted: 20.8, recovery: 18.2, breach: 14.7 } },
-  { label: 'Three-tier model + event timing', values: { short: 21.4, established: 13.6, weighted: 16.1, recovery: 14.8, breach: 9.4 } },
-  { label: 'Supplier-stressed model + priority-adjusted collateral', values: { short: 20.1, established: 12.3, weighted: 14.8, recovery: 5.1, breach: 8.5 } },
+  { label: 'AMLOK three-tier model + event timing', values: { short: 21.4, established: 13.6, weighted: 16.1, recovery: 14.8, breach: 9.4 } },
+  { label: 'AMLOK supplier-stressed model + priority-adjusted collateral', values: { short: 20.1, established: 12.3, weighted: 14.8, recovery: 5.1, breach: 8.5 } },
 ];
 
 export function CapacityRoutingFigure() {
@@ -40,15 +40,31 @@ const monitoringRows = [
   { label: 'Gemini 3.1 Pro', values: { rawF1: 81.5, calibratedF1: 86.8, rawFP: 1.14, calibratedFP: 0.42, rawHallucination: 1.6, calibratedHallucination: 0.2, rawBias: 26.8, calibratedBias: 1.9, rawStale: 18.9, calibratedStale: 0 } },
 ];
 
+const investigationMeasures = [
+  ['F1', 'Finding the right financial issues', 'Case F1 balances precision and recall on 600 investigation cases. Higher is better.', '%', 1, 100, 'Change (pp)', 'For Gemini 3.1 Pro, the reported case F1 rises from 81.5% to 86.8%: a 5.3 percentage-point increase.'],
+  ['FP', 'Reducing false financial alerts', 'Average false-positive flags per case in the same investigation test. Lower is better.', '', 2, 3, 'Change per case', 'For Gemini 3.1 Pro, false-positive flags fall from 1.14 to 0.42 per case, a reduction of 0.72 per case.'],
+  ['Hallucination', 'Reducing unsupported factual claims', 'Reported unsupported-claim rate in the investigation test. Lower is better.', '%', 1, 5, 'Change (pp)', 'For Gemini 3.1 Pro, the reported rate falls from 1.6% to 0.2%, a reduction of 1.4 percentage points.'],
+  ['Bias', 'Counterfactual name disparity', 'Reported difference in false-positive flagging for Quebec French and non-Anglo names. Lower is better.', '%', 1, 30, 'Change (pp)', 'This counterfactual name test measures a particular disparity; it does not establish fairness across all populations.'],
+  ['Stale', 'Stale-feed false alerts', 'False monitoring alerts under the stale-feed test. Lower is better.', '%', 1, 20, 'Change (pp)', 'Zero describes the tested stale-feed configuration, not a guarantee for every monitoring condition.'],
+];
+
+export function InvestigationComparisonFigure({ measure = 'F1', numbered = false }) {
+  const index = investigationMeasures.findIndex(item => item[0] === measure);
+  if (index < 0) return null;
+  const [key, title, description, unit, decimals, max, differenceLabel, takeaway] = investigationMeasures[index];
+  return <PaperBars
+    title={numbered ? `Figure 5.${index + 1} - ${title}` : title}
+    description={description}
+    rows={monitoringRows}
+    series={[{ key: `raw${key}`, label: 'Model-only assessment', color: '#64748b' }, { key: `calibrated${key}`, label: 'AMLOK + same model', color: '#2454c5' }]}
+    difference={{baselineKey: `raw${key}`, resultKey: `calibrated${key}`, label: differenceLabel, decimals}}
+    unit={unit} decimals={decimals} max={max} sources={papers.monitoring}
+    note={`${takeaway} Each pair uses the same model backbone. AMLOK adds the study's evidence checks and assessment controls. pp means percentage points.`}
+  />;
+}
+
 export function MonitoringResultsFigures() {
-  const comparisons = [
-    ['F1', 'Case F1', 'Balance between precision and recall at the case level. Higher is better.', '%', 1, 100],
-    ['FP', 'False positives per case', 'Average unsupported flags per reviewed case. Lower is better.', '', 2, 3],
-    ['Hallucination', 'Unsupported factual claims', 'Reported hallucination rate in the study. Lower is better.', '%', 1, 5],
-    ['Bias', 'Counterfactual name disparity', 'Reported difference in false-positive flagging for Quebec French and non-Anglo names. Lower is better.', '%', 1, 30],
-    ['Stale', 'Stale-feed false alerts', 'False monitoring alerts under the stale-feed test. Lower is better.', '%', 1, 20],
-  ];
-  return <>{comparisons.map(([key, title, description, unit, decimals, max], index) => <PaperBars key={key} title={`Figure 5.${index + 1} - ${title}`} description={description} rows={monitoringRows} series={[{ key: `raw${key}`, label: 'Raw', color: '#64748b' }, { key: `calibrated${key}`, label: 'With assessment controls', color: '#0f766e' }]} unit={unit} decimals={decimals} max={max} sources={papers.monitoring} />)}</>;
+  return <>{investigationMeasures.map(([key]) => <InvestigationComparisonFigure key={key} measure={key} numbered />)}</>;
 }
 
 export function CatalogCountFigures() {

@@ -12,6 +12,25 @@ import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
 
 **Research period:** August 2025 - November 2026 · [Research timeline](/research/index#research-timeline)
 
+## What this study compares
+
+This study asks whether a transaction-processing pipeline can identify financial events and reconstruct revenue more reliably than simpler classification methods. AMLOK's TE-327 uses a ModernBERT-395M encoder with hierarchical classification and payment-event linking; five-hop reconciliation then connects the resulting evidence across financial systems. The comparison measures these complete configurations on the same task.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Baseline result | AMLOK configuration and result | Difference |
+| --- | --- | --- | --- |
+| Assign one of 327 transaction categories | Flat ModernBERT-395M: 0.834 F1 | TE-327 + five-hop reconciliation: 0.891 F1 | 0.057 F1 points higher |
+| Assign the same transaction categories | Zero-shot language-model baseline: 0.748 F1 | TE-327 + five-hop reconciliation: 0.891 F1 | 0.143 F1 points higher |
+| Link failed payments, fees, and reversals | Flat ModernBERT-395M: 0.885 F1 | TE-327 + five-hop reconciliation: 0.988 F1 | 0.103 F1 points higher |
+| Reconstruct business revenue | Flat ModernBERT-395M: 2.6% MAPE | TE-327 + five-hop reconciliation: 1.9% MAPE | 0.7 percentage points lower error |
+
+
+</div>
+The transaction benchmark uses **125,000 audited bilingual out-of-time transactions**. Revenue reconstruction uses the study's **non-fraud business subset**, a separate evaluation population. F1 balances precision and recall; higher is better. MAPE measures percentage error; lower is better. The source leaves the zero-shot model unnamed, so that row describes the evaluated baseline without assigning it a model brand.
+
+Source: [RP-2026-01, reported benchmark results](/whitepapers/01-transaction-reconciliation#reported-benchmark-results), source section 6 and Figure 1.1. The full table below also includes the aggregator/regex baseline and every reported measure.
+
 ## Abstract
 
 Reliable financial analysis starts by distinguishing what a transaction means from the way a bank describes it. This paper combines **TE-327**, a Hierarchical Transaction Encoder with 327 categories, with payment-event linking, windowed cash-flow statistics, and reconciliation across commerce, payment, bank, and accounting records. The classification tree contains 14 macro groups, 45 groups, and 327 leaf categories. The statistical engine produces 12,805 windowed attributes, and the paper defines 79 financial metrics across six dimensions.
@@ -227,7 +246,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Macro-group classification"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.514}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.892}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.931}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.964}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.514}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.892}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.931}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 0.964}}]}
   series={[{"key": "value", "label": "L1 F1"}]}
   unit={""}
   decimals={3}
@@ -238,7 +257,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Leaf-category classification"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.312}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.748}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.834}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.891}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.312}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.748}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.834}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 0.891}}]}
   series={[{"key": "value", "label": "327-category F1"}]}
   unit={""}
   decimals={3}
@@ -249,7 +268,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Quebec French classification"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.241}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.731}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.819}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.884}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.241}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.731}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.819}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 0.884}}]}
   series={[{"key": "value", "label": "French leaf F1"}]}
   unit={""}
   decimals={3}
@@ -260,7 +279,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Failed-payment event linking"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.584}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.812}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.885}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.988}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.584}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.812}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.885}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 0.988}}]}
   series={[{"key": "value", "label": "NSF linking F1"}]}
   unit={""}
   decimals={3}
@@ -271,7 +290,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Revenue reconciliation error"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 16.9}}, {"label": "Zero-shot language-model baseline", "values": {"value": 5.4}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 2.6}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 1.9}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 16.9}}, {"label": "Zero-shot language-model baseline", "values": {"value": 5.4}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 2.6}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 1.9}}]}
   series={[{"key": "value", "label": "Revenue MAPE"}]}
   unit={"%"}
   decimals={1}
@@ -282,7 +301,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
 <PaperBars
   title={"Classification throughput"}
   description={"Reported comparison from the same benchmark table."}
-  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 220}}, {"label": "Zero-shot language-model baseline", "values": {"value": 14}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 635}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 610}}]}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 220}}, {"label": "Zero-shot language-model baseline", "values": {"value": 14}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 635}}, {"label": "AMLOK TE-327 + five-hop reconciliation", "values": {"value": 610}}]}
   series={[{"key": "value", "label": "Transactions per second"}]}
   unit={"transactions/s"}
   decimals={0}
