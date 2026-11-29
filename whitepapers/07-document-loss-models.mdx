@@ -16,6 +16,25 @@ import { ExtensionFigure } from '/snippets/whitepapers-extensions-figures.jsx';
 
 **RP-2026-07** · [Research library](/research/library) · [Results workbook RS-2026-06](/research/resources/lifecycle-results)
 
+## What this study compares
+
+This paper evaluates two financial tasks before extending them to evidence refresh and loss estimation: detecting document tampering and ranking default risk across all applicants. AMLOK's document pipeline combines a 410M layout encoder, distilled from Qwen2.5-VL-7B, with forensic and financial-consistency checks. Its applicant-risk pipeline adjusts for which applications were historically funded.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Baseline result | AMLOK configuration and result | Difference |
+| --- | --- | --- | --- |
+| Detect document tampering | PDF metadata rules: 0.638 F1 | Document-layout encoder + four-channel forensics: 0.948 F1 | 0.310 F1 points higher |
+| Detect document tampering | Zero-shot vision language-model baseline: 0.741 F1 | Document-layout encoder + four-channel forensics: 0.948 F1 | 0.207 F1 points higher |
+| Limit false tampering alerts | PDF metadata rules: 4.1% false-positive rate | Document-layout encoder + four-channel forensics: 0.4% | 3.7 percentage points lower |
+| Rank default risk across funded and rejected applicants | Funded-only GAM: 0.859 AUROC | Selection-adjusted GAM-24: 0.881 AUROC | 0.022 AUROC points higher |
+
+
+</div>
+Higher F1 and AUROC are better; a lower false-positive rate means fewer clean documents are flagged. The credit comparison uses **59,009 out-of-time applications**, comprising 41,250 funded and 17,759 rejected applications. The forensic rows describe the document-tampering evaluation; the wider **188,388 document-bearing deals** describe source coverage across the full study. Qwen2.5-VL-7B is the encoder's teacher, while the separately tested zero-shot vision baseline remains unnamed in the source.
+
+Sources: [RS-2026-06, document and loss comparisons](/research/resources/lifecycle-results#document-and-loss-comparisons), `01_WP07_Forensics_RAROC`, rows 6-11; [RP-2026-07](/whitepapers/07-document-loss-models), document-forensics and applicant-selection results. Each later refresh, loss, and pricing result retains its own task definition.
+
 ## Abstract
 
 A credit assessment depends on more than a probability-of-default score. Its documents must support the extracted facts. Its training population must reflect the applicants it will score. New obligations or changes to the proposed beneficiary can alter risk after approval. Expected loss also depends on how much is outstanding at default and how much can be recovered.

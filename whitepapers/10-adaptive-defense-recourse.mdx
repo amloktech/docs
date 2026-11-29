@@ -16,6 +16,24 @@ import { ExtensionFigure, PortfolioWaterfall } from '/snippets/whitepapers-exten
 
 **RP-2026-10** · [Research library](/research/library) · [Results workbook RS-2026-07](/research/resources/robustness-results)
 
+## What this study compares
+
+The direct model comparison asks how much fraud a detector still finds as attacks adapt. It evaluates a fixed detector and AMLOK's adapting detector under the same attack round and the same **1% false-positive rate**. The system combines document, payment-flow, and graph evidence; its comparator is the static financial detector.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task and attack condition\"", "--lab-col-2": "\"Static-detector result\"", "--lab-col-3": "\"AMLOK adaptive-detector result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task and attack condition | Static-detector result | AMLOK adaptive-detector result | Difference |
+| --- | --- | --- | --- |
+| Detect fraud after print-scan-rescan document changes | 68.2% recall | 75.8% recall | 7.6 percentage points higher |
+| Detect fraud after multi-hop kiting changes | 59.4% recall | 75.1% recall | 15.7 percentage points higher |
+| Detect fraud in the final adaptive attack round | 48.2% recall | 74.5% recall | 26.3 percentage points higher |
+
+
+</div>
+Recall is the share of fraudulent cases detected at that fixed false-positive rate. Each row compares detectors within its stated attack condition. The later **CAD 180,000 request** is a separate worked recourse example: changing verified evidence and financial conditions changes the capacity estimate. The **66.1 ms p99** result describes an embedded assessment path that reuses borrower state. Neither is a raw-language-model comparison or the same task as the multi-step investigation workflow.
+
+Sources: [RS-2026-07, adaptive defense and conditional recourse](/research/resources/robustness-results#adaptive-defense-and-conditional-recourse), `02_Stackelberg_MILP_Embedded`, rows 6, 7, and 9; [RP-2026-10, adaptive fraud evaluation](/whitepapers/10-adaptive-defense-recourse#adaptive-fraud-as-a-changing-distribution). The recourse and portfolio calculations below retain their scenario assumptions.
+
 ## Abstract
 
 Fraud patterns can change in response to a detector. A fixed benchmark therefore does not fully describe resilience against an adapting adversary. Credit assessment has a different limitation: a decline explains the current evidence state but may not show which feasible changes would alter the result. Fast assessment also requires a distinct execution path from a multi-step investigation.

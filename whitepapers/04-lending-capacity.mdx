@@ -14,6 +14,25 @@ import { CapacityRoutingFigure, CapacityResultsFigures } from '/snippets/whitepa
 
 **Research paper RP-2026-04** · [Research library](/research/library) · [Metric definitions workbook RS-2026-05](/research/resources/metric-taxonomy)
 
+## What this study compares
+
+This study asks how accurately a system can forecast business cash flow before sizing a proposed obligation. AMLOK's capacity pipeline routes short and established histories through different forecasting methods, then adds supplier stress and supported collateral. Its direct comparators are financial forecasting configurations: industry XGBoost, a uniform monthly transformer, and simpler historical rules.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Baseline result | AMLOK configuration and result | Difference |
+| --- | --- | --- | --- |
+| Forecast cash flow across active businesses | Industry XGBoost + gross collateral: 19.8% weighted WAPE | Supplier-stressed model + priority-adjusted collateral: 14.8% | 5.0 percentage points lower error |
+| Forecast cash flow across the same businesses | Uniform monthly transformer: 20.8% weighted WAPE | Supplier-stressed configuration: 14.8% | 6.0 percentage points lower error |
+| Forecast businesses with under 12 months of history | Uniform monthly transformer: 34.8% WAPE | Supplier-stressed configuration: 20.1% | 14.7 percentage points lower error |
+| Forecast businesses with at least 12 months of history | Uniform monthly transformer: 14.1% WAPE | Supplier-stressed configuration: 12.3% | 1.8 percentage points lower error |
+
+
+</div>
+The evaluation contains **39,930 active cases**: **12,952 short-history** and **26,978 established-history** cases. WAPE divides total absolute forecast error by total absolute observed cash flow; lower is better. Quantile LightGBM is part of AMLOK's short-history route. The results compare forecasting pipelines on cash flow, rather than language models answering general questions.
+
+Source: [RP-2026-04, evaluation results](/whitepapers/04-lending-capacity#6-evaluation-results), capacity benchmark table and Figures 4.1-4.3. Collateral recovery and coverage-breach results remain separate measures below.
+
 ## Abstract
 
 A business can have a low estimated probability of default and still lack enough cash to support a proposed payment schedule. This paper joins cash-flow forecasting, receipt timing, customer retention, supported collateral and debt-service constraints in one capacity assessment. It routes short and established histories through different forecasting methods, then sizes an obligation against stressed monthly coverage and a 13-week cash floor.

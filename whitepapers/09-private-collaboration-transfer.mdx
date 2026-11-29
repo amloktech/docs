@@ -15,6 +15,25 @@ import { PaperBars, PaperFlow } from '/snippets/whitepaper-figures.jsx';
 
 **RP-2026-09** · [Research library](/research/library) · [Results workbook RS-2026-07](/research/resources/robustness-results)
 
+## What this study compares
+
+This extension asks how the same financial detection tasks change when authorized relationship evidence spans one institution or twelve. It compares AMLOK network configurations using private claim matching and graph learning. The changed input is the institutional evidence boundary; the table is a network experiment rather than a comparison of language-model brands.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Single-institution baseline\"", "--lab-col-3": "\"AMLOK twelve-institution configuration\"", "--lab-col-4": "\"Difference\""}}>
+
+| Financial task | Single-institution baseline | AMLOK twelve-institution configuration | Difference |
+| --- | --- | --- | --- |
+| Detect duplicate invoices | 41.2% recall | 97.4% recall | 56.2 percentage points higher |
+| Detect same-day stacking | 38.5% recall | 96.8% recall | 58.3 percentage points higher |
+| Detect shell rings | 76.5% recall | 98.1% recall | 21.6 percentage points higher |
+| Rank credit default risk | 0.881 AUROC | 0.889 AUROC | 0.008 AUROC points higher |
+
+
+</div>
+Recall measures the share of labeled positive cases detected; AUROC measures credit-risk ranking. **One and twelve are institution counts**, describing the experimental network setting. The separate geographic study uses **5,000 local calibration deals per jurisdiction** and reports US and EU results on their respective populations. Those adaptation results, the privacy attack test, and the network comparison answer different questions and do not establish deployed customer counts or market availability.
+
+Sources: [RS-2026-07, institutional collaboration and transfer](/research/resources/robustness-results#institutional-collaboration-and-transfer), `01_ZK_Consortium_and_USEU`, rows 5 and 9; [RP-2026-09, consortium-size results](/whitepapers/09-private-collaboration-transfer#consortium-size-results). The intermediate two-, four-, and eight-institution configurations remain visible below.
+
 ## Abstract
 
 An institution can observe a borrower's activity within its own evidence boundary while missing a duplicate claim or near-simultaneous application elsewhere. Sharing raw borrower records would create a different problem: a wider exposure of sensitive institutional data. Geographic adaptation adds another challenge because payment descriptions and legal priority rules vary by jurisdiction even when the accounting relationships are similar.
@@ -136,9 +155,9 @@ The frozen base weights receive a low-rank update $\mathbf B_J\mathbf A_J$. The 
 ]} sources={[{label:'RP-2026-09, section 2',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 <PaperBars title="Credit ranking across reference and adapted configurations" description="The source figure's Canadian reference and selected US/EU adapters. The Canadian reference here is 0.881; the separate twelve-institution Canadian consortium configuration reports 0.889." rows={[
-  {label:'Canadian reference',values:{auroc:0.881}},
-  {label:'US adapter',values:{auroc:0.871}},
-  {label:'EU adapter',values:{auroc:0.865}}
+  {label:'AMLOK Canadian reference',values:{auroc:0.881}},
+  {label:'AMLOK US adapter',values:{auroc:0.871}},
+  {label:'AMLOK EU adapter',values:{auroc:0.865}}
 ]} series={[{key:'auroc',label:'Credit AUROC'}]} decimals={3} max={1} sources={[{label:'RP-2026-09, Figure 9.2A',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 <LabChart chart="transfer" />

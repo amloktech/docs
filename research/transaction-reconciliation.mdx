@@ -11,6 +11,20 @@ AMLOK's transaction research starts with what each financial event represents. Y
 
 [Research paper RP-2026-01](/whitepapers/01-transaction-reconciliation) studies that first step. It combines bilingual transaction classification, grouping of records from the same payment event, and reconciliation across connected systems. Its purpose is to produce financial measures whose meaning you can trace back to evidence. The comparisons below report classification and reconciliation results against the study's reference labels.
 
+## Read the comparison
+
+The question is **whether the model assigns the right economic meaning to a transaction**. On the paper's 125,000 audited bilingual transactions, the flat classifier is the reference method and TE-327 is AMLOK's hierarchical configuration.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Measure\"", "--lab-col-2": "\"Flat ModernBERT-395M\"", "--lab-col-3": "\"TE-327 + reconciliation\"", "--lab-col-4": "\"Difference\""}}>
+
+| Measure | Flat ModernBERT-395M | TE-327 + reconciliation | Difference |
+| --- | ---: | ---: | --- |
+| F1 across 327 leaf categories | 0.834 | 0.891 | **+0.057 F1 points** |
+
+
+</div>
+The higher F1 means a better balance between correct category assignments and missed assignments on this test. It is not a 5.7% increase in accuracy. This compares the study's complete configurations; it does not isolate the contribution of reconciliation alone. Source: [RP-2026-01, section 6 and Figure 1.1](/whitepapers/01-transaction-reconciliation). The charts below also separate category matching, failed-payment grouping, and revenue reconstruction because they test different outputs.
+
 ## Classify the economic event
 
 The hierarchical **Transaction Encoder (TE-327)** classifies transaction descriptions through 14 broad groups, 45 groups across the declared hierarchy and 327 leaf categories. A classification moves from a broad meaning to a more specific one. The hierarchy helps preserve useful information when the final category is uncertain. [Source: RP-2026-01, classification method](/whitepapers/01-transaction-reconciliation).
