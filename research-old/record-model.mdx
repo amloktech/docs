@@ -1,0 +1,59 @@
+---
+title: "Records, events, and reconciliation"
+description: "Represent source versions and economic activity without double-counting sales or cash flows."
+keywords: ["AMLOK research", "record model"]
+sidebarTitle: "Records and reconciliation"
+hidden: true
+noindex: true
+---
+
+{/* BEGIN API MODEL ALIGNMENT */}
+## Correspondence with the public API
+
+This research describes study methods, candidate representations and evaluation evidence. Use [API correspondence](/data-model/api-alignment) for exact product schemas and [the risk metric catalog](/api-reference/underwriting-dimensions) for exposed metric keys. Research-only pseudonyms, labels, embeddings and training manifests are not new API response fields. Measured research results do not establish an individual borrower's verification, credit outcome or production model performance.
+{/* END API MODEL ALIGNMENT */}
+
+The research representation separates a source record from the economic event it describes. This distinction is essential for a system that combines banking, payments, commerce, and accounting. Several observations can corroborate one sale without becoming several sales.
+
+## Proposed research record
+
+| Field family | Required information |
+| --- | --- |
+| Identity and scope | Pseudonymous workspace and subject, source system/account, source record ID and version. |
+| Time | Event time, settlement time where applicable, first known time, ingestion time, correction time. |
+| Financial meaning | Amount, original currency, debit/credit convention, record type, pending/posted/reversed state. |
+| Interpretation | Original descriptor, normalized text, category candidates, entity candidates, unresolved fields. |
+| Evidence | Raw-object digest/reference, source page or response location, transformation version. |
+| Rights and quality | Allowed purposes, access scope, completeness, freshness, missingness, consent state. |
+
+This is a research schema specification, not a new API resource. Map it to the existing [data model](/data-model/start-here) and versioned API through an implementation review.
+
+## Two forms of deduplication
+
+**Ingestion deduplication** identifies repeat deliveries of the same source record version. A retry does not become new activity. An updated version remains linked to its predecessor.
+
+**Economic reconciliation** links distinct source records that describe the same underlying activity. An order, invoice, payment, settlement, and deposit are retained as evidence with different roles. They are not collapsed into one raw record or summed as independent revenue. This also differs from [Signal's processing-volume count](/pricing/complexity-tiers): a newly processed source version can count toward workload without creating new economic revenue.
+
+## Reconciliation procedure
+
+Generate candidates using provider references, invoice/payment IDs, currencies, amounts, timing, and known settlement schedules. Account for one-to-many and many-to-one relationships. Exact documented identifiers take precedence over fuzzy similarity. Use constraints for fees, taxes, refunds, reserves, partial payments, chargebacks, settlement delay, and currency conversion. Persist unmatched residuals with reasons.
+
+Do not force balance by inventing a transaction or changing an amount. A discrepancy can be normal timing, a missing source, an accounting choice, or a data error. It is not automatically fraud.
+
+## Reconciliation in an original public record
+
+BCE's 2025 annual financial report separates committed credit capacity from drawings, letters of credit and commercial paper. The inspected totals, in CAD millions, reconcile as follows:
+
+```text
+Net available capacity = 6,393 - 1,409 - 71 - 2,550 = 2,363
+```
+
+Each term has a distinct role; neither total capacity nor remaining capacity is cash already received. The [source findings](/research-old/public-record-findings) retain the original report, date, table location and units. This is a real financial-table calculation, not a linked merchant settlement ledger.
+
+For permissioned payment data, apply the same discipline to customer charges, refunds, fees, reserves and bank payouts. Retain each source record and its role. Accounting revenue recognition depends on the relevant policy and fulfillment evidence; a deposit is not automatically additional sales.
+
+## Revisions and unavailable data
+
+Maintain the original and corrected source versions. Recompute affected features with a new evidence snapshot; do not rewrite historical outputs as though the correction was known earlier. Distinguish zero, missing, unavailable, stale, revoked, and not-applicable values. Source disconnection must produce a data-quality state rather than a fabricated income collapse.
+
+Validate sign conventions and reversals explicitly. Use fixed-point or decimal arithmetic for financial calculations and store the original precision. Do not use binary floating-point output as an unexplained monetary rounding policy.

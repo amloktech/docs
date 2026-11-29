@@ -1,0 +1,125 @@
+---
+title: "Customer and supplier networks"
+description: "Understand hidden trading relationships, concentration bounds and supplier replacement risk, with reported results from the network research."
+sidebarTitle: "Supplier networks"
+keywords: ["AMLOK research", "supplier concentration", "HHI", "SVVI", "payment platforms"]
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+
+AMLOK's supplier-network research examines the trading relationships behind payment platforms. A business can pay many suppliers through one platform, while its bank statement shows a single large recipient. You need the underlying relationships to understand concentration and operational dependence.
+
+[Research paper RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability) studies this problem. It connects platform and commerce records to cash flows, measures uncertainty when underlying records are unavailable, and considers how difficult a critical supplier would be to replace. The comparisons below present the source-reported study results.
+
+## Separate the platform from the counterparty
+
+The paper distinguishes the route a payment takes from the business at the other end. When authorized underlying records are available, the method allocates a platform payment to supported counterparties while retaining a separate platform relationship.
+
+This preserves two useful questions: how concentrated is the business's supplier base, and how dependent is it on the payment channel? A diversified supplier base can still depend heavily on one platform.
+
+```mermaid
+flowchart LR
+  B[Bank payment] --> P[Payment platform]
+  P --> S1[Supported supplier A]
+  P --> S2[Supported supplier B]
+  P --> S3[Supported supplier C]
+  B --> C[Separate channel dependence]
+```
+
+You should only allocate amounts when the supporting records reconcile. Unavailable platform data does not justify inventing suppliers or assuming that every platform payment reaches one supplier.
+
+## Measure concentration and uncertainty
+
+The Herfindahl-Hirschman Index, or HHI, sums squared counterparty shares. Larger values indicate that more of the measured activity is concentrated among fewer counterparties. The denominator must describe the same covered activity as the numerator.
+
+<div className="lab-formula">
+
+**Concentration across supported counterparties**
+
+$$
+\mathrm{HHI}=\sum_{i=1}^{n}s_i^2
+$$
+
+`s_i` is counterparty `i`'s share of the covered revenue or spending. `n` is the number of counterparties included in that calculation. Customer, supplier and channel concentration measure different relationships and should remain distinct. [Source: RP-2026-03B, concentration methods and formulas](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability).
+
+</div>
+
+The paper uses bounds when a platform hides underlying counterparties. A useful way to understand those bounds is to consider an opaque share allocated among a known number of distinct counterparties.
+
+<div className="lab-formula">
+
+**Contribution of an opaque share under explicit assumptions**
+
+$$
+\frac{\theta^2}{k}\leq H_{\mathrm{opaque}}\leq\theta^2
+$$
+
+`theta` is the share of total covered activity hidden behind the platform. `k` is a fixed number of possible counterparties. The lower bound assumes equal allocation across those counterparties; the upper bound concentrates the share in one. This illustration assumes those counterparties do not overlap with resolved counterparties. Without supported counts and overlap rules, you cannot treat it as a complete portfolio bound.
+
+</div>
+
+The practical result is an uncertainty range, not a manufactured precise concentration score. Additional records can narrow that range, but they do not guarantee a better risk assessment.
+
+## Consider whether a supplier is replaceable
+
+Equal spending shares can carry different risks. A widely available commodity supplier may be easier to replace than the sole producer of a custom component.
+
+The paper's vendor vulnerability method considers spending share, the availability of substitutes, replacement time and supplier risk together. It then studies how that exposure changes stressed cash-flow assumptions in [lending capacity](/research/lending-capacity). Supported evidence about a supplier matters: an unknown replacement time should not silently become immediate replacement. [Source: RP-2026-03B, supplier-vulnerability method](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability).
+
+The study also examines increasing supplier-payment delays and fulfillment relationships. Its commercial evidence boundary excludes personal social-media scraping. Neither a web reference nor a provider mention establishes a supported customer integration.
+
+## What the study reports
+
+RP-2026-03B reports results for 14,025 deals involving payment intermediaries within its fixed test cohort. Its sequence of experiments adds underlying platform records, entity matching, supplier vulnerability, payment relationships over time and fulfillment evidence. The separate wash/kiting test contains 154 labeled cases. [Source: RS-2026-04, worksheet `01_EXP11_Stepwise_Ablation`](/research/resources/graph-results).
+
+<LabChart chart="graph-ablation" />
+
+{/* BEGIN LAB CHART DATA graph-ablation */}
+<Visibility for="agents">
+
+**Chart data: What each evidence layer adds**
+
+Follow the reported changes as the graph model gains additional evidence.
+
+**Evidence:** Source-reported study results. **Evaluation conditions:** Locked Cohort C: 41,250 total deals, 14,025 intermediated deals, and 154 wash/kiting cases. Each metric uses its stated subgroup.
+
+The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Counterparty concentration error (fraction, 0-1) | Full-study credit AUROC (score, 0-1) | Fraud precision at 65% recall (fraction, 0-1) | E-commerce cash-flow error (fraction, 0-1) | Wash/kiting recall (fraction, 0-1) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bank-only counterparty graph | 0.468 | 0.844 | 0.482 | 0.196 | 0.481 |
+| Static ownership + transaction graph | 0.194 | 0.854 | 0.541 | 0.151 | 0.688 |
+| Add processor unbundling | 0.064 | 0.858 | 0.556 | 0.137 | 0.734 |
+| Add entity matching + supplier signals | 0.058 | 0.861 | 0.564 | 0.129 | 0.753 |
+| Add time-sensitive relationships | 0.058 | 0.864 | 0.575 | 0.125 | 0.779 |
+| Add fulfillment relationships | 0.058 | 0.865 | 0.594 | 0.125 | 0.831 |
+| Add commercial activity | 0.058 | 0.866 | 0.603 | 0.124 | 0.851 |
+
+**Measure definitions**
+
+- **Counterparty concentration error:** Mean absolute percentage error for underlying counterparty concentration (HHI), including suppliers and buyers in the reported study. RP-2026-03B describes a study of 14,025 intermediated deals. Lower is better.
+  Source: [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `B5:B11`.
+- **Full-study credit AUROC:** Reported default-risk ranking score. A score of 0.866 is not 86.6% accuracy. The supplement does not specify a separate credit-only denominator for this full-study column. Higher is better.
+  Source: [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `D5:D11`.
+- **Fraud precision at 65% recall:** Share of fraud alerts that are correct at the stated recall setting. Higher is better.
+  Source: [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `E5:E11`.
+- **E-commerce cash-flow error:** Weighted absolute percentage error for the e-commerce capacity-based lending forecast. The e-commerce evaluation subset size is not supplied. Lower is better.
+  Source: [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `G5:G11`.
+- **Wash/kiting recall:** Share of the 154 wash/kiting cases detected. Higher is better.
+  Source: [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `I5:I11`.
+
+**Sources**
+
+- [RS-2026-04](/research/resources/graph-results), worksheet `01_EXP11_Stepwise_Ablation`, cells `A5:I11`.
+- [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability).
+
+</Visibility>
+{/* END LAB CHART DATA graph-ablation */}
+
+The study reports HHI mean absolute percentage error falling from 46.8% for the bank-only graph to 5.8% for its selected approach. Reported recall for the labeled wash/kiting cases rises from 48.1% to 85.1%. These are the study's labels for manipulated payment and circular-flow patterns. Each step adds capabilities under the study's evaluation setup; these figures do not establish the contribution of every component across all possible businesses. [Source: RS-2026-04, worksheet `01_EXP11_Stepwise_Ablation`, rows 5-11](/research/resources/graph-results).
+
+## Interpret the result within its coverage
+
+A platform-level graph can obscure the businesses behind a payment intermediary. Unbundling identifies supported relationships while retaining uncertainty about records outside the available source coverage.
+
+Review [datasets](/research/datasets), [benchmarks](/research/benchmarks) and [study methods](/research/reproducibility) for the populations and conditions behind the comparisons. [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability) contains the methods; [research supplement RS-2026-04](/research/resources/graph-results) contains the graph comparisons.

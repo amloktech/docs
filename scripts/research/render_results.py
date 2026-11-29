@@ -14,7 +14,7 @@ OUT=ROOT/'artifacts/research-review/experiment'
 PUBLIC=ROOT/'downloads/research'
 
 def main():
-    (ROOT/'research').mkdir(parents=True,exist_ok=True)
+    (ROOT/'research-old').mkdir(parents=True,exist_ok=True)
     r=json.loads((OUT/'synthetic-results.json').read_text())
     PUBLIC.mkdir(parents=True,exist_ok=True)
     (PUBLIC/'synthetic-results.json').write_text(json.dumps(r,indent=2)+'\n')
@@ -56,8 +56,8 @@ def main():
         ax.plot([x['epoch'] for x in q],[x['validation_loss'] for x in q],label=k.replace('-17','').replace('_',' '),color=color)
     ax.set(xlabel='Supervised epoch',ylabel='Validation binary cross-entropy',title='Synthetic validation curves; selection uses validation only')
     ax.legend();ax.grid(alpha=.15);fig.savefig(ROOT/'images/research/synthetic-learning.png',dpi=180);plt.close(fig)
-    lines=['---','title: "Initial experiments and measured results"','description: "Executed synthetic training results, uncertainty, and the limits of what they establish."','keywords: ["AMLOK research", "synthetic study"]','sidebarTitle: "Initial results"','mode: "wide"','---','',
-           'This page reports an actual local experiment on generated data. It does not report a trained production LLM, Canadian borrower performance, or a comparison against commercial systems. The public-data descriptive study is documented separately under [Canadian data](/research/canadian-data).','',
+    lines=['---','title: "Initial experiments and measured results"','description: "Executed synthetic training results, uncertainty, and the limits of what they establish."','keywords: ["AMLOK research", "synthetic study"]','sidebarTitle: "Initial results"','mode: "wide"','hidden: true','noindex: true','---','',
+           'This page reports an actual local experiment on generated data. It does not report a trained production LLM, Canadian borrower performance, or a comparison against commercial systems. The public-data descriptive study is documented separately under [Canadian data](/research-old/canadian-data).','',
            '<Warning>Every subject, financial observation, and outcome in this training study is synthetic. The target is authored future liquidity stress, not observed default. Do not use these probabilities or scores for lending.</Warning>','',
            '## Study design','',
            'The fixed-seed generator creates 1,200 fictional subjects with 12 monthly summaries across two bank channels and five business-system channels: processor sales, commerce orders, accounting margin, overdue invoices, and payroll. This yields 100,800 source-month observations. They are not raw transaction records. Latent trend, debt burden, margin, and overdue share determine a probabilistic toy stress label. The equation is in the source code; it was not estimated from Canadian borrowers.','',
@@ -85,8 +85,8 @@ def main():
               '## Unmeasured capabilities','',
               'This study does not evaluate bilingual descriptors, entity resolution, graph learning, raw settlements, consumer affordability, loan outcomes, fairness, production monitoring, adversarial documents, or hosted frontier models. Its monthly aggregates omit the hard record-linkage problem. It cannot validate the proposed full architecture.','',
               '## Reproduction','',
-              'See the [reproducibility guide](/research/reproducibility), [complete result manifest](/downloads/research/synthetic-results.json), and [paired comparisons](/downloads/research/paired-comparisons.json). The manifest records the actual environment, script digest, data digest, parameter count, epoch losses, fitting times, and execution timestamp. Timings describe this local CPU experiment only.']
-    (ROOT/'research/synthetic-study.mdx').write_text('\n'.join(lines)+'\n')
+              'See the [reproducibility guide](/research-old/reproducibility), [complete result manifest](/downloads/research/synthetic-results.json), and [paired comparisons](/downloads/research/paired-comparisons.json). The manifest records the actual environment, script digest, data digest, parameter count, epoch losses, fitting times, and execution timestamp. Timings describe this local CPU experiment only.']
+    (ROOT/'research-old/synthetic-study.mdx').write_text('\n'.join(lines)+'\n')
     print(json.dumps({'pairs':pairs,'parameters':next(x['parameters'] for x in r['runs'] if x['parameters'])},indent=2))
 
 if __name__=='__main__': main()

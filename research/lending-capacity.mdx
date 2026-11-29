@@ -1,0 +1,74 @@
+---
+title: "Lending capacity and stress"
+description: "Explore cash-flow forecasts, debt-service constraints and collateral eligibility, with reported capacity results and explicit stress assumptions."
+sidebarTitle: "Lending capacity"
+keywords: ["AMLOK research", "lending capacity", "CBL", "DSCR", "collateral", "stress testing"]
+---
+
+AMLOK's lending-capacity research examines whether a business can support a proposed obligation under stress. You need a view of future cash, existing payments, seasonal pressure and eligible collateral alongside the default-risk estimate.
+
+[Research paper RP-2026-04](/whitepapers/04-lending-capacity) studies lending capacity under those constraints. Its capacity analysis is a research method within financial assessment. The reported comparisons evaluate business histories, cash-flow forecasts, and collateral outcomes. It does not create a separate paid product, approve a facility or move funds.
+
+## Match the forecast to the available history
+
+The study uses different forecasting routes for different amounts of evidence. A business with very little operating activity receives no autonomous capacity in the research configuration. Businesses with less than 12 months of history use a method that shares information across comparable groups. Established businesses use a longer-history forecasting model. [Source: RP-2026-04, three-tier population routing](/whitepapers/04-lending-capacity).
+
+These are study routing choices, not public product eligibility rules. Their purpose is to avoid fitting an elaborate seasonal model to evidence too short to support it. You should preserve both the available history and the uncertainty associated with the chosen forecast.
+
+The paper studies monthly cash-flow forecasts alongside shorter-term receipt and payment timing. A business can have a positive monthly total and still face a cash shortage before a large receipt arrives.
+
+## Test repayment and cash together
+
+A debt-service coverage ratio compares supported cash available for debt payments with the payments due. The research applies this measure under stress and also checks projected cash troughs.
+
+<div className="lab-formula">
+
+**Debt-service coverage under the assessed scenario**
+
+$$
+\mathrm{DSCR}=\frac{C_{\mathrm{available}}}{D_{\mathrm{existing}}+D_{\mathrm{proposed}}}
+$$
+
+`C_available` is eligible cash available for debt service in the same period. `D_existing` and `D_proposed` are existing and proposed required payments, with overlap removed. An absent or non-positive denominator does not produce a meaningful coverage ratio. [Source: RP-2026-04, `dscr` and `total_debt_service` formulas](/whitepapers/04-lending-capacity).
+
+</div>
+
+<div className="lab-formula">
+
+**Capacity subject to coverage and liquidity constraints**
+
+$$
+A^*=\max_{A\geq0} A\quad\text{subject to}\quad
+\mathrm{DSCR}_{\mathrm{stress}}(A)\geq\gamma,\qquad
+\min_{t\in H}B_t(A)\geq B_{\min}
+$$
+
+`A` is proposed principal. `gamma` is the explicitly selected coverage requirement. `B_t` is projected cash at time `t`, over horizon `H`. `B_min` is the required liquidity floor. This summarizes the study's sizing constraints; its stressed forecast uses an estimate toward the low end of the predicted cash-flow distribution rather than treating the average forecast as certain. [Source: RP-2026-04, constrained sizing method](/whitepapers/04-lending-capacity).
+
+</div>
+
+A calculated capacity is conditional on these inputs. You cannot interpret it as a commitment to lend or a guarantee that cash will stay above the floor. Changed obligations, stale sources and unsupported forecasts can change the result.
+
+## Adjust collateral to supported value
+
+The paper removes consigned and third-party inventory from owned collateral and studies discounts for aging, expiry and other eligibility limits. It also studies receivables exclusions for disputes, related parties, aging and concentration. [Source: RP-2026-04, collateral method and metric formulas](/whitepapers/04-lending-capacity).
+
+Its Canadian scenarios include statutory claims that can affect recoverable collateral value. You must keep those assumptions specific to the relevant jurisdiction, claim and scenario. This page describes the research treatment; it is not a determination of legal priority for a particular facility.
+
+The work also considers customer retention and inventory availability. A stockout can reduce observed sales even when customer demand persists. Treating every sales reduction as permanent demand deterioration would distort the forecast.
+
+## What the study reports
+
+RP-2026-04 reports evaluation on 39,930 active-business cases in its stated later-period cohort. The selected method reports 14.8% weighted absolute percentage error for net cash flow, compared with 26.3% for a three-month-mean baseline with frequency-based rules. The source calls those rules FFT spectral rules. This error measure compares forecast errors with the magnitude of the evaluated cash flows. [Source: RP-2026-04, capacity and collateral benchmark table](/whitepapers/04-lending-capacity).
+
+The paper reports a useful failure result: its uniform forecasting model performs worse on short-history businesses than on established businesses. That supports examining performance by history length instead of relying only on an overall average. [Source: RP-2026-04, uniform-model comparison](/whitepapers/04-lending-capacity).
+
+For the selected capacity and collateral configuration, the study reports 5.1% collateral recovery mean absolute percentage error and an 8.5% scenario DSCR breach rate. The first concerns recovery estimation; the second concerns cases falling below the study's coverage requirement. Neither is a promised loss rate, recovery outcome or lending-policy guarantee. [Source: RP-2026-04, capacity and collateral benchmark table](/whitepapers/04-lending-capacity).
+
+Read [datasets](/research/datasets) for cohort definitions and [benchmarks](/research/benchmarks) for the distinction between prediction error, interval coverage and downstream outcomes.
+
+## Follow the supporting evidence
+
+The method depends on the [transaction and reconciliation foundation](/research/transaction-reconciliation) and the [supplier-network analysis](/research/supplier-networks). Together, they determine which cash flows and operational dependencies enter the stress assessment.
+
+[RP-2026-04](/whitepapers/04-lending-capacity) provides the capacity benchmarks and defines 58 metrics. [Research supplement RS-2026-05](/research/resources/metric-taxonomy) contains their formula definitions. The [catalog](/research/catalog) connects the metrics to their financial meanings.

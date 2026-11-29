@@ -259,7 +259,7 @@ An observed debit is not the complete debt obligation; a provider score is not a
 | Change detection | Monitoring runs, immutable packages, alerts and the Data change feed | Model evaluation events are not webhook event names |
 | Training and evaluation | Research datasets, labels and reproducibility artifacts | Consent to connect does not authorize shared training; benchmark results do not become borrower facts |
 
-Read the [research data foundations](/research/data-foundations), [record model](/research/record-model), [financial analysis](/research/financial-analysis) and [evaluation](/research/evaluation). Proposed research models and measured public-data experiments remain distinct from the API contract and production performance claims.
+Read the Research [data and cohorts](/research/datasets), [architecture](/research/architecture), [catalog and formulas](/research/catalog) and [study methods](/research/reproducibility). Proposed research models and measured public-data experiments remain distinct from the API contract and production performance claims.
 '''
     page('data-model/api-alignment','API correspondence','Trace integration coverage, normalized fields, risk-package results and research concepts to their exact roles in the public API.',alignment)
     config=json.loads((ROOT/'docs.json').read_text())
@@ -267,7 +267,7 @@ Read the [research data foundations](/research/data-foundations), [record model]
     if 'data-model/api-alignment' not in group['pages']:group['pages'].insert(1,'data-model/api-alignment')
     (ROOT/'docs.json').write_text(json.dumps(config,indent=2)+'\n')
     for path in ['data-foundations','record-model','financial-analysis','business-underwriting','consumer-underwriting','monitoring','data-points','entity-graph','model-card']:
-        managed('research/'+path,'''## Correspondence with the public API
+        managed('research-old/'+path,'''## Correspondence with the public API
 
 This research describes study methods, candidate representations and evaluation evidence. Use [API correspondence](/data-model/api-alignment) for exact product schemas and [the risk metric catalog](/api-reference/underwriting-dimensions) for exposed metric keys. Research-only pseudonyms, labels, embeddings and training manifests are not new API response fields. Measured research results do not establish an individual borrower's verification, credit outcome or production model performance.''')
     shared=[]

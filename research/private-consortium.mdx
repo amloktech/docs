@@ -1,0 +1,112 @@
+---
+title: "Privacy-preserving consortium research"
+description: "Explore AMLOK's cross-institution study of duplicate claims, shared graph patterns and the interpretation and limits of privacy measurements."
+sidebarTitle: "Private consortium"
+keywords: ["AMLOK research", "consortium", "private set intersection", "federated learning"]
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+
+A lender can inspect its own evidence and still miss a claim submitted elsewhere. AMLOK consortium research asks whether institutions can detect shared claims or suspicious patterns without pooling their raw borrower records. Here, you can examine the mechanisms and their reported study results.
+
+**[RP-2026-09](/whitepapers/09-private-collaboration-transfer) studies a consortium of up to 12 financial institutions.** Its results describe that experimental setting. The paper examines two complementary mechanisms: protected claim matching and federated learning of graph patterns.
+
+## Match claims without sending the original identifier
+
+The first mechanism turns a canonical claim into a protected matching token. A claim might represent a normalized invoice or a supported collateral identifier. Canonicalization matters: equivalent claims need consistent representations, while unrelated claims must remain distinguishable.
+
+RP-2026-09 describes an oblivious pseudorandom function and private-set-intersection design. In simple terms, the institution blinds its input, a protected service evaluates it, and the institution removes the blinding to obtain a token. Matching tokens can reveal overlapping claims without transmitting the original claim in cleartext through that matching step.
+
+```mermaid
+flowchart LR
+  A[Institution A claim] --> B[Canonicalize and blind]
+  C[Institution B claim] --> D[Canonicalize and blind]
+  B --> E[Protected token evaluation]
+  D --> E
+  E --> F[Compare matching tokens]
+  F --> G[Reviewable overlap signal]
+```
+
+An overlap is a reason to investigate, not proof of fraud. Joint financing, corrections and repeated legitimate submissions can produce relationships that need context. The experiment therefore needs both positive examples and legitimate overlaps when measuring errors.
+
+## Learn patterns through protected updates
+
+The second mechanism, called **DP-FedGraph**, shares information about structural patterns across institutions. Each participant computes a local update, clips its size and contributes to a protected aggregation with noise.
+
+<div className="lab-formula">
+
+**Bound an institution's update before aggregation**
+
+$$
+\widetilde{g}_a = g_a\min\left(1,\frac{C}{\lVert g_a\rVert_2}\right)
+$$
+
+Here, $g_a$ is a local update from participant $a$, $C$ is the clipping bound and $\lVert g_a\rVert_2$ measures its size. A zero update remains zero. This equation illustrates the clipping step described by RP-2026-09; it is not the full privacy protocol.
+
+In plain language, no single submitted update can exceed the chosen bound. Clipping, secure aggregation, calibrated noise, and accounting across repeated rounds serve different roles in the privacy method.
+
+</div>
+
+The paper lists differential-privacy parameters of $\epsilon=1.0$ and $\delta=10^{-6}$ per training epoch. See [RP-2026-09, federated graph learning](/whitepapers/09-private-collaboration-transfer). Interpreting the full privacy bound also requires the protected unit, sampling rules, noise calibration and accounting across all epochs and releases.
+
+## Reported consortium results
+
+The charts below show all five reported consortium sizes: one, two, four, eight and twelve institutions. They cover duplicate-invoice recall, same-day-stacking recall, shell-ring recall, credit AUROC and the membership-inference attack score. See [RS-2026-07, the consortium-size study](/research/resources/robustness-results).
+
+<LabChart chart="consortium" />
+
+{/* BEGIN LAB CHART DATA consortium */}
+<Visibility for="agents">
+
+**Chart data: Fraud detection across institutions**
+
+Compare the reported results as the research consortium includes more institutions.
+
+**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-09 consortium-size study: K = 1, 2, 4, 8, or 12 financial institutions. Institution count describes the study network, not the number of borrowers.
+
+The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Duplicate-invoice recall (fraction, 0-1) | Same-day stacking recall (fraction, 0-1) | Shell-ring recall (fraction, 0-1) | Credit AUROC (score, 0-1) | Membership-inference AUC (score, 0-1) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 institution | 0.412 | 0.385 | 0.765 | 0.881 | 0.5 |
+| 2 institutions | 0.648 | 0.61 | 0.832 | 0.883 | 0.502 |
+| 4 institutions | 0.815 | 0.794 | 0.898 | 0.885 | 0.504 |
+| 8 institutions | 0.942 | 0.931 | 0.958 | 0.888 | 0.506 |
+| 12 institutions | 0.974 | 0.968 | 0.981 | 0.889 | 0.507 |
+
+**Measure definitions**
+
+- **Duplicate-invoice recall:** Share of duplicate-invoice cases detected. Higher is better.
+  Source: [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `B5:B9`.
+- **Same-day stacking recall:** Share of same-day borrowing-stack cases detected. Higher is better.
+  Source: [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `C5:C9`.
+- **Shell-ring recall:** Share of the study’s shell-ring cases detected. Higher is better.
+  Source: [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `D5:D9`.
+- **Credit AUROC:** Default-risk ranking score for the stated consortium configuration. Higher is better.
+  Source: [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `E5:E9`.
+- **Membership-inference AUC:** Values near 0.5 indicate that this membership-inference attack performed near chance. This result is not a general privacy guarantee. Interpret in context.
+  Source: [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `F5:F9`.
+
+**Sources**
+
+- [RS-2026-07](/research/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `A5:G9`.
+- [RP-2026-09](/whitepapers/09-private-collaboration-transfer).
+
+</Visibility>
+{/* END LAB CHART DATA consortium */}
+
+At twelve institutions, the source reports 97.4% duplicate-invoice recall, 96.8% same-day-stacking recall and a membership-inference AUC of 0.507. The single-institution baseline reports 41.2%, 38.5% and 0.500 respectively. See [RP-2026-09, consortium comparison table](/whitepapers/09-private-collaboration-transfer).
+
+Recall measures how many defined positive events were detected. It does not say how often an alert was wrong. A useful deployment evaluation also needs precision, false-positive rates, event counts and treatment of legitimate shared claims.
+
+The membership-inference result measures one attack task in the reported setup. An AUC near 0.5 places that attack near chance on the evaluated data. Statistical equivalence to chance depends on uncertainty and the defined attacker; other disclosure channels are separate questions.
+
+## Interpret the privacy experiment
+
+Privacy depends on the protocol's trust assumptions, key management, participant permissions, and information exposed by repeated queries. The reported membership-inference experiment measures one attack against one setup. It does not measure every possible disclosure channel.
+
+Institution count is not borrower count, and the study network's diversity defines the scope of its reported gains. See the [dataset guide](/research/datasets) and [RP-2026-09, consortium experiment](/whitepapers/09-private-collaboration-transfer).
+
+The study examines the tradeoff between collaboration and privacy controls. Any product use remains permission-scoped and subject to its actual authorization and agreement. The reported measurements do not establish regulatory compliance or authorize cross-workspace data sharing.
+
+Continue with [datasets](/research/datasets), [benchmark interpretation](/research/benchmarks) and the [research library](/research/library). Source: [RP-2026-09](/whitepapers/09-private-collaboration-transfer).

@@ -1,88 +1,93 @@
 ---
-title: "Reproducibility and research artifacts"
-description: "Reproduce public-source acquisition, the financing-record index, financial-document retrieval results and source-integrity checks."
-sidebarTitle: "Reproducibility"
-icon: "repeat-2"
+title: "Study methods and result interpretation"
+sidebarTitle: "Study methods"
+description: "Understand the study populations, model comparisons, outcome definitions, and metric choices behind Research results."
+keywords: ["research methods", "model comparisons", "study populations"]
 ---
 
-The current collection includes complete public source releases, field dictionaries, review records and two supervised baseline models trained on real loan observations. The earlier 0.2 release also contains the completed financial-document retrieval study. Each study keeps its own input, prediction and result manifests.
+Research documents the study populations, model comparisons, and outcome measures reported in its papers and workbooks. Read the task definition, study population, and metric together: they explain what the result means and which comparisons it supports. Each result links to its supporting paper or workbook.
 
-[Download the current research methods and results bundle](https://raw.githubusercontent.com/amloktech/docs/main/downloads/research/amlok-public-records-0.3.zip). It includes the documentation, aggregate source metadata, dictionaries, measured predictions and method implementations.
+## Interpret the evidence
 
-## Current collection and training artifacts
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Evidence\"", "--lab-col-2": "\"What it describes\"", "--lab-col-3": "\"How to read it\""}}>
 
-| Artifact | Contents |
-| --- | --- |
-| [Dataset inventory](/research/datasets) | Acquired records, field families, coverage and labeling scope. |
-| [Collection summary](/downloads/research/corpus/summary.json) | Counts with explicit observation units. |
-| [Acquisition manifest](/downloads/research/corpus/acquisition-manifest.json) | Original source URLs, acquisition times, byte counts and SHA-256 hashes. |
-| [Source tables](/downloads/research/corpus/source-tables.json) | Complete release sizes, source schemas and populated-field counts. |
-| [Baseline result manifest](/downloads/research/corpus/baseline-results.json) | Model settings, features, partitions, metrics, uncertainty and scientific limits. |
-| [Baseline predictions](https://raw.githubusercontent.com/amloktech/docs/main/downloads/research/corpus/baseline-predictions.csv) | 11,996 hashed record IDs, source-derived outcomes and both model predictions. |
-| [Artifact integrity](/downloads/research/corpus/integrity.json) | Byte sizes and hashes for the public collection artifacts. |
+| Evidence | What it describes | How to read it |
+| --- | --- | --- |
+| Method definition | A calculation, model, or workflow | Identify its inputs, units, assumptions, and treatment of missing evidence. |
+| Reported study result | An outcome reported for a configuration in the study | Keep the study population, outcome horizon, baseline, and threshold attached to the value. |
+| Controlled experiment | A comparison under defined experimental conditions | Interpret the result within its assumptions and evaluation conditions. |
+| Economic scenario | A calculation under specified financial assumptions | Separate the assumptions from observed outcomes and inspect how changes affect the calculation. |
 
-The controlled research workspace retains source originals, complete normalized tables, review decisions, model checkpoints and cohort-building code. Public artifacts omit borrower names and addresses. Source-specific access and use conditions remain attached to the original files.
+</div>
 
-The training implementation is `scripts/research/train_public_baselines.py`. Set `AMLOK_RESEARCH_WORKSPACE` to the frozen corpus workspace containing `processed/training-cohort.json`. It fits both models with seed 42, preserves the temporal and normalized-entity partitions, saves predictions and recomputes the grouped uncertainty. Its results can be checked against the recorded corpus digest and runtime. The broader transaction and foundation-model studies use separate datasets and protocols.
+The [architecture note](/research/resources/architecture-note) describes the research system's components. Product fields, provider availability, and customer service commitments follow their respective product references.
 
-## Financial-document study artifacts
+## Understand the collection and configurations
 
-The [0.2 public-record bundle](https://raw.githubusercontent.com/amloktech/docs/main/downloads/research/amlok-public-records-0.2.zip) preserves the source-inspection and FinQA retrieval workflow. It contains derived artifacts and method code rather than the original borrower-row corpora. The counts in its historical record index describe that inspection, not the expanded 0.3 collection.
+The collection is organized by research question.
 
-### Preserved 0.2 artifacts
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Study set\"", "--lab-col-2": "\"Included references\"", "--lab-col-3": "\"What it adds\""}}>
 
-| Artifact | Purpose |
-| --- | --- |
-| [Source register](/downloads/research/public-records/source-register.json) | 26 reviewed sources, available fields, acquisition status, record unit and limitations. |
-| [Acquisition manifest](/downloads/research/public-records/acquisition-manifest.json) | Exact URLs, UTC acquisition times, byte counts, retrieval scope and SHA-256 hashes. |
-| [Record index](https://raw.githubusercontent.com/amloktech/docs/main/downloads/research/public-records/record-index.jsonl) | 1,047 source observations with deterministic IDs, source hashes, page/row locations and field availability. |
-| [Source analysis](/downloads/research/public-records/source-analysis.json) | Counts, aggregate reconciliation, actual financing-table values and extraction probes. |
-| [Retrieval results](/downloads/research/public-records/retrieval-results.json) | Methods, dataset and script digests, measured metrics and paired uncertainty. |
-| [Item-level rankings](/downloads/research/public-records/retrieval-predictions.json) | Every question ID, source filename, gold evidence IDs, top-five predictions and scores. |
+| Study set | Included references | What it adds |
+| --- | --- | --- |
+| Foundation | [RP-2026-01](/whitepapers/01-transaction-reconciliation) through [RP-2026-06](/whitepapers/06-financial-evidence-catalog), including [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability); [cohort](/research/resources/study-cohorts), [credit](/research/resources/credit-results), [graph](/research/resources/graph-results), and [metric](/research/resources/metric-taxonomy) supplements; [TN-2026-03](/research/resources/metric-specifications) | Transaction meaning, financial metrics, models, relationship evidence, capacity, and monitoring |
+| Lifecycle | [RP-2026-07](/whitepapers/07-document-loss-models) and [RP-2026-08](/whitepapers/08-borrower-state-agents); [RS-2026-06](/research/resources/lifecycle-results) | Document integrity, applicant selection, loss estimation, borrower state, and agent evaluation |
+| Cross-institution and robustness | [RP-2026-09](/whitepapers/09-private-collaboration-transfer) and [RP-2026-10](/whitepapers/10-adaptive-defense-recourse); [RS-2026-07](/research/resources/robustness-results); [TN-2026-01](/research/resources/research-overview) and [TN-2026-02](/research/resources/mathematical-methods) | Private collaboration, geographic adaptation, adaptive defense, and conditional recourse |
 
-The observation index comprises 1,014 parser-identified Québec interventions, 30 EDC disclosure rows, two issuer announcements and one aggregate facility-position table. These are source observations, not 1,047 adjudicated closed loans. The index retains company-text hashes for linkage reproducibility without republishing the company lists. A hash match is not independent legal-entity verification.
+</div>
 
-## Financial-document workflow
+Compare results using the **evaluated model configuration**, **study population**, and **calculation definition** reported for each study. For example, `CRA-Dual` combines the business-and-guarantor transformer, GAM-24, and the study's financial inputs. The [credit-model guide](/research/credit-models) explains these components.
 
-1. Retrieve explicitly listed public URLs through bounded requests. Record unsuccessful retrievals and distinguish complete files from byte prefixes.
-2. Parse source tables and dictionaries. Preserve their units, repeated-language presentations and record types.
-3. Render selected original PDF pages to inspect values the text layer may omit.
-4. Build stable record IDs from the acquired source hash and explicit location. Record field availability and unresolved linkage.
-5. Rank real FinQA evidence using two fixed lexical methods; score only after predictions exist.
-6. Recompute metrics from saved item-level outputs and verify source, script and prediction hashes.
+## Match the population to the question
 
-The source review includes selected manual visual checks, not independent double annotation of the full corpus. No paid registry searches, authenticated borrower-data downloads, hosted-model calls or production training jobs were executed.
+A credit-default benchmark counts eligible deals. A transaction classifier counts labeled transactions. A document study counts documents or defined fraud cases. An institutional collaboration study counts institutions. These units answer different questions and should not be added into a single dataset total.
 
-## Reproduce the financial-document study
+The complete study has **275,019 deal assessments**: 178,500 for training, 33,000 for validation, 41,250 for held-out testing, and 22,269 for monitoring. These groups serve different purposes; a test result does not use the full study population as its denominator. The [cohort guide](/research/datasets) explains the assessment windows, exclusions, outcome horizons, and evidence coverage. The public-record studies and source inventories are available separately in [Research Old](/research-old/index).
 
-Use Python 3.12 in an isolated environment from the documentation repository or extracted bundle:
+## Distinguish time ordering from outcome observation
 
-```bash
-python3 -m venv /tmp/amlok-public-research
-/tmp/amlok-public-research/bin/python -m pip install -r scripts/research/requirements-public.txt
-/tmp/amlok-public-research/bin/python scripts/research/acquire_public_audit.py
-/tmp/amlok-public-research/bin/python scripts/research/analyze_public_sources.py
-/tmp/amlok-public-research/bin/python scripts/research/build_source_register.py
-/tmp/amlok-public-research/bin/python scripts/research/benchmark_public_evidence.py
-/tmp/amlok-public-research/bin/python scripts/research/test_public_research.py
-```
+An assessment date records when a deal is evaluated. A feature-availability date records when information becomes usable. An outcome cutoff records how long subsequent performance is observed. A later assessment cohort and a fully observed repayment outcome serve different purposes in a retrospective study.
 
-Acquisition writes original files to `artifacts/research-review/public-records`. Derived public outputs go to `downloads/research/public-records`. Downloading a source requires respecting its current terms; the acquisition script is not a grant of commercial training or redistribution rights. FinanceBench is inspected for source feasibility and is excluded from scoring/training.
+Read the study's observation horizon before comparing default rates. A twelve-month default rate describes events within twelve months; an unfinished observation period is censored rather than automatically a non-default. [Source: RS-2026-01, worksheet `01_Cohort_Splits`](/research/resources/study-cohorts).
 
-The acquisition step skips successful snapshots already present. Reproduce this release with files matching the published hashes. If upstream content changes, preserve the new version separately and treat the run as a new dataset snapshot. If a source is unavailable, retain that status; do not replace it with invented rows. The SBA request deliberately captures only a bounded byte prefix ending on a complete row.
+## Compare measures with the same meaning
 
-## Benchmark integrity
+- **Discrimination** measures how well scores rank positive and negative cases. Credit AUROC uses default as the positive event; a fraud task uses its own fraud definition.
+- **Calibration** compares predicted probabilities with observed frequencies. Its population, probability scale, and binning rule affect the result.
+- **Precision** measures the share of detected cases that are positive. **Recall** measures the share of all positive cases detected. F1 combines the two.
+- **Approval and loss** describe a lending-policy scenario. Keep the approval threshold, exposure definition, recovery assumptions, and loss denominator together.
+- **Runtime** measures a workload under specified conditions. It does not by itself establish a product response-time commitment.
 
-The FinQA ranking function uses only source text/table fields and the question. It excludes answers, programs, existing retrieved evidence and model-input annotations. Gold evidence IDs enter scoring after ranking. No supervised fitting or test-label tuning is performed.
+The [benchmark guide](/research/benchmarks) explains these measures with linked comparisons. Source methods: [RP-2026-02, credit evaluation](/whitepapers/02-financial-event-credit), [RP-2026-07, document and loss evaluation](/whitepapers/07-document-loss-models), and [RP-2026-08, agent evaluation](/whitepapers/08-borrower-state-agents).
 
-The evaluation uses all 1,147 test questions. Table rows include their column headings. Recall is averaged per question; complete-evidence rate requires every annotated supporting item. Confidence intervals resample source filenames in paired comparisons and retain all questions in each selected cluster. They do not represent variation across independent institutions.
+## Interpret model comparisons
 
-The checks verify source digests, record-index uniqueness and locators, count denominators, saved metrics, deterministic prediction reproduction, and exclusion of reference-answer fields from ranking. These checks establish artifact consistency, not a trained model's suitability for lending.
+A comparison isolates a method change only when the surrounding conditions are comparable. Read the input evidence, evaluation population, label horizon, baseline, and threshold alongside the model name. A larger point estimate alone does not establish statistical significance, and a result for one population does not guarantee the same effect for another.
 
-## Extending the corpus and experiments
+The [supplier-network study](/research/supplier-networks) adds evidence in stages. The [credit-model study](/research/credit-models) compares risk configurations. The [transaction study](/research/transaction-reconciliation) measures classification and financial reconciliation. Each comparison retains its own task and source.
 
-Keep source snapshots immutable. Add retrieval history, licence/permission decisions, schema changes, extraction versions, correction records and adjudication logs. Publish the population flow from fetched documents to parsed observations, resolved facilities, eligible outcomes and final evaluation examples.
+## Read emerging research in context
 
-For a trained-model run, add checkpoint hashes, approved training purposes, split manifests, seeds, optimization settings, compute, failures and frozen predictions. For a frontier run, add exact API model identifiers, prompt/tool versions, raw responses and cost/latency logs under the [comparison protocol](/research/frontier-benchmark). Never fill an unrun result cell with an expected score.
+[Private collaboration](/research/private-consortium), [geographic adaptation](/research/international-transfer), and [adaptive defense](/research/adaptive-defense) explore controlled experimental settings. Their measurements describe those experiments. They do not establish deployment at participating institutions, market availability, or approval under a particular jurisdiction's rules.
 
-Prior research artifacts remain versioned separately. They are not pooled with this public-record dataset, its denominators or its performance claims.
+Use the [source library](/research/library) to read the assumptions and mathematical treatment in each paper, then inspect the supporting workbook values.
+
+## Check the published table summaries
+
+The [data supplements](/research/library#research-supplements) present the complete values, definitions, and total calculations directly on the page. Read each comparison with its population, measurement, and units.
+
+For example, the [credit supplement](/research/resources/credit-results#calibration-deciles) shows all ten calibration deciles. Add their deal counts to obtain **40,508** and their observed defaults to obtain **2,558**.
+
+<div className="lab-formula">
+
+**Decile calibration calculation**
+
+$$
+\mathrm{ECE}_{\mathrm{decile}} = \frac{\sum_{b=1}^{10} n_b g_b}{\sum_{b=1}^{10} n_b} \approx 0.000763
+$$
+
+Here, $n_b$ is the number of deals in a decile and $g_b$ is its published absolute calibration gap. Multiply each decile's deal count by its gap, sum those products, and divide by 40,508.
+
+</div>
+
+This calculation uses the rounded decile gaps shown on the supplement page. It checks that table's aggregation; the credit benchmark's overall ECE of **0.006** is a separately reported summary. Aggregate tables support aggregate recalculation. Model fitting and prediction-level metrics use the inputs and configuration specified by the relevant method.

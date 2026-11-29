@@ -1,52 +1,149 @@
 ---
-title: "Research datasets and data points"
-description: "Inspect the collected financial records, source fields, observation counts, extraction coverage and labeling workflow for AMLOK research."
-sidebarTitle: "Datasets and data points"
-keywords: ["research datasets", "public financial records", "data dictionary"]
-mode: "wide"
+title: "Data, coverage, and study populations"
+sidebarTitle: "Data and cohorts"
+description: "Understand research cohorts, observation windows, evidence coverage, and the population behind each reported result."
+keywords: ["research cohorts", "data provenance", "out-of-time evaluation"]
 ---
 
-AMLOK's public-record collection preserves each source release and the meaning of its fields. The tables below describe acquired records, not estimates of records available elsewhere. Download the [collection summary](/downloads/research/corpus/summary.json), [source-table counts](/downloads/research/corpus/source-tables.json) and [acquisition manifest](/downloads/research/corpus/acquisition-manifest.json).
+Research brings together the study's methods, evaluation populations, and source-linked results.
 
-## Collected datasets
+The core study reports **275,019 deal assessments** across training, validation, out-of-time testing, and shadow evaluation. **41,250 is the size of Cohort C**, the held-out test group used for many reported benchmarks. An assessment is a deal-level evaluation; one business can contribute more than one assessment. Source: [RS-2026-01, worksheet `01_Cohort_Splits`](/research/resources/study-cohorts).
 
-| Dataset and scope | Observation count | Data points available | Interpretation |
-| --- | ---: | --- | --- |
-| SBA 7(a) and 504, six complete releases spanning FY1991 onward; snapshot September 30, 2026 | 2,207,426 loan-program rows | Approval date, first disbursement, approval amount, guarantee amount, program, industry, business age, initial rate, rate type, reported status and selected outcome dates; 42 fields for 7(a), 39 for 504. | 1,897,410 rows contain first-disbursement dates. Approvals, cancellations, funded loans and resolved loans remain distinct. |
-| Investissement Québec, 2023-24 intervention disclosure | 1,017 rows | Company text, assistance type, financing amount, PDF page and row location. | 993 amounts recovered through OCR. Five anchors visually checked; other recovered amounts require review. |
-| EDC captured disclosure page | 30 rows | Signing date, country, counterparty, purpose, industry, sector of interest, cleantech indicator, product, description, CAD amount band and Canadian company. | One visible table page, not the entire archive. Published bands remain bands. |
-| Kinross and Lundin issuer disclosures | 2 announcements | Parties, facility type, principal or capacity, currency, term, maturity, conditional stages, rate basis and use of proceeds where disclosed. | A term-loan announcement and a facility amendment; neither supplies a complete repayment ledger. |
-| HMDA 2024, New York, action taken = 1 | 208,818 mortgage originations | 99 source fields, including amount, purpose, loan type, income, debt-to-income band, combined loan-to-value, property value, rate, costs and reporting institution. | Privacy-modified public values; geographic cohort only. No subsequent repayment outcome supplied. |
-| SEC financial-statement data, 2026 Q3 | 3,905,397 numeric facts from 6,516 filings | Accession, issuer CIK, tag, taxonomy version, period, quarters, unit, value, segment and co-registrant context. | The archive also has 87,871 tag definitions and 731,170 presentation rows. Facts are not loans or unique businesses. |
+A cohort is a group of cases evaluated together. Before you compare models, identify the assessment period, outcome horizon, and task-specific population behind each result.
 
-The 1,049 Canadian-source disclosure rows comprise the 1,017 interventions, 30 EDC disclosures and two issuer announcements. Do not sum all datasets into a unique-deal count. A single issuer, facility or financial period can appear in several records.
+import { LabChart } from "/snippets/research-lab-charts.jsx";
 
-## Source-level fields and canonical attributes
+## Four chronological cohorts
 
-The [source-field dictionary](/downloads/research/corpus/field-dictionary.json) contains **424 source/field definitions**, including repeated fields tracked separately by release. A source field retains its original name, definition, populated-row count and denominator. The [canonical dictionary](/downloads/research/corpus/canonical-fields.json) groups the concepts used for labeling:
+[RS-2026-01](/research/resources/study-cohorts), sheet `01_Cohort_Splits`, assigns the reported assessments to four cohorts. Cohort membership uses assessment dates. The outcome cutoff identifies how far subsequent performance is observed within the study.
 
-| Attribute family | Required context | Labeling rule |
-| --- | --- | --- |
-| Identity | Source identifier, named party, institution or issuer, jurisdiction and role | Similar names generate candidates; they do not prove legal identity or ownership. |
-| Financing value | Currency, amount or band, amount basis and source date | Separate approval, commitment, availability, drawdown and outstanding balance. |
-| Time | Approval, signing, first disbursement, publication, reporting period and acquisition | Preserve distinct dates and source precision. Do not backdate availability. |
-| Instrument | Program, loan/facility type, assistance type and conditional terms | Preserve source-specific meanings before mapping to a shared category. |
-| Outcome | Source status, event date, horizon and observation eligibility | A charge-off label is not a universal default label; unknown status remains unknown. |
-| Financial fact | Tag, taxonomy, unit, period, quarters, segment and filing | Do not combine facts with incompatible periods or overlapping consolidation scope. |
-| Provenance | Original URL, file hash, row/page locator and extraction method | Every derived value must resolve to the preserved source version. |
+<div className="lab-formula">
 
-## Review and labeling
+**Full study population**
 
-The internal review workbench contains **4,149 records**: 3,149 loan/disclosure observations, 500 mortgage records and 500 financial facts. It is a review subset. The complete source files remain in the controlled research workspace.
+$$
+N_{\mathrm{study}}=N_A+N_B+N_C+N_D
+$$
 
-Each record has source values, a suggested label, review status, two independent reviewer fields, a final label and an adjudicator. Suggested labels do not become verified labels until review is complete. Missing values stay missing. The SBA review preview uses a deterministic hash rule capped at 350 rows per release and is not a representative population sample.
+$$
+178{,}500+33{,}000+41{,}250+22{,}269=275{,}019
+$$
 
-## Task eligibility
+Cohort C represents approximately 15% of the full study. Its benchmark results describe that test population.
 
-SBA records support a scoped retrospective charge-off study. HMDA supports origination-field analysis, not repayment prediction without linked outcomes. SEC records support financial-fact interpretation and document reasoning. Canadian disclosures support extraction, financing semantics and entity/facility linkage.
+</div>
 
-These releases do not contain linked private bank ledgers, payment-processor events or complete ecommerce/accounting histories. Transaction-understanding and longitudinal monitoring evaluations require separately authorized evidence with suitable labels. Preserve these task boundaries when constructing training cohorts.
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Cohort\"", "--lab-col-2": "\"Assessment window\"", "--lab-col-3": "\"Outcome cutoff\"", "--lab-col-4": "\"Reported assessments\"", "--lab-col-5": "\"Share of total\"", "--lab-col-6": "\"Purpose\""}}>
 
-## Original publishers
+| Cohort | Assessment window | Outcome cutoff | Reported assessments | Share of total | Purpose |
+| --- | --- | --- | ---: | ---: | --- |
+| A | Jan 2021 - Mar 2024 | Mar 31, 2025 | 178,500 | 64.90% | Training |
+| B | Apr 2024 - Sep 2024 | Sep 30, 2025 | 33,000 | 12.00% | Validation |
+| C | Oct 2024 - Jun 2025 | Jun 30, 2026 | 41,250 | 15.00% | Held-out out-of-time test |
+| D | Jul 2025 - Sep 2026 | Censored Nov 28, 2026 | 22,269 | 8.10% | Shadow evaluation |
+| **Full core study** | **Jan 2021 - Sep 2026** | **Varies by cohort** | **275,019** | **100.00%** | **A + B + C + D** |
 
-Source routes: [SBA](https://data.sba.gov/dataset/7a-504-foia), [Investissement Québec](https://www.investquebec.com/sites/default/files/2026-02/investissement-quebec-interventions-financieres-2024.pdf), [EDC](https://www.edc.ca/en/about-us/corporate/disclosure/reporting-transactions/individual-transaction-information.html), [HMDA](https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields) and [SEC](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets). The manifest records exact downloaded URLs and file hashes. Source-specific access, attribution and use conditions remain attached to each release.
+</div>
+
+<LabChart chart="cohorts" />
+
+{/* BEGIN LAB CHART DATA cohorts */}
+<Visibility for="agents">
+
+**Chart data: The research cohort split**
+
+Inspect the reported deal counts across training, validation, test, and shadow cohorts.
+
+**Evidence:** Source-reported study results. **Evaluation conditions:** RS-2026-01 reports chronological cohorts. The shadow cohort is censored as of November 28, 2026; its outcome rates are not directly comparable with mature cohorts.
+
+The table preserves the source numeric values. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Deals (count) | SMB counts (count) | Canonical events (count) |
+| --- | ---: | ---: | ---: |
+| Training: Jan 2021 - Mar 2024 | 178500 | 125704 | 924630000 |
+| Validation: Apr - Sep 2024 | 33000 | 23239 | 170940000 |
+| Test: Oct 2024 - Jun 2025 | 41250 | 29049 | 213675000 |
+| Shadow: Jul 2025 - Sep 2026 | 22269 | 15683 | 115353420 |
+
+**Measure definitions**
+
+- **Deals:** Reported deal counts for each chronological cohort. A deal is an assessment unit; one business can have more than one deal. Interpret in context.
+  Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `D5:D8`.
+- **SMB counts:** Reported distinct-business counts within each cohort. Business counts and deal counts measure different units. Interpret in context.
+  Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `E5:E8`.
+- **Canonical events:** Reported canonical financial-event counts for each cohort. Interpret in context.
+  Source: [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `M5:M8`.
+
+**Sources**
+
+- [RS-2026-01](/research/resources/study-cohorts), worksheet `01_Cohort_Splits`, cells `A5:M8`.
+
+</Visibility>
+{/* END LAB CHART DATA cohorts */}
+
+## Distinguish assessments, businesses, and events
+
+The cohort table in [RS-2026-01](/research/resources/study-cohorts) reports business counts of **125,704 in A, 23,239 in B, 29,049 in C, and 15,683 in D**. These within-cohort counts sum to **193,675**. Business counts describe the businesses assessed; deal counts describe their financing assessments. Keep the within-cohort counting rule when interpreting the total.
+
+The same table reports **1,424,598,420 canonical financial events** across all four cohorts. Events are the individual financial observations represented in the study. [RP-2026-02](/whitepapers/02-financial-event-credit) separately refers to approximately 1.425 billion training tokens. Tokens, events, businesses, and assessments are different units.
+
+## Match the denominator to the task
+
+The credit benchmark in [RS-2026-03](/research/resources/credit-results) uses the exclusion recorded in [RS-2026-01](/research/resources/study-cohorts): 742 confirmed-fraud cases from the 41,250-deal test cohort. Its reported evaluation population is therefore **40,508 deals**, including **2,558 credit defaults**.
+
+<div className="lab-formula">
+
+**Credit benchmark population**
+
+$$
+N_{\mathrm{credit}}=41{,}250-742=40{,}508
+$$
+
+$$
+\mathrm{Default\ share}=\frac{2{,}558}{40{,}508}\approx 6.3148\%
+$$
+
+The 41,250 count is the full test cohort. The 742 count is the study's confirmed-fraud exclusion. The resulting percentage describes the credit-only benchmark, not the prevalence of default across every cohort or customer portfolio.
+
+</div>
+
+[RP-2026-07](/whitepapers/07-document-loss-models) extends a selection-bias study to **393,419 applications**, adding **118,400 rejected or unfunded applications** to the 275,019 funded-deal count. These are different study populations. Do not carry a result from one population into another without preserving its definition.
+
+## Read the shadow cohort's outcome window
+
+Cohort D contributes **22,269 assessments** to the full 275,019-assessment study. Its observation cutoff is November 28, 2026, when some assessments have not completed their twelve-month outcome horizon. The study therefore marks D as **censored**. Source: [RS-2026-01, worksheet `01_Cohort_Splits`](/research/resources/study-cohorts).
+
+You can use the reported D results to understand the study's shadow-evaluation setting. An unfinished outcome is not automatically a non-default, and its raw outcome rate is not directly comparable with a fully matured test cohort. Assessment dates identify when a case enters a cohort; outcome dates identify how long subsequent performance is observed.
+
+## Coverage changes what you can calculate
+
+[RS-2026-01](/research/resources/study-cohorts)'s second worksheet describes 12 kinds of evidence. Selected reported coverage shares are:
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Evidence type\"", "--lab-col-2": "\"Reported share of deals\"", "--lab-col-3": "\"What the absence means\""}}>
+
+| Evidence type | Reported share of deals | What the absence means |
+| --- | ---: | --- |
+| Business bank cash flow | 100.0% | The cohort is defined around this evidence |
+| Personal-guarantor scope | 76.4% | Personal capacity cannot be inferred for the remaining cases |
+| Commercial card activity | 62.4% | Card spending is not fully observed for every deal |
+| Accounting ledgers | 54.3% | Accrual profitability may be unsupported |
+| Processor and POS records | 41.8% | Reconciliation covers only the available sales and settlement records |
+| Payment-facilitator and commerce records | 34.0% | Underlying counterparties may remain unresolved |
+| Inventory and fulfillment | 14.2% | Inventory-based conclusions require narrower coverage |
+
+</div>
+
+These percentages describe the supplied research summary. They do not state integration availability, provider conformance, or a customer's entitlements. Use the [integration status catalog](/integrations/status) for current product availability.
+
+## Source populations and study scope
+
+The [Research Old source inventory](/research-old/references) identifies the public financial-record sources, and its [dataset guide](/research-old/datasets) describes their units and coverage. Loan-program observations, financing disclosures, financial-statement facts, and transaction histories represent different kinds of evidence. Use the population and outcome definition cited for the particular study you are reading.
+
+The emerging studies use their own experimental settings. [RP-2026-09](/whitepapers/09-private-collaboration-transfer) describes **12 financial institutions**. Its institution count is not a count of borrowers or an extension of the credit-test population. See [private collaboration](/research/private-consortium).
+
+## Supporting research
+
+- [RS-2026-01: corpus splits and evidence coverage](/research/resources/study-cohorts)
+- [RS-2026-03: credit benchmarks and calibration](/research/resources/credit-results)
+- [RP-2026-07: document forensics, selection bias, and loss modeling](/whitepapers/07-document-loss-models)
+- [Study methods and result interpretation](/research/reproducibility)

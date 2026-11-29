@@ -1,0 +1,47 @@
+---
+title: "Research model card"
+description: "Data, completed baseline studies, intended use, and population scope for the public-record research release."
+sidebarTitle: "Model card"
+icon: "file-badge"
+hidden: true
+noindex: true
+---
+
+{/* BEGIN API MODEL ALIGNMENT */}
+## Correspondence with the public API
+
+This research describes study methods, candidate representations and evaluation evidence. Use [API correspondence](/data-model/api-alignment) for exact product schemas and [the risk metric catalog](/api-reference/underwriting-dimensions) for exposed metric keys. Research-only pseudonyms, labels, embeddings and training manifests are not new API response fields. Measured research results do not establish an individual borrower's verification, credit outcome or production model performance.
+{/* END API MODEL ALIGNMENT */}
+
+This card describes the public-record research collection and completed studies through release **0.3**. Research versioning is separate from API version 1.4.2. The measured systems are structured-loan baselines and financial-document retrievers.
+
+## Measured systems and data
+
+| Item | Evidence in this release |
+| --- | --- |
+| Intended research use | Canadian financial-document understanding, transaction interpretation, entity relationships, underwriting and monitoring. |
+| Acquired public evidence | Canadian financing disclosures, government aggregates, issuer reports, registry documentation and released financial-document datasets. |
+| Executed benchmark | TF-IDF and BM25 evidence retrieval on 1,147 FinQA test questions from 380 source filenames. |
+| Best measured baseline Recall@5 | BM25 73.90%; complete annotated evidence retrieved for 61.81% of questions. |
+| Supervised model training | Logistic regression and gradient-boosted trees, trained on 19,135 SBA observations; 5,264 validation and 11,996 held-out evaluation observations. |
+| Supervised target and measured AUROC | Reported charge-off within 36 months; logistic regression 0.72284 and gradient boosting 0.71820. |
+
+## Intended use
+
+Use the source inventory to understand the observed fields and populations. The completed studies measure structured-loan prediction and financial-document evidence retrieval. Preserve the distinction between signed support, commitments, drawn balances, registered rights, and outcomes when interpreting their inputs.
+
+Read each performance measure with its task, population, and outcome definition. A document-retrieval score describes evidence selection; a structured-loan score describes the stated loan outcome. The [comparison methods](/research-old/frontier-benchmark) explain how to compare systems on a shared task.
+
+## Data limitations
+
+Public issuers differ from private SMEs and consumers. Disclosure practices select which events become observable. Registry and court records can overrepresent formal security and distress. Missing information can reflect confidentiality, access conditions, publication lag or extraction failure rather than financial weakness.
+
+FinQA contains questions about public financial reports and may have appeared in general-model pretraining. Its source filenames are the clustering unit for the reported uncertainty; they are not independent Canadian institutions. The SBA collection contains six complete files. The supervised cohort is an approximately 10% hash sample of eligible 2010-2016 approval records with year-separated and normalized-entity-separated partitions. Its predictors reflect the published retrospective snapshot, rather than a historical archive of field versions.
+
+## Interpret the measurements
+
+The [public results](/research-old/public-results) report structured-loan prediction and lexical retrieval, with their populations and denominators. Comparisons apply to those tasks and evaluated configurations. They do not estimate an individual applicant's lending probability or the performance of a complete underwriting workflow.
+
+Keep research scores separate from approval thresholds, fraud determinations, loss forecasts, and product service commitments. Population selection, outcome definitions, and evidence coverage determine where a result applies. Causal loss reduction and approval expansion are different study questions from predictive ranking and retrieval.
+
+For matched comparisons, use the [benchmark methods](/research-old/evaluation) and [frontier comparison methods](/research-old/frontier-benchmark).

@@ -1,0 +1,1993 @@
+---
+title: "Financial metric and data specifications"
+sidebarTitle: "Metric specifications"
+description: "TN-2026-03: twelve research tables, all 184 metric expressions, window operators, and component comparisons."
+---
+
+**TN-2026-03** · [Research library](/research/library) · [Metric and taxonomy supplement](/research/resources/metric-taxonomy)
+
+Use this specification to inspect the research data structures and reproduce the stated calculations from supported inputs. Research table names describe the study schema; the [API reference](/api-reference/overview) defines the product contract. Each formula retains its original metric key, scope, and unit.
+
+## Twelve research tables
+
+The tables preserve assessment identity, time, evidence coverage, and outcome scope. Events must be ingested by the assessment cutoff. Counts below are the source specification's table counts; they describe the study schema rather than individual records presented on this page.
+
+| Table Name | Rows | Primary Keys | Catalog Tiers &amp; Epistemic Masking |
+| --- | --- | --- | --- |
+| 01. entities_kyb | 193,675 | (tenant_id, borrower_id) | ISED/REQ formation age, account-owner match, Layer-1 UBO DAG (98.4%) |
+| 02. deals_assessments | 275,019 | (tenant_id, assessment_id, as_of_ts) | 12-bit mask, baseline_id, history_tier (0,1,2), 5 Data quality metrics |
+| 03. canonical_events_1_4b | 1,424,598,420 | (shard_id, assessment_id, surface, ts) | bank_cashflow (100%) + card_activity (62.4%); 327 cats -&gt; 12,805 attrs |
+| 04. person_guarantor_ledgers | 210,115 | (assessment_id, person_id) | 76.4% deals: 16 pure person + 51 dual metrics (Affordability/Stability) |
+| 05. accounting_gifi_journals | 3,584,040 | (assessment_id, period_end_dt) | 54.3% deals: Profitability (10), Fin reporting quality (4), GL audit (3) |
+| 06. pos_settlement_disputes | 58,628,580 | (assessment_id, batch_ts) | 41.8% deals: settlements (13), payments/disputes (12), settlement_delay |
+| 07. payfac_ecom_subledgers | 194,812,400 | (assessment_id, conduit_id, ts) | 34.0% deals: Plooto/Wise/Shopify/Stripe unbundling, commerce (9), subs (6) |
+| 08. cross_system_ar_ap_inv_debt | 275,019 | (assessment_id) | 6-bucket AR (30) &amp; AP (30), Inventory (20), Debt 7d-90d (12), 5-Hop (15) |
+| 09. ppsa_rdprm_tax_liens | 412,910 | (assessment_id, filing_id) | 79.5% deals: Collateral (5) &amp; CRA/RQ statutory Crown tax priority (4) |
+| 10. entity_graph_tgn_edges | 6,842,150 | (tenant_id, src, dst, layer) | Layer-1 GIN + Layer-2 TGN stretch + Time-Expanded Min-Cut circular cash |
+| 11. hypergraph_vitality_l3_l4 | 1,499,115 | (tenant_id, rec_id, ts) | 1.28M 3PL/device hyperedges + 214.5k PIPEDA commercial web snapshots |
+| 12. outcomes_disjoint_24d | 275,019 | (assessment_id) | Orthogonal y_fraud_confirmed (6-way) vs y_credit_default_12m + censoring |
+
+
+## Guarded division and notation
+
+<div className="lab-formula">
+
+**Supported positive-denominator division**
+
+$$
+\operatorname{Div}^{+}(X,Y)=\begin{cases}X/Y,&Y>0\;\land\;m=1\\\operatorname{NULL}_{\mathrm{UNSUPPORTED}},&\text{otherwise}\end{cases}
+$$
+
+The evidence mask $m$ is one only when the required source modality is supported. A missing value or a nonpositive denominator does not become zero. `W` is the observation window, `t_0` the assessment time, and `I(condition)` is the indicator function. Currency inputs share a reporting currency. Set, aggregation, and guarded-division notation below is retained as an inspectable expression.
+
+</div>
+
+## Complete metric dictionary
+
+All 184 metric definitions are visible below. The expression text preserves the specification's operators, conditions, and missing-data qualifications.
+
+### Identity and verification
+
+<div className="lab-formula paper-metric-formula">
+
+**`business_age_months`**
+
+Scope and unit: business [months].
+
+<code>{"floor((Year(t_0) - Year(t_incorp))*12 + (Month(t_0) - Month(t_incorp)) - I(Day(t_0) < Day(t_incorp)))"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_account_owner_ratio`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( sum_{a in A_disc} I(p_match(Holder(a), Subject) >= 0.92), |A_disc| )"}</code>
+
+</div>
+
+### Ownership and control
+
+<div className="lab-formula paper-metric-formula">
+
+**`ownership_disclosed_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"min( 1.0, sum_{u in U_nat} sum_{P: u ~> b} prod_{(x,y) in P} e_{x->y} )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`related_party_balance_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{r in AR(t_0)} Bal(r)*I(Debtor(r) in V_related(b)), sum_{r in AR(t_0)} Bal(r) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`supported_guarantee_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"min( 1.0, Div+( sum_{g in G_doc} max(0, kappa_liq*Cash_g + sum_{m=1..12} StressResid_{g,m}), E_assessed ) )"}</code>
+
+</div>
+
+### Cash flow
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{j in J(W) : a_j > 0} a_j"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_outflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{j in J(W) : a_j < 0} |a_j|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_cash_flow`**
+
+Scope and unit: business, person [currency].
+
+<code>{"(total_inflows - internal_transfer_inflows) - (total_outflows - internal_transfer_outflows)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_cash_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_cash_outflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.* union tax.* union financial.fee.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_net_cash_flow`**
+
+Scope and unit: business, person [currency].
+
+<code>{"operating_cash_inflows - operating_cash_outflows"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`internal_transfer_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`financing_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.* union financing.equity_in.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`positive_cashflow_month_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |{m in M_full : net_cash_flow_m > 0}|, |M_full| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cashflow_volatility`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cashflow_change_90d`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( NCF_op(0..90d) - NCF_op(91..180d), |NCF_op(91..180d)| )"}</code>
+
+</div>
+
+### Liquidity
+
+<div className="lab-formula paper-metric-formula">
+
+**`unrestricted_cash`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a in A_unrestricted} B_{a, t_0}"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`average_daily_balance`**
+
+Scope and unit: business, person [currency].
+
+<code>{"(1 / |D_cov|) * sum_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`minimum_daily_balance`**
+
+Scope and unit: business, person [currency].
+
+<code>{"min_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`negative_balance_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"sum_{d in D_cov} I( sum_{a in A_cons} B_{a,d} < 0 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_buffer_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"Div+( unrestricted_cash, O_essential(W) / |W|_days )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`current_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( CurrentAssets(t_0), CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`quick_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Cash + ShortTermInv + EligibleAR, CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( unrestricted_cash, CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+### Revenue quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_revenue`**
+
+Scope and unit: business [currency].
+
+<code>{"Rev_corroborated(W) - circular_flow_amount(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`recurring_revenue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev_recurring_supported(W), verified_revenue )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_growth_yoy`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev(W) - Rev(W - 365d), Rev(W - 365d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_growth_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev(0..90d) - Rev(91..180d), Rev(91..180d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_volatility`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( std_m(Rev_m), mean_m(Rev_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`refund_amount_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |a_j|*I(c_j == refund.customer), GrossEligibleSales(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`chargeback_amount_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |a_j|*I(c_j == dispute.chargeback_debit), ProcessedSalesValue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_cash_realization`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( MatchedCashCollections(W), RecognizedSales(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unverified_receipts_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( I_candidate_unresolved(W), operating_cash_inflows + I_candidate_unresolved(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`nonrecurring_revenue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev_one_off_supported(W), verified_revenue )"}</code>
+
+</div>
+
+### Profitability
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"RecognizedRevenue(W) - COGS(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( gross_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ebitda`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_profit + Depr_stmt + Amort_stmt  [zero automatic discretionary addbacks]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ebitda_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( ebitda, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"gross_profit - OperatingExpenses_ex_Financing(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( operating_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_profit - InterestExpense - IncomeTax +/- NonOperatingItems"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( net_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`free_cash_flow`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_net_cash_flow - sum_{a_j<0} |a_j|*I(c_j in investing.acquisition.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`return_on_assets`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( net_profit, 0.5 * (TotalAssets_open + TotalAssets_close) )"}</code>
+
+</div>
+
+### Working capital
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_working_capital`**
+
+Scope and unit: business [currency].
+
+<code>{"CurrentAssets(t_0) - CurrentLiabilities(t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receivables_days`**
+
+Scope and unit: business [days].
+
+<code>{"Div+( TradeAR(t_0) * |W|_days, CreditSales(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payables_days`**
+
+Scope and unit: business [days].
+
+<code>{"Div+( TradeAP(t_0) * |W|_days, CreditPurchases(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`inventory_days`**
+
+Scope and unit: business [days].
+
+<code>{"Div+( Inventory(t_0) * |W|_days, COGS(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_conversion_cycle`**
+
+Scope and unit: business [days].
+
+<code>{"receivables_days + inventory_days - payables_days"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ar_overdue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{b != current} cross_system.ar.aging.b.amount, AR_collectible_tot )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ar_90_plus_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( AR_aging_91_120 + AR_aging_120_plus, AR_trade_tot )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ap_overdue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{b != current} cross_system.ap.aging.b.amount, AP_trade_tot )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`inventory_turnover`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( COGS(W), 0.5 * (Inventory_open + Inventory_close) )"}</code>
+
+</div>
+
+### Debt and leverage
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_debt`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{f in F_interest_bearing} Principal_f(t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_debt`**
+
+Scope and unit: business, person [currency].
+
+<code>{"total_debt - unrestricted_cash"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_to_assets`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( total_debt, TotalAssets(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_to_equity`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( total_debt, BookEquity(t_0) )  [strictly NULL when BookEquity <= 0]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_debt_to_ebitda`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( net_debt, EBITDA_TTM )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`credit_utilization`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( UsedRevolvingBalance(t_0), CommittedRevolvingLimit(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`short_term_debt_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( PrincipalDue_365d(t_0), total_debt )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_maturing_90d`**
+
+Scope and unit: business, person [currency].
+
+<code>{"cross_system.debt.maturing_90d.observed_principal"}</code>
+
+</div>
+
+### Repayment capacity
+
+<div className="lab-formula paper-metric-formula">
+
+**`dscr`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( EligibleCashAvailable_DS(W), total_debt_service )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`fixed_charge_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( EligibleCashAvailable_DS(W) + LeasePayments(W), total_debt_service + FixedCharges(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`interest_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( operating_profit, InterestExpense(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`existing_debt_service`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{f in F_existing} (ContractualPrincipal_f(W) + Interest_f(W) + MandatoryFees_f(W))"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`proposed_debt_service`**
+
+Scope and unit: business [currency].
+
+<code>{"AmortizationSchedulePayment(A_proposed, r_proposed, Term, W) + MandatoryFees_prop(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_debt_service`**
+
+Scope and unit: business [currency].
+
+<code>{"DeduplicatedUnion( existing_debt_service, proposed_debt_service )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`residual_cash_after_debt`**
+
+Scope and unit: business [currency].
+
+<code>{"EligibleCashAvailable_DS(W) - total_debt_service"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_service_headroom`**
+
+Scope and unit: business [currency].
+
+<code>{"max( 0.0, (EligibleCashAvailable_DS(W) / gamma_DSCR_req) - total_debt_service )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_payment_to_receipts`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( observed_debt_service, operating_cash_inflows )"}</code>
+
+</div>
+
+### Concentration
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_customer_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_five_customer_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"sum_{k=1..min(5, K_cust)} s_customer_(k)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_supplier_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{v in ResolvedSuppliers} ( Spend_{u,v}(W) / Spend_supplier_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_channel_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{c in SalesChannels} ( Rev_channel_c(W) / Rev_channel_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`customer_hhi`**
+
+Scope and unit: business [ratio].
+
+<code>{"sum_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )^2"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_source_hhi`**
+
+Scope and unit: person [ratio].
+
+<code>{"sum_{s in ResolvedIncomeSources} ( VerifiedIncome_s(W) / VerifiedIncome_tot(W) )^2"}</code>
+
+</div>
+
+### Collateral and security
+
+<div className="lab-formula paper-metric-formula">
+
+**`collateral_ltv`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( Exposure_assessed, V_collateral_supported )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`combined_ltv`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( KnownPriorAndPariSecuredClaims + Exposure_assessed, V_collateral_supported )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`collateral_coverage`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( V_collateral_realizable_post_haircut, SecuredExposure )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`eligible_receivables`**
+
+Scope and unit: business [currency].
+
+<code>{"AR_trade - AR_90_plus - AR_related_party - AR_contra - ConcentrationExcess - OpenDisputeExposure"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`collateral_haircut_ratio`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"1.0 - Div+( V_collateral_realizable_post_haircut, V_gross_eligible_collateral )"}</code>
+
+</div>
+
+### Fraud and consistency
+
+<div className="lab-formula paper-metric-formula">
+
+**`reconciliation_break_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"1.0 - reconciled_value_share"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`duplicate_transaction_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |J_confirmed_duplicates_pre_dedup|, |J_raw_examined| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`document_contradiction_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|DistinctSupportedCrossDocumentContradictions|  [review signal, not proof of fraud]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`identity_mismatch_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"sum_{attr in PresentSupportedIDAttrs} I( Val_1(attr) != Val_2(attr) )  [absent != mismatch]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`declared_income_gap_ratio`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( DeclaredIncomeOrRev - ComparableVerifiedIncomeOrRev, ComparableVerifiedIncomeOrRev )"}</code>
+
+</div>
+
+### Income and affordability
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_gross_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"GrossRecurringPretaxIncome_mo  [requires paystub/T4/NOA; NULL on net bank deposits alone]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_net_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"NetRecurringPostDeductionIncome_mo  [excluding borrower-dependent owner draws under stress]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( PersonalRequiredDebtService_mo + ProposedPayment_mo, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`housing_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( RequiredMonthlyHousingCost, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`essential_monthly_spend`**
+
+Scope and unit: person [currency].
+
+<code>{"SupportedNonDebtNonHousingEssentialLivingSpend_mo  [housing & debt counted once]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`residual_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"verified_net_monthly_income - essential_monthly_spend - HousingCost_mo - TotalDebtPayments_mo"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payment_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( ProposedRequiredMonthlyPayment, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`liquid_reserve_months`**
+
+Scope and unit: person [months].
+
+<code>{"Div+( UnrestrictedLiquidFunds_person, essential_monthly_spend + HousingCost_mo + TotalDebtPayments_mo )"}</code>
+
+</div>
+
+### Income stability
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_source_count`**
+
+Scope and unit: person [count].
+
+<code>{"|ResolvedRecurringIncomeStreams_person|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_volatility`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( std_m(VerifiedMonthlyIncome_m), mean_m(VerifiedMonthlyIncome_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_growth_yoy`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( VerifiedIncome(W) - VerifiedIncome(W - 365d), VerifiedIncome(W - 365d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`days_since_last_income`**
+
+Scope and unit: person [days].
+
+<code>{"min_{s in IncomeStreams} floor( t_0 - t_{s,last} )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_interruption_days`**
+
+Scope and unit: person [days].
+
+<code>{"max_{s in IncomeStreams} max( 0, floor(t_0 - t_hat_{s,next}^{Hawkes}) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_continuity_share`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( MatchedExpectedIncomePeriods(W), ElapsedExpectedIncomePeriods(W) )"}</code>
+
+</div>
+
+### Payment behavior
+
+<div className="lab-formula paper-metric-formula">
+
+**`nsf_event_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)|  [excludes fee as separate event]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`overdraft_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 )  [deduplicated across accounts per day]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`returned_payment_amount`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{p in DistinctReturnedPaymentPrincipals} |a_p|  [excludes duplicate fee rows]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`delinquent_obligation_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|{ o in SupportedObligations : DPD_o(t_0) > 0 }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`maximum_days_past_due`**
+
+Scope and unit: business, person [days].
+
+<code>{"max_{o in ObligationsWithKnownDues} DPD_o(t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`on_time_payment_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( PaidByContractualDueDateCount(W), ElapsedEligibleObligationDuesCount(W) )"}</code>
+
+</div>
+
+### Credit history
+
+<div className="lab-formula paper-metric-formula">
+
+**`open_credit_obligation_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|DistinctOpenTradelines_BureauUnionLender(t_0)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`bureau_utilization`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( ReportedRevolvingBalances_bureau, ReportedRevolvingLimits_bureau )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`recent_credit_inquiry_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|SupportedHardCreditInquiries(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`severe_delinquency_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|ReportedObligationsMeetingSevereDelinquencyPolicy(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`public_record_event_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|MatchedInsolvencyBIAOrJudgmentEvents(W)|"}</code>
+
+</div>
+
+### Commerce and subscriptions
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_sales`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{o in EligibleOrders(W)} Subtotal_ex_Tax_pre_Discount_Refund(o)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_sales`**
+
+Scope and unit: business [currency].
+
+<code>{"gross_sales - Discounts(W) - CancelledOrderValue(W) - Refunds_ex_Tax(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`average_order_value`**
+
+Scope and unit: business [currency].
+
+<code>{"Div+( net_sales, |CompletedNonCancelledOrders(W)| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`repeat_customer_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( |{ b in Customers(W) : CompletedOrders_b(W) >= 2 }|, |Customers(W)| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`monthly_recurring_revenue`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{sub in ActiveContracts(t_0)} NormalizedMonthlyContractedValue(sub)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_revenue_retention`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{b in Cohort_0} min(MRR_{b,t}, MRR_{b,0}), sum_{b in Cohort_0} MRR_{b,0} )  [in [0,1]]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_revenue_retention`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{b in Cohort_0} MRR_{b,t}, sum_{b in Cohort_0} MRR_{b,0} )  [includes expansion]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`settlement_delay_days`**
+
+Scope and unit: business [days].
+
+<code>{"Div+( sum_{(sale_p, bank_b) in Matched} Amount_p * (t_b - t_capture_p), sum_p Amount_p )"}</code>
+
+</div>
+
+### Operating resilience
+
+<div className="lab-formula paper-metric-formula">
+
+**`payroll_burden_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( payroll_outflows, verified_revenue )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payroll_growth_yoy`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( payroll_outflows(W) - payroll_outflows(W - 365d), payroll_outflows(W - 365d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`inventory_stockout_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{sku, d} I(SellableQty_{sku,d} == 0), TotalEligibleItemDays(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`fulfillment_on_time_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( |{ o in FulfilledOrders : t_ship(o) <= t_promised(o) }|, |FulfilledOrders(W)| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`supplier_payment_delay_days`**
+
+Scope and unit: business [days].
+
+<code>{"Div+( sum_{bill_k} Amt_k * max(0, t_paid_k - t_due_k), sum_{bill_k} Amt_k )"}</code>
+
+</div>
+
+### Tax and statutory obligations
+
+<div className="lab-formula paper-metric-formula">
+
+**`tax_liability`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{auth in CRA_RQ_Prov} SupportedAssessedUnpaidTax(auth, t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`tax_overdue_amount`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{auth : t_due < t_0} SupportedAssessedUnpaidTax(auth, t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`tax_payment_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( AllocatedTaxPayments(W), AssessedTaxesDue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`filing_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( |SupportedRequiredTaxFilings(W)|, |KnownRequiredTaxFilings(W)| )"}</code>
+
+</div>
+
+### Financial reporting quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`bank_accounting_match_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( MatchedBankToJournalValue(W), EligibleBankTransactionValue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`statement_balance_discrepancy`**
+
+Scope and unit: business [currency].
+
+<code>{"| TotalAssets(t_stmt) - (TotalLiabilities(t_stmt) + TotalEquity(t_stmt)) |"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`material_adjustment_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |MaterialAccountingAdjustments(W)|, PreAdjustmentActivityMagnitude(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`books_closing_lag_days`**
+
+Scope and unit: business [days].
+
+<code>{"t_period_finalized_or_closed - t_accounting_period_end"}</code>
+
+</div>
+
+### Data quality and coverage
+
+<div className="lab-formula paper-metric-formula">
+
+**`observed_account_coverage`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |IncludedDeclaredRelevantAccounts|, |DeclaredRelevantAccounts| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`covered_history_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"|{ d in Window : AllRequiredSourcesAndAccountsComplete(d) == 1 }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`stale_source_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |{ s in RequiredSources : (t_0 - t_last_sync(s)) > FreshnessTolerance(s) }|, |RequiredSources| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unclassified_transaction_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |{ j in J_dedup(W) : c_j == unknown.unclassified }|, |J_dedup(W)| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`reconciled_value_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( CrossEvidenceReconciledValue(W), EligibleTransactionValue(W) )"}</code>
+
+</div>
+
+### Forecasting and stress
+
+<div className="lab-formula paper-metric-formula">
+
+**`projected_minimum_cash`**
+
+Scope and unit: business, person [currency].
+
+<code>{"min_{w in 1..H_forecast} ModeledClosingCashBalance(w)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`stress_dscr`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( CashAvailable_UnderStressScenario, TotalDebtService_UnderStressScenario )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`stress_residual_income`**
+
+Scope and unit: person [currency].
+
+<code>{"VerifiedNetIncome_pers_stress - EssentialSpend_stress - Housing_mo - PersonalDebtService_stress"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`liquidity_shortfall`**
+
+Scope and unit: business, person [currency].
+
+<code>{"max( 0.0, ExplicitRequiredLiquidityFloor - projected_minimum_cash )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`break_even_revenue_decline`**
+
+Scope and unit: business [ratio].
+
+<code>{"min { delta in [0, 1] : DSCR_modeled( Rev_0 * (1 - delta) ) <= gamma_capacity_threshold }"}</code>
+
+</div>
+
+### Related-party and network exposure
+
+<div className="lab-formula paper-metric-formula">
+
+**`related_party_receipts_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{j in OpReceipts : Counterparty(j) in V_related} a_j, operating_cash_inflows )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`circular_flow_amount`**
+
+Scope and unit: business [currency].
+
+<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma)  s.t.  sum_{gamma ni e} f(gamma) <= |a_e|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`connected_counterparty_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( ExposureToEvidenceLinkedCounterparties(t_0), TotalCoveredCounterpartyExposure(t_0) )"}</code>
+
+</div>
+
+### Monitoring changes
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_change_from_baseline`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev(t_0; S_comp) - Rev(t_base; S_comp), Rev(t_base; S_comp) )  where S_comp = A(t_0) cap A(t_base)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`liquidity_change_from_baseline`**
+
+Scope and unit: business, person [currency].
+
+<code>{"UnrestrictedCash(t_0; S_comp) - UnrestrictedCash(t_base; S_comp)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`dscr_change_from_baseline`**
+
+Scope and unit: business [ratio].
+
+<code>{"DSCR(t_0; S_comp) - DSCR(t_base; S_comp)  [exact absolute ratio difference]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`obligation_growth_from_baseline`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( TotalDebt(t_0) - TotalDebt(t_base), TotalDebt(t_base) )"}</code>
+
+</div>
+
+### Cash flow
+
+<div className="lab-formula paper-metric-formula">
+
+**`posted_transaction_count`**
+
+Scope and unit: business [count].
+
+<code>{"|J_dedup(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipt_count`**
+
+Scope and unit: business [count].
+
+<code>{"sum_{a_j > 0} I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`owner_contribution_inflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j == financing.equity_in.owner)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`owner_distribution_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financing.equity_out.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_proceeds_inflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`observed_debt_service`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financing.debt_service.* union financial.interest.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`bank_fee_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financial.fee.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_withdrawal_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j == cash.withdrawal)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payroll_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.payroll.* union expense.benefits.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`inventory_purchase_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.inventory.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`internal_transfer_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`spending_to_receipts_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( operating_cash_outflows, operating_cash_inflows )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`spending_to_receipts_change_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"(O_op/I_op)_{0..90d} - (O_op/I_op)_{91..180d}"}</code>
+
+</div>
+
+### Revenue quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_gap_mean_days`**
+
+Scope and unit: business [days].
+
+<code>{"mean_{r=2..R} (t_op_r - t_op_{r-1})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_gap_stddev_days`**
+
+Scope and unit: business [days].
+
+<code>{"std_{r=2..R} (t_op_r - t_op_{r-1})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_day_of_month_stddev`**
+
+Scope and unit: business [days].
+
+<code>{"(30.4375 / (2*pi)) * sqrt( -2 * ln(R_bar_vonMises) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`zero_revenue_month_count`**
+
+Scope and unit: business [count].
+
+<code>{"sum_{m in M_full} I( operating_cash_inflows_m == 0 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipts_volatility`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( std_m(operating_cash_inflows_m), mean_m(operating_cash_inflows_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipts_change_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( I_op(0..90d) - I_op(91..180d), I_op(91..180d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`days_since_last_operating_receipt`**
+
+Scope and unit: business [days].
+
+<code>{"floor( t_0 - max_{r in OpReceipts} t_r )"}</code>
+
+</div>
+
+### Operating resilience
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_outflows_change_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( O_op(0..90d) - O_op(91..180d), O_op(91..180d) )"}</code>
+
+</div>
+
+### Liquidity
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_stddev`**
+
+Scope and unit: business [currency].
+
+<code>{"sqrt( (1 / (|D_cov| - 1)) * sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_coefficient_of_variation`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( balance_stddev, |average_daily_balance| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`maximum_daily_balance`**
+
+Scope and unit: business [currency].
+
+<code>{"max_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`median_daily_balance`**
+
+Scope and unit: business [currency].
+
+<code>{"median_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`low_balance_days`**
+
+Scope and unit: business [days].
+
+<code>{"sum_{d in D_cov} I( B_cons(d) < B_declared_floor )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_change_90d`**
+
+Scope and unit: business [currency].
+
+<code>{"B_cons(t_0) - B_cons(t_0 - 90d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_shock_count`**
+
+Scope and unit: business [count].
+
+<code>{"|{ k : B_cons(d_start_k) < max(B_floor, Med_60d(B) - 2.5*MAD_60d(B)) }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_recovery_days`**
+
+Scope and unit: business [days].
+
+<code>{"(d_rec_K - d_start_K) where B_cons(d..d+4) >= 0.90*Med_60d(B_pre)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unrecovered_cash_shock_count`**
+
+Scope and unit: business [count].
+
+<code>{"|{ k : d_rec_k == infinity as of t_0 }|"}</code>
+
+</div>
+
+### Repayment capacity
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_service_to_outflows`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( observed_debt_service, total_outflows - internal_transfer_outflows )"}</code>
+
+</div>
+
+### Debt and leverage
+
+<div className="lab-formula paper-metric-formula">
+
+**`concurrent_financing_count`**
+
+Scope and unit: business [count].
+
+<code>{"|F_active_facilities(t_0)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`new_financing_count_90d`**
+
+Scope and unit: business [count].
+
+<code>{"|{ f in F_active_facilities(t_0) : t_orig(f) >= t_0 - 90d }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_to_operating_receipts`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( total_debt, AnnualizedOperatingReceipts )"}</code>
+
+</div>
+
+### Revenue quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`unclassified_receipt_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{a_j>0, ext} a_j*I(c_j == unknown.unclassified), ExternalInflows(W) )"}</code>
+
+</div>
+
+## Windowed attribute operators
+
+The catalog combines 12,805 bank/card window attributes with 150 cross-system attributes. Prefix statistics support interval calculations without treating a missing interval as observed activity.
+
+<div className="lab-formula">
+
+**1.4 - Prefix moments and interval dispersion**
+
+$$
+\begin{aligned}S_{1,k}&=\sum_{m=1}^{k}x_m,\\M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}.\end{aligned}
+$$
+
+The correction $\Delta_{ab}$ aligns the prefix means when forming an interval moment. The interval needs enough observations for the sample-variance denominator. See [transaction classification](/whitepapers/01-transaction-reconciliation) for the expanded prefix-statistic treatment.
+
+</div>
+
+<div className="lab-formula">
+
+**6.1 - Disjoint windows from cumulative windows**
+
+$$
+\Delta\mathbf x_{(w_{r-1},w_r]}=\mathbf x_{\mathrm{rolling}}(w_r)-\mathbf x_{\mathrm{rolling}}(w_{r-1})
+$$
+
+The five intervals are `[0, 7d]`, `(7, 30d]`, `(30, 90d]`, `(90, 180d]`, and `(180, 365d]`. Subtraction applies to additive sufficient statistics; derive nonlinear ratios and quantiles using their defined operators.
+
+</div>
+
+## Component removal comparison
+
+These rows report changes after removing one component from the reference configuration. Credit AUROC, fraud precision at 65% recall, capacity forecast error and breach rate, and agent F1 describe different endpoints. Read each column in its own units.
+
+| Single-Component Ablation from CRA-Dual | Full PD AUROC | Fraud Prec @65% (FP) | CBL WAPE / Breach | Agent F1 | Primary Impact |
+| --- | --- | --- | --- | --- | --- |
+| Full CRA-Dual (100% of 13,535 Catalog) | 0.876 | 0.655 (254 FP) | 14.8% / 8.5% | 86.8% | ECE 0.006; +1.9% Bias; 0% Stale FP |
+| (-) Revert 327-Leaf TE-327 to 42-category encoder | 0.870 | 0.629 (284 FP) | 15.1% / 8.8% | 85.6% | Loses 12,805 leaf attributes |
+| (-) Remove +-3d NSF Event-Fee Pointer Head | 0.873 | 0.642 (269 FP) | 14.8% / 8.6% | 85.9% | NSF Dedup F1 drops 0.988 -&gt; 0.584 |
+| (-) Remove Dual-Scope Guarantor Conservation | 0.869 | 0.646 (264 FP) | 14.9% / 9.1% | 85.4% | Double-counts owner draws |
+| (-) Remove 150 cross_system.* 5-Hop Forensics | 0.871 | 0.608 (311 FP) | 15.3% / 9.3% | 84.8% | Collat MAPE degrades 5.1% -&gt; 18.2% |
+| (-) Remove RP-2026-03B PayFac Unbundling &amp; SVVI | 0.864 | 0.579 (350 FP) | 16.0% / 10.9% | 84.9% | True HHI MAPE degrades 5.8% -&gt; 19.4% |
+| (-) Remove Scope-Intersection Monitoring Rule | 0.876 | 0.655 (254 FP) | 14.8% / 8.5% | 83.1% | 18.9% false alerts on OAuth drops |
+| (-) Remove evidence-grounded investigation Redaction &amp; Brier Gate | 0.876 | 0.489 (504 FP) | 14.8% / 8.5% | 81.5% | Name Bias jumps +1.9% -&gt; +26.8%! |
+

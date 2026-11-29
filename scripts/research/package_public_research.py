@@ -8,12 +8,12 @@ NAMES=['acquire_public_audit.py','analyze_public_sources.py','build_source_regis
 files=[ROOT/'scripts/research'/n for n in NAMES]
 files+=list((ROOT/'downloads/research/public-records').glob('*'))
 files+=list((ROOT/'downloads/research/corpus').glob('*'))
-files+=list((ROOT/'research').rglob('*.mdx'))
+files+=list((ROOT/'research-old').rglob('*.mdx'))
 files+=[ROOT/'images/research/public-retrieval.png',ROOT/'images/research/public-retrieval.svg']
 manifest={str(p.relative_to(ROOT)):{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(files)}
 readme='''AMLOK public-record research package 0.3
 
-Read research/reproducibility.mdx for acquisition and execution commands.
+Read research-old/reproducibility.mdx for acquisition and execution commands.
 This bundle includes derived artifacts, code and methods. Original public
 reports and loan-row files are not redistributed. Download them only through
 the documented source routes, subject to their applicable rights and terms.

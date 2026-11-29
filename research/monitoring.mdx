@@ -1,51 +1,85 @@
 ---
-title: "Monitoring and change-driven reassessment"
-description: "Measure financial changes, source health, and useful intervention signals over time."
-keywords: ["AMLOK research", "monitoring"]
+title: "Monitoring changes over time"
+description: "Explore how comparable account scopes, incremental state and calibrated review gates separate financial changes from missing evidence in AMLOK research."
 sidebarTitle: "Monitoring"
-icon: "activity"
+keywords: ["AMLOK research", "monitoring", "incremental state", "evidence coverage"]
 ---
 
-{/* BEGIN API MODEL ALIGNMENT */}
-## Correspondence with the public API
+AMLOK monitoring research asks what changed since the last supported assessment. A lower observed balance can mean less cash, but it can also mean that an account stopped reporting. You can separate these explanations by checking evidence coverage before interpreting a risk signal.
 
-This research describes study methods, candidate representations and evaluation evidence. Use [API correspondence](/data-model/api-alignment) for exact product schemas and [the risk metric catalog](/api-reference/underwriting-dimensions) for exposed metric keys. Research-only pseudonyms, labels, embeddings and training manifests are not new API response fields. Measured research results do not establish an individual borrower's verification, credit outcome or production model performance.
-{/* END API MODEL ALIGNMENT */}
+Two papers develop this approach. [RP-2026-05](/whitepapers/05-monitoring-investigation) studies comparable account scopes and gates that select changes for deeper investigation. [RP-2026-08](/whitepapers/08-borrower-state-agents) studies a persistent, versioned borrower state and the cost of updating it. Their source-reported results cover monitoring behavior and changes in borrower histories.
 
-Signal research examines whether new evidence changes a previously supported assessment. Monitoring must distinguish economic deterioration from normal variation, corrected records, and lost visibility. It identifies reviewable signals; institution staff determine intervention in their own systems.
+## Compare the same evidence scope
 
-## Signal construction
+Suppose your baseline includes three bank accounts and the next update includes only two. Comparing their totals directly can manufacture a decline. RP-2026-05 compares the accounts available at both points, while separately reporting the lost coverage.
 
-| Candidate signal | Evidence | Confounders to test |
+<div className="lab-formula">
+
+**Comparable account scope**
+
+$$
+S_{\mathrm{comp}} = A(t_0) \cap A(t_{\mathrm{base}})
+$$
+
+$$
+\Delta R = \frac{R(t_0;S_{\mathrm{comp}})-R(t_{\mathrm{base}};S_{\mathrm{comp}})}{R(t_{\mathrm{base}};S_{\mathrm{comp}})}
+$$
+
+Here, $A(t)$ is the available account set at time $t$, $R$ is supported revenue over a comparable window, and $S_{\mathrm{comp}}$ is their shared scope. The ratio needs a supported positive baseline.
+
+In plain language, compare like with like. Missing accounts remain a coverage problem; their disappearance does not become evidence that revenue fell.
+
+</div>
+
+The paper applies comparable-scope reasoning to revenue, liquidity and debt-service coverage. Debt-service coverage change is an **absolute difference between ratios**, not a percentage change. For example, a move from 1.50x to 1.20x is a change of -0.30x. Comparable windows, currencies and supported obligations still matter. See [RP-2026-05, comparable-scope monitoring](/whitepapers/05-monitoring-investigation).
+
+## Update only what changed
+
+RP-2026-08 calls the persistent state a **borrower digital twin**. Here, that means a mathematical summary of observed evidence with a version and an as-of time. It does not mean a complete replica of the business.
+
+A dependency graph records which calculations depend on each input. When a new settlement arrives, the system can update affected cash-flow calculations instead of rebuilding every definition. A state-space model maintains estimates and uncertainty as observations arrive at different times.
+
+```mermaid
+flowchart LR
+  A[New or corrected evidence] --> B[Check scope and freshness]
+  B --> C[Update affected calculations]
+  C --> D[Compare with versioned baseline]
+  D --> E{Review gate}
+  E -->|Material change| F[Evidence-backed investigation]
+  E -->|No material change| G[Retain updated state]
+  B --> H[Report coverage changes]
+```
+
+Historical corrections require special care. A correction can change what is known today without changing what the system could have known at an earlier assessment. Reproducible monitoring retains both views.
+
+## Select changes for investigation
+
+RP-2026-05 describes a cumulative-sum, or CUSUM, gate over standardized residuals. A residual is the difference between an observation and its expected pattern. The gate accumulates unusual deviations and asks for deeper review when a threshold is crossed.
+
+This makes the research workflow selective: routine batches update state, while a smaller set reaches the investigation stage. Thresholds must account for false alerts, missed events, seasonality and source outages. A quiet gate is useful only if meaningful events remain detectable.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Reported measurement\"", "--lab-col-2": "\"Source\"", "--lab-col-3": "\"Interpretation\""}}>
+
+| Reported measurement | Source | Interpretation |
 | --- | --- | --- |
-| Falling demand | Orders, invoices, payments, and later settlements | Seasonality, promotions, incomplete channels, and cancellations. |
-| Income interruption | Expected payroll or recurring receipts | Holidays, pay-cycle changes, account switching, or source delays. |
-| New obligation | Repeated debits corroborated by authorized evidence | Transfers, subscriptions, reversals, or an unverified counterparty. |
-| Liquidity pressure | Persistent low balances and obligations | Incomplete accounts, sweeps, restricted cash, or planned timing. |
-| Revenue-quality change | Refunds, chargebacks, reserves, unmatched payouts | Cohort maturity, product mix, processor changes, and settlement lag. |
-| Concentration change | Reconciled counterparties and economic flows | Entity-resolution corrections and missing source coverage. |
-| Evidence disruption | Stale feeds, revoked permission, schema changes | This is a data-quality alert, not proof of financial distress. |
+| 98.40% of batches suppressed from deeper investigation | [RP-2026-05, streaming gate](/whitepapers/05-monitoring-investigation) | Measures how often the study avoided deeper investigation. Detection quality needs separate evaluation. |
+| 0.0% stale-feed false alerts in the reported test | [RP-2026-05, monitoring benchmark](/whitepapers/05-monitoring-investigation) | The source reports no such alerts in its scope-change cases. |
+| 34.6-day median default lead time | [RP-2026-05, streaming gate](/whitepapers/05-monitoring-investigation) | Requires the event definition, detection coverage and comparator to interpret fully. |
+| 6.2% of dependency nodes recomputed per batch | [RP-2026-08, incremental state](/whitepapers/08-borrower-state-agents) | Measures incremental workload for the studied batches. |
+| 5.1 ms update latency and 15.8x speedup | [RP-2026-08, incremental state](/whitepapers/08-borrower-state-agents) | Measures component performance under the reported setup. |
 
-## Temporal design
+</div>
 
-Maintain a versioned baseline and a durable change sequence. Recompute only affected features while preserving sufficient historical context. A corrected old record becomes newly known evidence; it must not silently rewrite a historical backtest. Evaluate detection time using the actual time the system could have known the new information.
+## Learn from review without confusing risk and benefit
 
-Use trailing windows, seasonal comparisons, robust change-point methods, and explicit quality gates. Select thresholds on development data according to false-alert cost and review capacity. Apply documented grouping and cooldown rules so repeated evidence does not generate a misleading number of “detected events.” Review suppression logic for missed persistent problems.
+RP-2026-08 also studies selective analyst feedback and causal treatment-effect models. Reviewed cases are not a random sample: analysts see more flagged cases. The proposed weighting approach accounts for different review probabilities, supplemented by a reported 2% random audit sample. See [RP-2026-08, adjudication feedback](/whitepapers/08-borrower-state-agents).
 
-## Lead-time study
+A high-risk borrower does not necessarily benefit from a particular intervention. Estimating that benefit requires assumptions about historical actions, unmeasured confounding and outcome follow-up. Risk prediction and intervention benefit therefore require separate evaluation.
 
-Predefine the eventual event, such as a specified delinquency, and the time at which an incumbent process first identifies it. Compare methods at matched sensitivity or matched false-alert burden. Measure paired lead time for jointly detected events and report detection coverage for the full eligible cohort. Include events never detected and right-censored histories instead of dropping them.
+## Scope and limits
 
-Orders sometimes precede settlement by construction, but this does not prove a universal two-to-four-week risk advantage. Estimate lag distributions per source and product. Follow the [integration refresh guidance](/integrations/data-refresh): provider webhooks, AMLOK processing schedules, and business-event visibility are different clocks.
+Read [data and study populations](/research/datasets) for cohort definitions and [study methods](/research/reproducibility) for result interpretation. Keep detection coverage, lead time, runtime, and causal benefit separate: each answers a different question.
 
-## Metrics
+In the product, **Signal** identifies monitoring and reassessment signals. Institution staff handle outreach and intervention in their own systems. **Insights** remains separately requested full underwriting. This research creates no servicing workflow, automatic action or deletion command.
 
-Report event-level precision and recall, false alerts per 100 monitored borrower-months, alerts per analyst-hour, median and tail lead time, repeated-alert burden, stale-data coverage, and eventual outcomes. Distinguish signal generation, analyst acknowledgement, intervention, and loss. An alert associated with default does not establish that intervention would have prevented default.
-
-Use a prospective shadow phase before controlled intervention evaluation. Preserve existing institution safeguards and record interventions as time-varying factors. No experimental withholding of required protection is proposed.
-
-## Product correspondence
-
-Signal includes monitoring and change-driven reassessment with existing and new evidence; a detected event does not launch a separately charged Insights underwriting. The account-month billing unit remains one borrower/business per workspace. Newly processed source versions count toward workload, while unchanged baseline data and retries do not count again. Billing rules are independent of statistical event counts.
-
-Cancellation stops processing immediately. A research collection or continuous-learning loop cannot override cancellation, consent, retention, or workspace isolation. Model updates follow a separate reviewed release process rather than learning automatically from every production event.
+Read the [dataset context](/research/datasets), [benchmark interpretation](/research/benchmarks) and [research library](/research/library). Sources: [RP-2026-05](/whitepapers/05-monitoring-investigation) and [RP-2026-08](/whitepapers/08-borrower-state-agents).

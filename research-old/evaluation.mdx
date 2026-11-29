@@ -1,0 +1,61 @@
+---
+title: "Benchmark and statistical evaluation methods"
+description: "Compare models on matched tasks, evidence, cohorts, costs, and uncertainty."
+keywords: ["AMLOK research", "evaluation"]
+sidebarTitle: "Benchmark methods"
+hidden: true
+noindex: true
+---
+
+A benchmark defines the task, available evidence, population, outcome, and operating conditions before comparing models. The [public-data results](/research-old/public-results) report completed structured-loan and retrieval studies. The [task catalogue](/research-old/document-benchmarks) defines document, transaction, entity, and risk measurements; the [frontier comparison methods](/research-old/frontier-benchmark) explain matched comparison conditions.
+
+## Benchmark tracks
+
+| Track | Target | Primary measures | Critical control |
+| --- | --- | --- | --- |
+| Descriptor understanding | Counterparty roles, purpose, language | Exact match, span/entity F1, macro-F1, abstention/coverage | Unseen entities, unseen bank formats, human-adjudicated labels. |
+| Entity and graph resolution | Correct identity and relations | Pair/cluster precision and recall, false merges, candidate recall | Related entities and reference indexes separated across splits. |
+| Economic reconciliation | Correct event linkage and financial totals | Link precision/recall, residual distribution, amount-weighted error | Split batches and many-to-many settlements. |
+| Financial reasoning | Evidence-supported calculations | Numerical/program accuracy, evidence precision, unsupported-claim rate | Frozen evidence and calculator access; no invented missing inputs. |
+| Underwriting | Independently defined outcome and horizon | AUROC, average precision, Brier/log loss, calibration, decision costs | Mature labels, censoring, lender and time holdouts. |
+| Monitoring | Qualifying change and eventual event | Precision/recall, false alerts, lead time and review burden | Known-at timestamps, matched sensitivity, undetected events. |
+| Operations | Complete assessment workflow | Median/p95 latency, throughput, cost, analyst time and corrections | Equal scope, concurrency, hardware, tools, and failure accounting. |
+
+## Comparator families
+
+The following families provide different comparison roles. Choose a family according to the task being measured; a method's inclusion in this reference is not a performance result.
+
+| Comparator family | Comparison role | What the comparison isolates |
+| --- | --- | --- |
+| Rules, exact matching, and lexical retrieval | Transparent baselines | How much the task can be solved from explicit rules or word overlap. |
+| Regularized regression and gradient boosting | Structured-data baselines | Predictive value of the defined tabular inputs. |
+| Compact text encoders and specialist transformers | Neural baselines | Learned representation of text or structured fields. |
+| Tabular foundation models | Transfer-based tabular methods | Adaptation from prior training to the target table. |
+| Financial event, graph, and language representations | Specialist research methods | Temporal context, supported relationships, and financial semantics. |
+| General-purpose language and vision models | Broad extraction and reasoning methods | Performance with matched documents, tools, and output requirements. |
+
+Model revision, input evidence, retrieval, calculator access, and operating conditions affect the comparison. A model-family name does not identify a single fixed system. The [completed results](/research-old/public-results) identify the evaluated methods and populations.
+
+## Two fair comparisons
+
+Run a **matched-evidence** comparison in which every method receives the same as-of evidence and permitted calculator/retrieval tools. Separately run an **end-to-end system** comparison that includes each system's normalization, graph, and retrieval. Attribute differences to the correct level. Do not give AMLOK extra sources and describe the resulting gain as a model-architecture improvement.
+
+Test prompt-only, retrieval-assisted, and tool-assisted language models separately. Log invalid outputs, refusals, timeouts, rate-limit failures, and retries. Report quality and coverage jointly. Restrict real personal data sent to hosted models to specifically authorized, contract-compatible evaluation environments.
+
+## Splits and analysis
+
+Use development, selection, calibration, and final test partitions with no related-subject overlap. Include an out-of-time test and an institution-held-out test; report them separately rather than assuming either proves the other. Freeze cohort eligibility and source-availability rules before test access. Keep final labels inaccessible to prompt authors and model developers during selection.
+
+Report point estimates with uncertainty. Use paired borrower-level resampling for model comparisons; use cluster-aware or hierarchical resampling for repeated borrowers and institutions. Report both entity-weighted and institution-weighted results where useful. An interval based on one institution does not establish national generalization.
+
+Use precision-recall metrics with stated prevalence for rare events. Average precision is not an unspecified “accuracy.” Show reliability plots, Brier score, and calibration slope/intercept for probability outputs. Select thresholds on development/calibration data only. Compare operating points, not just ranking metrics. The [calibration literature](https://arxiv.org/abs/1706.04599) motivates separately testing probability reliability.
+
+## Sample size and multiple comparisons
+
+Determine sample size from the primary endpoint, event prevalence, clustering, desired precision, and practical effect size. For illustration, estimating sensitivity of 0.80 within roughly ±0.05 under an independent binomial approximation requires about 246 positive outcomes; this is not 246 total loans and does not account for clustering or subgroup analysis. Use simulation-based power analysis for the actual design.
+
+Pre-register one primary endpoint per study and identify exploratory comparisons. Control multiplicity where claims rely on many tests. Publish negative results and seed variability. Do not choose only the best seed, slice, prompt, or threshold after seeing the holdout.
+
+## Component comparisons
+
+Bank-only versus additional source families; graph versus no graph; pretraining versus scratch; text versus structured encoding; native French labels versus translation; public context versus none; missing-source robustness; temporal truncation; weak-label versus adjudicated supervision; and narrative-only versus calculator-backed output. Hold all other conditions constant or explicitly report the differences.

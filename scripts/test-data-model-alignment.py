@@ -102,9 +102,13 @@ for name,field_paths in paths.items():
             x=deref(x,schemas);x=x.get('properties',{}).get(part,{})
         check(bool(x),name+'.'+path)
 for path in ['data-foundations','record-model','financial-analysis','business-underwriting','consumer-underwriting','monitoring','data-points','entity-graph','model-card']:
-    t=(ROOT/('research/'+path+'.mdx')).read_text()
+    t=(ROOT/('research-old/'+path+'.mdx')).read_text()
     check('/data-model/api-alignment' in t,path+' research correspondence')
     check('not new API response fields' in t,path+' research boundary')
+alignment=(ROOT/'data-model/api-alignment.mdx').read_text()
+for route in ['datasets','architecture','catalog','reproducibility']:
+    check('/research/'+route in alignment,route+' current research link')
+    check((ROOT/('research/'+route+'.mdx')).is_file(),route+' current research destination')
 metrics=json.loads((ROOT/'downloads/underwriting-metric-catalog.json').read_text())
 check({m['key'] for m in metrics['metrics']}==set(schemas['Metric']['properties']['key']['enum']),'Metric catalog/contract mismatch')
 check('184' in (ROOT/'data-model/derived-attributes.mdx').read_text(),'Source/assessment distinction')
