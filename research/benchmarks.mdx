@@ -15,7 +15,7 @@ import { LabChart } from "/snippets/research-lab-charts.jsx";
 
 ## Recognize the comparison
 
-Rows labeled **AMLOK** identify the study's financial configurations. Other rows name the baseline method. For example, the credit test reports **0.876 AUROC for AMLOK CRA-Dual**, compared with **0.819 for TabPFN-v2Sub + GBDT** and **0.714 for ledger-tuned Llama-3.3-70B**. All three use the same 40,508-assessment credit population; higher AUROC means better default-risk ranking. [Source: RS-2026-03, credit benchmark](/research/resources/credit-results).
+Rows labeled **AMLOK** identify the study's financial configurations. Other rows name the baseline method. For example, the credit test reports **0.876 AUROC for AMLOK GAM-24 reference scorecard**, compared with **0.819 for TabPFN-v2Sub + GBDT** and **0.714 for ledger-tuned Llama-3.3-70B**. The reported baselines and current reference use the 40,508-assessment credit scope. Configuration-specific summaries provide a descriptive comparison; they do not isolate an architectural cause. [Source: RS-2026-03, credit benchmark](/research/resources/credit-results).
 
 Compare the same column and population. A change from 0.819 to 0.876 is **0.057 AUROC points**. A change in approval or loss expressed as a percentage is measured in **percentage points**. Neither is interchangeable with classification accuracy.
 
@@ -38,42 +38,36 @@ Each row evaluates a different task. Its population and error measure must stay 
 
 ## Compare the credit models
 
-[RS-2026-03](/research/resources/credit-results) reports eight model configurations on its credit-only test population of 40,508 deals. The selected model's AUROC is 0.876, compared with 0.721 for the workbook's bureau logistic baseline. The later assessment dates define the test period. These names describe configurations in this research table; they do not establish a controlled comparison with a vendor's current commercial product.
+[RS-2026-03](/research/resources/credit-results) separates seven reported comparison configurations from the current GAM-24 reference scorecard. The scorecard AUROC is 0.876002, compared descriptively with the reported 0.721 bureau logistic result. The later assessment dates define the test period. These names describe configurations in this research table; they do not establish a controlled comparison with a vendor's current commercial product.
 
 <LabChart chart="credit-models" />
 
 {/* BEGIN LAB CHART DATA credit-models */}
 <Visibility for="agents">
 
-**Chart data: Credit risk model comparisons**
+**Chart data: Credit ranking by evaluated configuration**
 
-Compare reported credit discrimination and lending-policy outcomes across eight models.
+Seven reported comparison configurations and the current GAM-24 reference scorecard. The scorecard result has its own calculation version; differences are descriptive comparisons.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** Cohort C within the 275,019-assessment study: 41,250 test deals, including 742 fraud-labeled exclusions and 40,508 credit-eligible deals with 2,558 defaults. Twelve-month default outcome. Each comparison retains the metric and policy definition reported in RS-2026-03.
+**Evidence:** Configuration-specific credit ranking results. **Evaluation conditions:** Cohort C credit scope: 40,508 non-fraud assessments and 2,558 twelve-month defaults. The current GAM-24 reference uses 24 supplied health scores and no interaction terms. Architecture comparisons retain their separately reported configurations. Monetary policy outcomes are shown separately under the unit-exposure policy scenario in the credit supplement.
 
-The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+The table preserves the source numeric values. Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
-| Method or cohort | Group | Credit AUROC (score, 0-1) | Precision-recall area (score, 0-1) | Approval at 4.5% loss (fraction, 0-1) | Loss at 70% approval (fraction, 0-1) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Bureau logistic baseline | Baselines | 0.721 | 0.174 | 0.542 | 0.0584 |
-| Llama-3.3-70B ledger QLoRA | Baselines | 0.714 | 0.162 | 0.51 | 0.0602 |
-| Cash-flow LightGBM | Baselines | 0.798 | 0.268 | 0.668 | 0.0478 |
-| Bureau + reconciled cash-flow GBDT | Baselines | 0.816 | 0.295 | 0.704 | 0.0446 |
-| TabPFN-v2Sub + GBDT ensemble | Baselines | 0.819 | 0.301 | 0.711 | 0.0441 |
-| CRA-Business: business sequence model | AMLOK configurations | 0.854 | 0.365 | 0.789 | 0.0384 |
-| CRA-Network: multimodal graph model | AMLOK configurations | 0.866 | 0.391 | 0.812 | 0.0369 |
-| CRA-Dual: business-guarantor model + GAM-24 | AMLOK configurations | 0.876 | 0.418 | 0.836 | 0.0352 |
+| Method or cohort | Group | Credit AUROC (score, 0-1) |
+| --- | --- | ---: |
+| Bureau logistic baseline | Reported comparisons | 0.721 |
+| Llama-3.3-70B ledger QLoRA | Reported comparisons | 0.714 |
+| Cash-flow LightGBM | Reported comparisons | 0.798 |
+| Bureau + reconciled cash-flow GBDT | Reported comparisons | 0.816 |
+| TabPFN-v2Sub + GBDT ensemble | Reported comparisons | 0.819 |
+| CRA-Business architecture comparison | Reported comparisons | 0.854 |
+| CRA-Network architecture comparison | Reported comparisons | 0.866 |
+| AMLOK GAM-24 reference scorecard | Current reference | 0.876002 |
 
 **Measure definitions**
 
-- **Credit AUROC:** Measures how well a model ranks defaulting deals above non-defaulting deals. AUROC is a score from 0 to 1, not a success rate. Higher is better.
-  Source: [RS-2026-03](/research/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `C5:C12`.
-- **Precision-recall area:** Source-reported PR-AUC for the default class. Preserve the workbook metric definition; average precision and trapezoidal precision-recall area are not interchangeable. Higher is better.
-  Source: [RS-2026-03](/research/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `D5:D12`.
-- **Approval at 4.5% loss:** Reported approval share under the study’s 4.5% loss constraint. Higher is better.
-  Source: [RS-2026-03](/research/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `H5:H12`.
-- **Loss at 70% approval:** Reported loss under a fixed 70% approval policy. Lower is better.
-  Source: [RS-2026-03](/research/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `I5:I12`.
+- **Credit AUROC:** Pairwise default-ranking AUROC; tied positive-negative scores receive half credit. Higher is better.
+  Source: [RS-2026-03](/research/resources/credit-results), Credit benchmarks and current reference scorecard, AUROC.
 
 **Sources**
 
@@ -85,7 +79,7 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 
 AUROC is the area under the receiver operating characteristic curve. Higher AUROC means better ranking of defaulting and non-defaulting cases under this study's label definition. A model can rank well and still assign poorly calibrated probabilities. You also need calibration, threshold-specific errors, and appropriate validation for the population where you intend to use it.
 
-The workbook labels its precision-recall measure **PR-AUC**. Preserve that source definition when reading the reported 0.418 value. Average precision and trapezoidal precision-recall area use different integration rules; their names and values are not interchangeable.
+The current reference scorecard has **0.410613 average precision** using step integration and **0.410408 trapezoidal precision-recall area**. Both use the same 40,508 score-label pairs; their integration rules differ. Its **0.046248 Brier score**, **0.589539 KS**, and calibration deciles are calculated from those same pairs.
 
 ## Read calibration separately
 

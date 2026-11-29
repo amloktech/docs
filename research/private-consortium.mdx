@@ -5,6 +5,8 @@ sidebarTitle: "Private consortium"
 keywords: ["AMLOK research", "consortium", "private set intersection", "federated learning"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 A lender can inspect its own evidence and still miss a claim submitted elsewhere. AMLOK consortium research asks whether institutions can detect shared claims or suspicious patterns without pooling their raw borrower records. Here, you can examine the mechanisms and their reported study results.
@@ -22,8 +24,8 @@ The question is **whether a larger institution network reveals claims that one i
 | Duplicate-invoice recall | 41.2% | 97.4% | **56.2 percentage points higher** |
 | Same-day borrowing-stack recall | 38.5% | 96.8% | **58.3 percentage points higher** |
 
-
 </div>
+
 Higher recall means more of the study's labeled cases are detected as the participating network grows. Institution count is not borrower count. These are consortium configurations, not a language-model ranking or evidence of deployment at twelve lenders. Sources: [RS-2026-07, consortium comparison, B5:C9](/research/resources/robustness-results) and [RP-2026-09](/whitepapers/09-private-collaboration-transfer). The privacy measurements below test a separate question.
 
 ## Match claims without sending the original identifier
@@ -42,7 +44,7 @@ flowchart LR
   F --> G[Reviewable overlap signal]
 ```
 
-An overlap is a reason to investigate, not proof of fraud. Joint financing, corrections and repeated legitimate submissions can produce relationships that need context. The experiment therefore needs both positive examples and legitimate overlaps when measuring errors.
+Bind every accepted token to its authenticated submitting institution. Count distinct institution IDs for a token within the matching window; repeated submissions from one institution count once. An overlap is a reason to investigate, not proof of fraud. Joint financing, corrections and repeated legitimate submissions can produce relationships that need context. The experiment therefore needs both positive examples and legitimate overlaps when measuring errors.
 
 ## Learn patterns through protected updates
 
@@ -62,7 +64,27 @@ In plain language, no single submitted update can exceed the chosen bound. Clipp
 
 </div>
 
-The paper lists differential-privacy parameters of $\epsilon=1.0$ and $\delta=10^{-6}$ per training epoch. See [RP-2026-09, federated graph learning](/whitepapers/09-private-collaboration-transfer). Interpreting the full privacy bound also requires the protected unit, sampling rules, noise calibration and accounting across all epochs and releases.
+The [fully specified reference mechanism](/whitepapers/09-private-collaboration-transfer#private-structural-learning) protects add/remove participation by one institution across ten rounds. It clips each complete local update to norm one, adds Gaussian noise with standard deviation 20 to the sum, then divides by the fixed twelve participant slots. No sampling amplification is assumed. At RDP order 34, ten releases cost 0.425 RDP; conversion at delta 0.000001 gives cumulative epsilon at most 0.843652. These reference parameters do not assert that the utility scorecard used the same training schedule. This institution-level bound does not automatically protect one borrower whose data appears at several institutions.
+
+<EvaluationProtocol kind="transfer" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT transfer */}
+<Visibility for="agents">
+
+### Network and jurisdiction evaluation protocol
+
+The scorecard varies institution count and adapter configuration. These are separate evaluation axes. The 5,000 local cases per jurisdiction are a calibration budget, not a test denominator.
+
+| Element | Normative definition |
+| --- | --- |
+| Network population | Fix a borrower/claim test panel and a canonical institution order, then expose the nested K = 1, 2, 4, 8, 12 views of that panel. Freeze event labels against the full authorized panel; an invisible positive remains a miss in a smaller view. Also report visibility-conditioned recall separately. The detector may use local forensic features when a cross-institution token match is unavailable; a K=1 match indicator alone is always zero and is not the whole detection model. Hold training/test borrower clusters apart across institutions. |
+| Detection units | Duplicate-claim recall uses canonical claim-window pairs; a positive is the same claim submitted by at least two authenticated institutions within the defined 48-hour window. Stacking recall uses borrower-window pairs with at least two independently adjudicated concurrent obligations. Ring recall uses adjudicated connected components; fix the component definition and matching rule before scoring. Record TP/FN and clean-unit FP/TN for each task and K. |
+| Credit population | Use nonfraud borrowers with a common 365-day default target and fixed reference facility. Deduplicate borrowers across institutions. For each K, record positives, negatives, censoring, and exposure to institutions; compare the Canadian reference, K=1, and K=12 configuration IDs explicitly. |
+| Jurisdiction transfer | Keep adapter fitting, the 5,000-case local calibration allocation, and final test borrowers disjoint. Freeze the Canadian backbone and all local transforms before final scoring. Enumerate countries in the EU panel and report per-country and pooled counts/defaults. The pooled AUROC comes from all eligible score-label pairs, not an average of country AUROCs. |
+| Attack evaluation | Define member and nonmember units, attacker access, training/query budget, and held-out attack test counts. AUROC gives half credit to ties. Report attack uncertainty separately from the formal privacy budget; a score near 0.5 is not a differential-privacy certificate. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT transfer */}
 
 ## Reported consortium results
 
@@ -75,9 +97,9 @@ The charts below show all five reported consortium sizes: one, two, four, eight 
 
 **Chart data: Fraud detection across institutions**
 
-Compare the reported results as the research consortium includes more institutions.
+Compare AMLOK consortium configurations with different numbers of participating institutions.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-09 consortium-size study: K = 1, 2, 4, 8, or 12 financial institutions. Institution count describes the study network, not the number of borrowers.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Nested K=1,2,4,8,12 institution views of a fixed reference panel. Task labels use the full authorized panel; a positive invisible in a smaller view remains a miss. Claim, borrower-window, ring, credit, and privacy-attack units are distinct. Utility scorecards and the separately specified Gaussian privacy mechanism are not the same experiment.
 
 The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 

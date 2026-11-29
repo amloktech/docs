@@ -5,6 +5,8 @@ sidebarTitle: "International transfer"
 keywords: ["AMLOK research", "domain adaptation", "international transfer", "Rail-LoRA"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 A financial event can have similar economic meaning in different countries while arriving through different payment rails, descriptions and legal arrangements. AMLOK international-transfer research helps you distinguish representations that might be reused from the parts that need local adaptation and validation.
@@ -15,10 +17,14 @@ A financial event can have similar economic meaning in different countries while
 
 The question is **how the financial representation performs after adaptation to another jurisdiction**. The source reports results for two adapted configurations:
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Adapted setting\"", "--lab-col-2": "\"Reported credit AUROC\"", "--lab-col-3": "\"Local calibration population\""}}>
+
 | Adapted setting | Reported credit AUROC | Local calibration population |
 | --- | ---: | --- |
 | United States | 0.871 | 5,000 deals |
 | European Union | 0.865 | 5,000 deals |
+
+</div>
 
 AUROC measures default-risk ranking. The 5,000-deal counts describe calibration, not the test denominator. These rows are different local settings, not a before-and-after comparison on identical deals, so their difference is not a measured gain from adaptation. The Canadian reference and consortium settings below also retain their own populations. Sources: [RS-2026-07, jurisdiction results, E10:E11](/research/resources/robustness-results) and [RP-2026-09, transfer experiment](/whitepapers/09-private-collaboration-transfer).
 
@@ -79,6 +85,26 @@ flowchart LR
   F --> G
 ```
 
+<EvaluationProtocol kind="transfer" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT transfer */}
+<Visibility for="agents">
+
+### Network and jurisdiction evaluation protocol
+
+The scorecard varies institution count and adapter configuration. These are separate evaluation axes. The 5,000 local cases per jurisdiction are a calibration budget, not a test denominator.
+
+| Element | Normative definition |
+| --- | --- |
+| Network population | Fix a borrower/claim test panel and a canonical institution order, then expose the nested K = 1, 2, 4, 8, 12 views of that panel. Freeze event labels against the full authorized panel; an invisible positive remains a miss in a smaller view. Also report visibility-conditioned recall separately. The detector may use local forensic features when a cross-institution token match is unavailable; a K=1 match indicator alone is always zero and is not the whole detection model. Hold training/test borrower clusters apart across institutions. |
+| Detection units | Duplicate-claim recall uses canonical claim-window pairs; a positive is the same claim submitted by at least two authenticated institutions within the defined 48-hour window. Stacking recall uses borrower-window pairs with at least two independently adjudicated concurrent obligations. Ring recall uses adjudicated connected components; fix the component definition and matching rule before scoring. Record TP/FN and clean-unit FP/TN for each task and K. |
+| Credit population | Use nonfraud borrowers with a common 365-day default target and fixed reference facility. Deduplicate borrowers across institutions. For each K, record positives, negatives, censoring, and exposure to institutions; compare the Canadian reference, K=1, and K=12 configuration IDs explicitly. |
+| Jurisdiction transfer | Keep adapter fitting, the 5,000-case local calibration allocation, and final test borrowers disjoint. Freeze the Canadian backbone and all local transforms before final scoring. Enumerate countries in the EU panel and report per-country and pooled counts/defaults. The pooled AUROC comes from all eligible score-label pairs, not an average of country AUROCs. |
+| Attack evaluation | Define member and nonmember units, attacker access, training/query budget, and held-out attack test counts. AUROC gives half credit to ties. Report attack uncertainty separately from the formal privacy budget; a score near 0.5 is not a differential-privacy certificate. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT transfer */}
+
 ## Reported transfer measurements
 
 The paper reports a 12-month probability-of-default ranking task, with AUROC values of **0.871 for the US** and **0.865 for the EU**. Its Canadian solo baseline is 0.881, while its twelve-institution consortium configuration reports 0.889. These are different configurations. See [RP-2026-09, jurisdiction comparison table](/whitepapers/09-private-collaboration-transfer) and [RS-2026-07, transfer results](/research/resources/robustness-results).
@@ -92,7 +118,7 @@ The paper reports a 12-month probability-of-default ranking task, with AUROC val
 
 Inspect the reported results after adaptation to each jurisdiction.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-09 jurisdiction-transfer study uses 5,000 local calibration deals per jurisdiction. This is a calibration count, not a test-population count or a statement of market availability.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Jurisdiction-specific adapter configurations. Each jurisdiction has a 5,000-case local calibration budget, separate from adapter fitting and held-out testing. Twelve-month default, duplicate-claim, stacking, and ring metrics use the distinct units defined by research-methods-v2 in the transfer paper.
 
 The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 

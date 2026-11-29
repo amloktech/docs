@@ -13,6 +13,8 @@ These pages explain the source evidence and its units. For the comparison betwee
 
 ## Source coverage and extraction scope
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Source\"", "--lab-col-2": "\"Observations or document scope\"", "--lab-col-3": "\"What the count means\""}}>
+
 | Source | Observations or document scope | What the count means |
 | --- | --- | --- |
 | [CSBFP financial activity](https://open.canada.ca/data/dataset/3f718801-099d-4037-bb0a-1d41ba8aca8b) | 27 fiscal-year observations, 1999-2000 through 2025-26 | Annual aggregates representing 214,158 loans, with zero individual loan rows. |
@@ -23,11 +25,15 @@ These pages explain the source evidence and its units. For the comparison betwee
 | [BCE annual financial report](https://www.bce.ca/cs-assets/2025-bce-annual-financial-report.pdf-blt5d552f866d8a58a3) | A 180-page report; liquidity table on PDF page 78 | A dated facility-position table, not a list of new originations. |
 | [SBA 7(a)/504 FOIA](https://data.sba.gov/dataset/7a-504-foia) | Six complete source releases totaling 2,207,426 loan-program rows | The initial schema inspection covered 548 complete rows from one FY2010-19 file. The full releases are described in the [dataset catalog](/research/public-datasets#sba-release-coverage). |
 
+</div>
+
 The initial source-observation index contains **1,047 observations**: 1,014 Québec parser rows, 30 EDC disclosures, two issuer announcements, and one BCE facility-position table. The expanded catalog's **1,049 Canadian-source disclosure rows** use a different scope: 1,017 Québec interventions, 30 EDC disclosures, and two announcements. The BCE position table is not counted as a disclosure row in that total. Neither count represents deduplicated lending facilities or independently labeled borrower outcomes.
 
 ## Canadian program scale and individual records
 
 The [CSBFP source release](https://open.canada.ca/data/dataset/3f718801-099d-4037-bb0a-1d41ba8aca8b) reports **214,158 loans** across the 27 fiscal years. Summing the English annual loan-count column matches the published total. The French presentation repeats the same population and must not be counted again.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Quantity\"", "--lab-col-2": "\"Value\"", "--lab-col-3": "\"Unit\""}}>
 
 | Quantity | Value | Unit |
 | --- | ---: | --- |
@@ -37,6 +43,8 @@ The [CSBFP source release](https://open.canada.ca/data/dataset/3f718801-099d-403
 | Published total loan value | 30,523,393.5 | CAD thousands |
 | Sum of displayed annual loan values | 30,523,393.4 | CAD thousands |
 | Difference between the two value totals | 0.1 | CAD thousands |
+
+</div>
 
 The loan-count reconciliation is exact. The displayed loan-value totals differ by CAD 0.1 thousand, so both values retain their source precision. The release supports program-scale and period analysis; it does not provide individual borrower identities, balances, or transaction histories. Claims paid in one year are not necessarily claims on that year's new loans, so dividing the two totals does not establish a cohort default rate.
 
@@ -58,6 +66,8 @@ You can extract borrower, product, principal, currency, term, maturity, use of p
 
 [Lundin Mining's February 26, 2026 disclosure](https://www.lundinmining.com/news/lundin-mining-increases-existing-credit-facility-to-us45-billion) describes an amended revolving facility:
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Term\"", "--lab-col-2": "\"Disclosed value\""}}>
+
 | Term | Disclosed value |
 | --- | ---: |
 | Total facility capacity | USD 4.5 billion |
@@ -67,11 +77,15 @@ You can extract borrower, product, principal, currency, term, maturity, use of p
 | Pricing basis | Adjusted term SOFR |
 | Margin | 1.45% to 2.50% |
 
+</div>
+
 Total commitment, initial availability, conditional stages, and drawn cash are different quantities. The announcement does not establish that USD 4.5 billion was drawn. An amendment also retains its relationship to the original facility.
 
 ## Reconciliation from a financial table
 
 The [BCE annual financial report](https://www.bce.ca/cs-assets/2025-bce-annual-financial-report.pdf-blt5d552f866d8a58a3), printed page 76 / PDF page 78, reports these committed-facility totals as of **December 31, 2025**, in **CAD millions**:
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Field\"", "--lab-col-2": "\"Value in CAD millions\""}}>
 
 | Field | Value in CAD millions |
 | --- | ---: |
@@ -80,6 +94,8 @@ The [BCE annual financial report](https://www.bce.ca/cs-assets/2025-bce-annual-f
 | Letters of credit | 71 |
 | Commercial paper outstanding | 2,550 |
 | Net available | 2,363 |
+
+</div>
 
 <div className="lab-formula">
 
@@ -99,6 +115,8 @@ The arithmetic reconciles exactly. It demonstrates a source-backed extraction an
 
 The [Investissement Québec intervention PDF](https://www.investquebec.com/sites/default/files/2026-02/investissement-quebec-interventions-financieres-2024.pdf) visibly supplies company, financing amount, and assistance type. Its text extraction omitted amount digits in five selected rows on PDF page 2 even though the amounts were visible on the page.
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Selected row on PDF page 2\"", "--lab-col-2": "\"Visually readable financing amount\""}}>
+
 | Selected row on PDF page 2 | Visually readable financing amount |
 | --- | ---: |
 | 1 | 375,000 |
@@ -106,6 +124,8 @@ The [Investissement Québec intervention PDF](https://www.investquebec.com/sites
 | 3 | 1,000,000 |
 | 4 | 2,075,000 |
 | 5 | 1,616,250 |
+
+</div>
 
 These five cells illustrate a text-layer failure. They are not an independently annotated OCR benchmark or an accuracy estimate for the complete document. Expanded extraction recovers 993 amounts across 1,017 intervention rows, but recovery alone does not establish that every amount is correct. The original page, unit, row location, and assistance type remain necessary context.
 

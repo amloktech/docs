@@ -4,6 +4,8 @@ sidebarTitle: "Adaptive defense and recourse"
 description: "RP-2026-10: adaptive fraud evaluation, actionable counterfactuals, evidence value, and an embedded assessment path."
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
 import { ExtensionFigure, PortfolioWaterfall } from '/snippets/whitepapers-extensions-figures.jsx';
@@ -38,7 +40,7 @@ Sources: [RS-2026-07, adaptive defense and conditional recourse](/research/resou
 
 Fraud patterns can change in response to a detector. A fixed benchmark therefore does not fully describe resilience against an adapting adversary. Credit assessment has a different limitation: a decline explains the current evidence state but may not show which feasible changes would alter the result. Fast assessment also requires a distinct execution path from a multi-step investigation.
 
-This paper evaluates adversarially adapted fraud detection, constrained counterfactual analysis, value-of-information estimates, and an embedded assessment path. The source reports 74.5% fraud recall at a fixed 1% false-positive rate after the final attack round, compared with 48.2% for the static detector. Its recourse study reports 14.2% conversion among the evaluated declines with a 3.1% realized default rate in the converted population. The embedded path reports 66.1-millisecond p99 latency and credit AUROC of 0.879. [RP-2026-10](/whitepapers/10-adaptive-defense-recourse), [RS-2026-07](/research/resources/robustness-results).
+This paper evaluates adversarially adapted fraud detection, constrained counterfactual analysis, positive-capacity-gain estimates, and an embedded assessment path. The source reports 74.5% fraud recall at a fixed 1% false-positive rate after the final attack round, compared with 48.2% for the static detector. Its recourse study reports 14.2% conversion among the evaluated declines with a 3.1% realized default rate in the converted population. The embedded path reports 66.1-millisecond p99 latency and credit AUROC of 0.879. [RP-2026-10](/whitepapers/10-adaptive-defense-recourse), [RS-2026-07](/research/resources/robustness-results).
 
 ## Adaptive fraud as a changing distribution
 
@@ -72,6 +74,25 @@ $D_{\theta_D}$ is the detector and $\pi_{\mathrm{adv}}$ proposes changed fraud e
   {title:'Measure each reported round',body:'Compare the static and adapted detectors using the same recall definition and fixed 1% false-positive rate.'}
 ]} sources={[{label:'RP-2026-10, section 1',url:'/whitepapers/10-adaptive-defense-recourse'}]} />
 
+<EvaluationProtocol kind="adaptive" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT adaptive */}
+<Visibility for="agents">
+
+### Adaptive detector comparison protocol
+
+The reported stages are 0, 1, 2, 3, and 5. They are selected challenge settings, not a complete five-step trajectory or a guaranteed detection floor.
+
+| Element | Normative definition |
+| --- | --- |
+| Partitions | Partition borrowers and generated attack instances into training, tuning, and test sets before adaptation. Keep test seeds, template instances, documents, and transaction graphs out of generator and defender updates. Record attack-family counts and test clean/fraud counts for each displayed stage. |
+| Within-round comparison | Freeze the stage-specific generator before drawing the paired test suite. Evaluate static and adapted detectors on the same clean cases and same changed fraud cases. Disclose which detector the generator targeted; a separate cross-play matrix is required for claims across adversaries. |
+| Retrospective ROC point | Compute recall at 1% empirical FPR from the held-out ROC curve. Treat tied scores as one threshold block and linearly interpolate adjacent ROC points spanning 0.01, equivalent to randomized selection within the boundary block. Label it an interpolated ROC statistic, not an operational threshold. Bootstrap borrower clusters and recompute the ROC point in each replicate. |
+| Deployment threshold | For a fixed-threshold claim, select the threshold on separate clean calibration data, freeze it, then report realized test FPR and recall with confidence intervals. Do not force its test FPR to equal 1% by retuning on the test set. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT adaptive */}
+
 <LabChart chart="adversarial" />
 
 Both detectors start at 76.5% recall. At the final reported round, the adaptive detector retains 74.5% and the static detector falls to 48.2%, a difference of **26.3 percentage points**. The bars use the workbook's published round values. The final-round result describes this attack suite and false-positive setting; it is not a guaranteed minimum recall against every possible future strategy. [RS-2026-07, adversarial evaluation](/research/resources/robustness-results).
@@ -80,7 +101,7 @@ Both detectors start at 76.5% recall. At the final reported round, the adaptive 
 
 A counterfactual asks how an assessment would change under a different evidence or financial state. A useful counterfactual must be feasible, within the borrower's control, and consistent with the model's risk and capacity constraints. Changing an immutable characteristic is not an actionable recommendation.
 
-The paper combines GAM-24's piecewise monotone risk functions with credit-capacity and return constraints. It expresses a minimum-effort change as a mixed-integer linear program. Candidate changes can include adding verifiable evidence, resolving an obligation, or adding eligible collateral. Each change is conditional on the resulting facts being verified. AMLOK supplies the analysis; the institution retains its credit decision and any borrower-facing actions. [RP-2026-10, section 2.1](/whitepapers/10-adaptive-defense-recourse).
+The paper combines GAM-24's piecewise monotone risk functions with credit-capacity and return constraints. The displayed problem is conceptual nonlinear constrained optimization: monotone functions, interactions, and nested capacity and return constraints do not by themselves define a mixed-integer linear program. Candidate changes can include adding verifiable evidence, resolving an obligation, or adding eligible collateral. Each change is conditional on the resulting facts being verified. AMLOK supplies the analysis; the institution retains its credit decision and any borrower-facing actions. [RP-2026-10, section 2.1](/whitepapers/10-adaptive-defense-recourse).
 
 <div className="lab-formula">
 
@@ -100,7 +121,7 @@ A_{\mathrm{CBL}}^*(\mathbf x_0+\Delta\mathbf x)
 \end{aligned}
 $$
 
-$\mathcal F_{\mathrm{act}}$ contains permitted, feasible changes. The effort weights compare their costs. A solution must satisfy the configured default-risk threshold, requested capacity, and return constraint. The optimization establishes feasibility within those encoded assumptions, not that the action has occurred or that an institution has approved the request.
+$\mathcal F_{\mathrm{act}}$ contains permitted, feasible changes. The effort weights compare their costs. A solution must satisfy the configured default-risk threshold, requested capacity, and return constraint. Evaluate each proposed solution with the original risk, capacity, and return functions after verifying all changed inputs. Report solver status, bounds, the configuration version, and constraint residuals; an approximate solution is feasible only within declared financial and numerical tolerances. A MILP implementation additionally needs explicit piecewise linear encodings, binary variables, finite bounds, and approximation errors. The displayed formulation does not claim such an implementation or that an action has occurred.
 
 </div>
 
@@ -116,17 +137,38 @@ The first evidence step adds CAD 56,500 of modeled capacity. The final step adds
 
 The broader recourse evaluation reports a 14.2% conversion rate and a 3.1% realized default rate in the converted population. The conversion and default percentages use different denominators. A low average default rate in that evaluated group does not establish that each proposed action is risk-free. [RP-2026-10, abstract and benchmark table](/whitepapers/10-adaptive-defense-recourse).
 
-## Value of additional evidence
+<EvaluationProtocol kind="causal" />
 
-More data can narrow uncertainty, but it can also reveal adverse facts. A connector recommendation should therefore compare the expected information benefit with the cost or friction of obtaining it. The paper defines value of information using the expected positive change in feasible capacity after the additional observation.
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT causal */}
+<Visibility for="agents">
+
+### Outcome and recourse estimands
+
+Recovery, renewal income, and recourse conversion use different eligible populations. The percentages are reported study summaries. Economic examples use them as explicit assumptions; an individual treatment effect remains a different quantity.
+
+| Element | Normative definition |
+| --- | --- |
+| Recovery | Index an eligible distressed facility before action assignment. Let Y(a) be discounted recovery receipts minus recovery and incremental action costs in CAD over the next 365 days under action a. Deduplicate cost cash flows and subtract each once. Estimate E[Y(1)-Y(0)] in CAD; relative lift is 100 × that difference / E[Y(0)], defined only for a positive baseline. Fix assignment, action eligibility, and follow-up before scoring. |
+| Renewal | Index a renewal-eligible facility before the renewal decision. Let Y(a) be 365-day interest and fees less funding cost, credit loss, and incremental action cost. Report the CAD treatment effect and, only with a positive control mean, relative net-income lift. Do not add its percentage to recovery lift. |
+| Qini | Use the same 365-day discounted net recoveries as the CAD recovery endpoint, subtracting each recovery/action cost once, then divide by positive principal outstanding at the index date. Hold that denominator fixed under both actions. This normalized Y and its Qini index are dimensionless; the CAD recovery-lift endpoint stays separate. On held-out cases, rank by predicted effect on normalized Y, breaking score ties by stable borrower ID. Use known assignment probabilities or cross-fitted propensities with 0 &lt; e_i &lt; 1 under the stated identification assumptions. At knots u = k/n, compute G(u) = (1/n) sum over the top k cases of [W_i Y_i/e_i - (1-W_i)Y_i/(1-e_i)], with G(0) = 0. Join knots linearly and integrate G(u)-uG(1) using trapezoids. The reported 0.318 index is comparable only under this outcome scale and normalization. |
+| Recourse conversion | Denominator: all eligible declined applications offered the specified feasible evidence/action plan. Numerator: those that satisfy the frozen model and policy constraints within 90 days. Report offered, attempted, completed, and qualifying counts separately. Conversion is a policy-feasibility event, not automatically disbursement. |
+| Converted-group default | Denominator: converted cases that subsequently receive the reference facility and have completed 365-day outcome follow-up. Numerator: qualifying credit defaults in that group. Report unfunded conversions and censored cases separately. A group default frequency is not the predicted PD of the worked-example borrower. |
+| Identification | Use randomized assignment or specify consistency, overlap, and conditional exchangeability given pre-action covariates. Cross-fit nuisance models by borrower. Report the target population, counts, effect interval, and sensitivity to confounding; cross-fitting alone does not establish a causal effect. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT causal */}
+
+## Positive capacity gain from additional evidence
+
+More data can narrow uncertainty, but it can also reveal adverse facts. A connector recommendation should therefore compare the expected information benefit with the cost or friction of obtaining it. The score below measures expected positive capacity gain less a cost expressed in capacity-equivalent CAD. It is a narrower screening objective than economic value of information.
 
 <div className="lab-formula">
 
-**Equation 10.3 - Expected value of a new evidence connection**
+**Equation 10.3 - Expected positive capacity gain**
 
 $$
 \begin{aligned}
-\mathrm{VoI}(m_k:0\rightarrow1\mid\mathbf x_0)
+\mathrm{PCG}(m_k:0\rightarrow1\mid\mathbf x_0)
 =&\;\mathbb E_{x_k\sim P(\cdot\mid\mathbf x_0)}
 \left[\max\left(0,
 A_{\mathrm{CBL}}^*(\mathbf x_0\cup\{x_k\})
@@ -135,7 +177,7 @@ A_{\mathrm{CBL}}^*(\mathbf x_0\cup\{x_k\})
 \end{aligned}
 $$
 
-The model integrates over possible values of the missing evidence $x_k$. It compares the expected positive capacity gain with connection cost expressed on a compatible scale. A positive value supports requesting the evidence under this objective; it does not promise that the observed result will improve capacity.
+The model integrates over possible values of the missing evidence $x_k$. Capacity is a funding amount, not income. Convert time or monetary connection costs to this scale with an explicit capacity-equivalent conversion rule; do not subtract an unconverted fee from a claimed profit benefit. It compares the expected positive capacity gain with connection cost expressed on a compatible scale. A positive value supports requesting the evidence under this objective; it does not promise that the observed result will improve capacity.
 
 </div>
 
@@ -146,7 +188,9 @@ The model integrates over possible values of the missing evidence $x_k$. It comp
   {title:'Reassess after verification',body:'Use the evidence actually received, including adverse information, to update the assessment.'}
 ]} sources={[{label:'RP-2026-10, section 2.2',url:'/whitepapers/10-adaptive-defense-recourse'}]} />
 
-The source reports an 88.7% positive-gain calibration result for its connector recommendation evaluation. This is the reported benchmark measure; it is not an 88.7% chance that every connection improves an offer. Additional evidence can improve confidence without changing the estimated terms. [RP-2026-10, benchmark table](/whitepapers/10-adaptive-defense-recourse).
+With equally likely capacity changes of +CAD 10,000 and -CAD 10,000 and capacity-equivalent cost CAD 1,000, this score is CAD 4,000, while expected net capacity change is -CAD 1,000. For decision-theoretic value of information, instead compare expected optimal action utility before and after the observation, then subtract cost in the same utility units.
+
+The positive-gain reference share is 88.7%. Under research-methods-v2, define the event as verified capacity after evidence exceeding capacity before evidence, and report positive events / completed evidence acquisitions alongside acquisition coverage. If the model predicts the probability of that event, evaluate its calibration separately with Brier loss and reliability bins. Additional evidence can improve confidence without increasing capacity. [RP-2026-10, benchmark table](/whitepapers/10-adaptive-defense-recourse).
 
 ## Embedded assessment path
 
@@ -173,11 +217,11 @@ The source allocates the total across four stages and separately reports an end-
 
 <ExtensionFigure figure="embedded-percentiles" />
 
-The same embedded configuration reports credit AUROC of 0.879. Its latency comparison is specific to the evaluated path and its available state. It should remain separate from the 11.40-second multi-step workflow in [RP-2026-08](/whitepapers/08-borrower-state-agents), which performs a different task. These are research measurements, not public API service-level commitments. [RP-2026-10, benchmark table and timing specification](/whitepapers/10-adaptive-defense-recourse).
+The same embedded configuration reports credit AUROC of 0.879. Its latency comparison is specific to the evaluated path and its available state. It should remain separate from the 11.40-second reference multi-step workflow duration in [RP-2026-08](/whitepapers/08-borrower-state-agents), which performs a different task. These are research measurements, not public API service-level commitments. [RP-2026-10, benchmark table and timing specification](/whitepapers/10-adaptive-defense-recourse).
 
 ## Portfolio economic scenario
 
-The paper combines fraud-loss avoidance, expected credit-loss reduction, renewal income, and recourse conversion into an annual portfolio scenario. For a CAD 100 million book, the modeled contributions sum to CAD 2.032 million before the CAD 164,000 operating assumption, leaving CAD 1.868 million net.
+The paper combines fraud-loss avoidance, expected credit-loss reduction, renewal income, and recourse conversion into an annual portfolio scenario. For a CAD 100 million book, the modeled contributions sum to CAD 2.0322 million before the CAD 164,200 operating assumption, leaving CAD 1.868 million net.
 
 <PortfolioWaterfall />
 
@@ -189,7 +233,7 @@ The calculation is a scenario with additive contributions. Applying it to a part
 | --- | --- | --- | --- |
 | Adaptive fraud, final round | Static recall 48.2% after starting at 76.5% | Recall 74.5% at 1% FPR | 26.3 percentage-point final-round advantage |
 | Conditional recourse | Current-state decline explanation | Conversion 14.2%; converted-group default 3.1% | Conditional, verified-action population |
-| Evidence recommendation | Unconditional request for more connections | Positive-gain calibration 88.7% | Source-defined recommendation measure |
+| Evidence recommendation | Unconditional request for more connections | Positive-gain reference share 88.7% | Reference positive-event share; probability calibration is a separate task |
 | Embedded latency | Paper's 3-to-15-second asynchronous comparison path | p50 38.4 ms; p95 54.2 ms; p99 66.1 ms | Evaluated embedded path |
 | Embedded credit ranking | Same embedded configuration | AUROC 0.879 | Ranking metric, separate from latency |
 | Portfolio scenario | CAD 100 million reference book | CAD 1,868,000.00 annual net modeled benefit | Sum of stated scenario contributions |
@@ -198,7 +242,7 @@ Sources: [RP-2026-10, Figures 10.1-10.2 and benchmark table](/whitepapers/10-ada
 
 ## Interpretation and connection to the research
 
-Adaptive detection measures robustness to the evaluated changes. Counterfactual analysis measures feasibility under explicit risk, capacity, and return constraints. Value of information measures whether another observation is worth obtaining. Embedded execution measures a particular latency path. The portfolio scenario combines assumptions about their economic contributions without turning those separate results into one universal performance claim.
+Adaptive detection measures robustness to the evaluated changes. Counterfactual analysis measures feasibility under explicit risk, capacity, and return constraints. Positive capacity gain measures only the upward capacity component of another observation; decision utility requires an explicit action and payoff model. Embedded execution measures a particular latency path. The portfolio scenario combines assumptions about their economic contributions without turning those separate results into one universal performance claim.
 
 These methods build on [document and loss models](/whitepapers/07-document-loss-models), [incremental borrower state](/whitepapers/08-borrower-state-agents), and [private collaboration](/whitepapers/09-private-collaboration-transfer). You can also explore the [Research adaptive-defense overview](/research/adaptive-defense).
 

@@ -91,6 +91,8 @@ Source: [RP-2026-06, catalog identity and Figure 6.1](/whitepapers/06-financial-
 
 Source: [RP-2026-06, metric allocation](/whitepapers/06-financial-evidence-catalog). The allocation assigns each metric to its mathematical treatment rather than counting a shared metric repeatedly.
 
+The [complete parent/child map](/research/resources/metric-taxonomy#complete-parent-and-child-map) names all 45 groups under 14 macro IDs in `research-hierarchy-v2`. Forty display labels describe broader families; fees span four groups, transfers two, and refunds two. Every leaf has exactly one parent. All metric expressions use [research-financial-v2](/research/resources/metric-specifications#calculation-version-and-domain-policies); shared product keys do not imply identical calculations.
+
 ## 2. Factor the 12,805 windowed attributes
 
 The bank and card measurements cover 736 directional series. The series families use different combinations of windows and statistics, because a detailed leaf series does not need every statistic used for an aggregate series.
@@ -132,11 +134,15 @@ The method maintains prefix sums and centered second moments. A window can then 
 
 $$
 \begin{aligned}
-S_{1,k}&=\sum_{m=1}^{k}x_m,\\
+S_{1,k}&=S_{1,k-1}+x_k,\quad \bar x_k=\bar x_{k-1}+(x_k-\bar x_{k-1})/k,\\
 M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\
-\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}.
+n&=b-a,\quad \bar x_{(a,b]}=(b\bar x_b-a\bar x_a)/n,\\
+\Delta_{ab}&=\frac{an}{b}(\bar x_a-\bar x_{(a,b]})^2,\\
+\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{n-1}},\quad n\ge2.
 \end{aligned}
 $$
+
+Initialize `S_1,0 = M_2,0 = mean_0 = 0`. For `a = 0`, set `Delta_ab = 0`. The displayed subtraction is the inverse of combining two centered-moment states. In floating-point arithmetic, clamp a negative residual moment to zero only when its magnitude is at most `1e-12 * max(1, abs(M_2,b), abs(M_2,a), abs(Delta_ab))`; a larger negative residual requires recomputing the interval from its observations or returning a numerical-error state. Do not silently take the square root of a materially negative value. Two supported observations are the minimum for sample SD.
 
 `M_2` is the centered sum of squared deviations. `Delta_ab` is the mean-shift correction when removing the prefix ending at `a` from the prefix ending at `b`. The sample standard deviation requires at least two observations in the remaining window. [Source: RP-2026-06, incremental statistics equation](/whitepapers/06-financial-evidence-catalog).
 
@@ -241,7 +247,7 @@ g_{d_1,d_2}\left(\psi_{d_1},\psi_{d_2}\right),
 \qquad w_d\geq0.
 $$
 
-The first sum combines dimension contributions with non-negative weights. The second adds the ten selected dimension-pair interactions. This separates a dimension's individual effect from a modeled interaction between dimensions. [Source: RP-2026-06, global synthesis equation](/whitepapers/06-financial-evidence-catalog).
+The risk-oriented transformations, shape-function reference centering, and interaction lattice constraints follow the [formal GAM specification](/whitepapers/02-financial-event-credit). Each interaction must be nondecreasing in each oriented dimension argument; nonnegative main-effect weights alone are insufficient. Define centered dimensions before fitting interactions by subtracting each shape's scalar mean on the fixed training reference distribution. Center each fitted interaction by its scalar mean and absorb additive constants into the intercept. When reparameterizing an already fitted model, also shift interaction input coordinates and knot locations by the removed dimension constants; changing the intercept alone does not preserve the fitted function. Do not apply row-dependent or column-dependent interaction centering without rechecking total model derivatives. The first sum combines dimension contributions with non-negative weights. The second adds the ten selected dimension-pair interactions. This separates a dimension's individual effect from a modeled interaction between dimensions. [Source: RP-2026-06, global synthesis equation](/whitepapers/06-financial-evidence-catalog).
 
 </div>
 
@@ -264,6 +270,8 @@ $$
 The two products represent avoided fraud and credit losses. The deductions are the source's platform and review/API cost assumptions. They are scenario inputs, not current product prices or contractual savings. [Source: RP-2026-06, portfolio equation](/whitepapers/06-financial-evidence-catalog).
 
 </div>
+
+The source portfolio figure numbered 6.1 appears below as web Figure 6.3; web Figures 6.1 and 6.2 show the catalog counts.
 
 <CatalogEconomicFigure />
 

@@ -4,6 +4,8 @@ sidebarTitle: "Monitoring and investigation"
 description: "Streaming change detection, exact policy evaluation and calibrated evidence review, with five benchmark comparisons and all 14 metric definitions."
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { MonitoringResultsFigures } from '/snippets/whitepapers-methods-figures.jsx';
 import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
 
@@ -24,14 +26,14 @@ This is a **same-backbone financial investigation comparison**. Each language mo
 | Financial task and backbone | Raw-model result | AMLOK-controlled result | Difference |
 | --- | --- | --- | --- |
 | Case investigation with Claude Sonnet 4.6 | 61.4% case F1 | 69.8% case F1 | 8.4 percentage points higher |
-| Case investigation with Qwen3-72B | 71.2% case F1 | 80.4% case F1 | 9.2 percentage points higher |
+| Case investigation with 72B open-weight comparator | 71.2% case F1 | 80.4% case F1 | 9.2 percentage points higher |
 | Case investigation with DeepSeek V4 Pro | 77.4% case F1 | 77.6% case F1 | 0.2 percentage points higher |
 | Case investigation with GPT-5.5 | 80.1% case F1 | 84.3% case F1 | 4.2 percentage points higher |
 | Case investigation with Gemini 3.1 Pro | 81.5% case F1 | 86.8% case F1 | 5.3 percentage points higher |
 
 
 </div>
-The population is **600 investigation cases**. Case F1 balances precision and recall; higher is better. These model names identify the exact study configurations. The effect varies by backbone, and the selected Gemini configuration also changes false positives from **1.14 to 0.42 per case** and unsupported claims from **1.6% to 0.2%**. Monitoring lead time and ingestion suppression are separate evaluations.
+The population is **600 investigation cases**. Case F1 balances precision and recall; higher is better. Model-family labels identify the reported comparison rows; a run manifest pins the exact checkpoint, prompt, and execution settings. The 72B row is a study comparator label and does not identify an official model release. The effect varies by backbone, and the selected Gemini configuration also changes false positives from **1.14 to 0.42 per case** and unsupported claims from **1.6% to 0.2%**. Monitoring lead time and ingestion suppression are separate evaluations.
 
 Source: [RP-2026-05, investigation benchmark results](/whitepapers/05-monitoring-investigation#5-investigation-benchmark-results), full comparison table and Figures 5.1-5.5. Every model's remaining error measures appears below.
 
@@ -39,7 +41,7 @@ Source: [RP-2026-05, investigation benchmark results](/whitepapers/05-monitoring
 
 Financial monitoring must distinguish a change in a business from a change in the evidence available about that business. A disconnected account can look like lost revenue. A language model can mistake an unusual name for risk or reverse the meaning of a policy threshold. This paper combines timing-based change detection, comparisons over the same account population, exact policy predicates and entity-redacted calibration.
 
-The study reports 98.40% suppression of routine ingestion batches, a 34.6-day median default-warning lead time and zero stale-feed false alerts in the tested configuration. In a separate 600-case investigation benchmark, the selected configuration records 86.8% case F1, 0.42 false positives per case, 0.2% hallucination and a 1.9% counterfactual name disparity. The paper defines 14 metrics covering fraud and consistency signals, data quality and monitoring changes. [Source: RP-2026-05, methods and benchmark results](/whitepapers/05-monitoring-investigation).
+The study reports 98.40% suppression of routine ingestion batches, a 34.6-day median default-warning lead time and zero stale-feed false alerts in the tested configuration. In a separate 600-case investigation benchmark, the selected configuration records 86.8% case F1, 0.42 false positives per case, 0.2% hallucination and a 1.9-percentage-point counterfactual name disparity under the reference scoring definition. The paper defines 14 metrics covering fraud and consistency signals, data quality and monitoring changes. [Source: RP-2026-05, methods and benchmark results](/whitepapers/05-monitoring-investigation).
 
 ## 1. Preserve evidence and policy meaning
 
@@ -100,6 +102,24 @@ $$
 
 Source: [RP-2026-05, streaming monitoring gate](/whitepapers/05-monitoring-investigation). These results describe the evaluated monitoring setup; they do not specify a product delivery schedule.
 
+<EvaluationProtocol kind="monitoring" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT monitoring */}
+<Visibility for="agents">
+
+### Monitoring evaluation protocol
+
+Scope control and event detection are separate tasks. Evaluate scope invariance once for the deterministic evidence gate; reuse that result across backbone displays only as the same control test.
+
+| Element | Normative definition |
+| --- | --- |
+| Stale-feed test | Hold borrower transactions constant and vary account availability or feed age. Recompute both periods on the intersection of usable accounts. An empty intersection or unsupported positive baseline produces unavailable financial change and a coverage result, not a zero or deterioration alert. Count an erroneous financial-change alert as a false alert; stale-source status is a separate data-quality output. Report false-alert batches / all no-financial-change batches, with batch count and borrower count. |
+| Lead time | At each assessment cutoff, use only then-available evidence. Follow eligible borrowers for 365 days. For each first qualifying default, measure days from the first qualifying alert in the preceding 90 days to default. Report median and quartiles among detected events alongside detected defaults / all observed defaults, false alerts per borrower-year, and the same quantities for the named baseline. |
+| Follow-up | Do not count an incompletely observed borrower as a nondefault. Report numbers at risk, observed defaults, censoring, and completed follow-up. If inverse-censoring weights are used, record their model and weights as a separate estimator. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT monitoring */}
+
 ## 3. Compare the same account population
 
 Suppose a baseline includes three bank accounts and a later assessment can observe only two. Comparing the later two-account total with the earlier three-account total can create an artificial decline. The method recalculates both sides over their common active-account set.
@@ -121,7 +141,7 @@ Both assessments use the same account intersection. DSCR change is an absolute d
 
 </div>
 
-The tested comparable-scope configuration reduces stale-feed false alerts from 18.9% to 0.0%. This is an observed result for that test, with account coverage and source freshness retained as separate measures. A missing account remains relevant to completeness even when the comparison avoids a false deterioration signal. [Source: RP-2026-05, stale-feed benchmark](/whitepapers/05-monitoring-investigation).
+The shared deterministic comparable-scope test reduces stale-feed false alerts from 18.9% to 0.0%. Its repeated appearance beside model backbones represents this same control test, not five independent model-specific results. This is an observed result for that test, with account coverage and source freshness retained as separate measures. A missing account remains relevant to completeness even when the comparison avoids a false deterioration signal. [Source: RP-2026-05, stale-feed benchmark](/whitepapers/05-monitoring-investigation).
 
 ## 4. Calibrate evidence after removing name cues
 
@@ -151,11 +171,32 @@ $$
 
 The paper reports 3,603 false-positive flags from raw language-model assessment in Cohort C. Its separate 600-case comparison evaluates five backbones before and after the assessment controls. The selected Gemini 3.1 Pro configuration improves case F1 from 81.5% to 86.8%, reduces false positives per case from 1.14 to 0.42, and reduces the reported hallucination rate from 1.6% to 0.2%. [Source: RP-2026-05, abstract and case benchmark](/whitepapers/05-monitoring-investigation).
 
-The figures preserve the backbone names and values used in the paper. Case F1, false-positive counts, unsupported claims and name disparity measure different behavior. The name test compares counterfactual substitutions of Quebec French and non-Anglo names; it does not establish fairness across every population or decision setting.
+The figures retain the reported values and use a neutral label for the unspecified 72B checkpoint. The full control-stack pair does not isolate the contribution of any one gate. Case F1, false-positive counts, unsupported claims and name disparity measure different behavior. The name test compares counterfactual substitutions of Quebec French and non-Anglo names; it does not establish fairness across every population or decision setting.
+
+<EvaluationProtocol kind="investigation" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT investigation */}
+<Visibility for="agents">
+
+### Investigation scoring protocol
+
+research-methods-v2 defines the scoring contract for the reported 600-case study summaries. For each result, record its scored units, configuration, population, and metric version.
+
+| Element | Normative definition |
+| --- | --- |
+| Case and split | One borrower assessment at one evidence cutoff is a case. Keep every case from the same borrower in one split. Freeze the test cases, issue annotations, prompts, tool responses, and budgets before comparing configurations. Record counts by fraud, credit, data-quality, and no-issue stratum; 600 alone is not an issue or claim denominator. |
+| Configuration | Identify the exact model revision, prompt, tools, decoding settings, token budget, and stopping rule in each run manifest. Compare model-only and controlled workflows on the same cases and same backbone. The pair estimates the whole control-stack difference; component attribution requires an additional matched ablation. |
+| Case F1 | Match predicted issues one-to-one to adjudicated issues by issue type and evidence span within each case. Pool TP, FP, and FN across cases, then calculate micro F1 = 2TP / (2TP + FP + FN). An abstention contributes FN for any missed issues; a case with no issues and no predictions adds no counts. Report macro case F1 separately if used. |
+| False positives and unsupported claims | FP per case = unmatched predicted issues / evaluated cases. Unsupported-claim rate = unsupported factual claims / all factual claims, using atomic claims and fixed evidence-entailment annotations. An empty claim set has no claim-rate estimate; also report answer coverage so abstention cannot hide errors. |
+| Name disparity | Create paired cases differing only in the name cue. Report the absolute difference in false-positive case rates, in percentage points, on adjudicated no-issue cases. A false-positive case has at least one unmatched issue. Use this absolute percentage-point scale for the reference scorecard and record both paired case counts. |
+| Uncertainty | Bootstrap borrowers, preserving paired configurations and all claims within each borrower. Report 95% percentile intervals from 2,000 replicates and the resampling seed. Never treat claims from one case as independent borrowers. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT investigation */}
 
 <MonitoringResultsFigures />
 
-The effect varies by backbone. DeepSeek V4 Pro changes from 77.4% to 77.6% case F1, while its other error measures improve. Qwen3-72B changes from 71.2% to 80.4%. These differences reinforce the need to inspect each outcome instead of interpreting a single average as a universal improvement. [Source: RP-2026-05, full comparison table](/whitepapers/05-monitoring-investigation).
+The effect varies by backbone. DeepSeek V4 Pro changes from 77.4% to 77.6% case F1, while its other error measures improve. 72B open-weight comparator changes from 71.2% to 80.4%. These differences reinforce the need to inspect each outcome instead of interpreting a single average as a universal improvement. [Source: RP-2026-05, full comparison table](/whitepapers/05-monitoring-investigation).
 
 ## 6. Complete metric specification
 

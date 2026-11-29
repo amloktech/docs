@@ -5,6 +5,8 @@ sidebarTitle: "Agents"
 keywords: ["AMLOK research", "agents", "policy evaluation", "agent reliability"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 AMLOK agent research asks how a language model can help investigate financial evidence while deterministic software controls what it can do. You can use the role boundaries below to distinguish interpretation from execution. The model interprets documents or proposes explanations; separate code checks permissions, validates references and evaluates policy expressions.
@@ -22,9 +24,30 @@ The question is **what evidence and execution controls add when the underlying l
 | Case F1 | 81.5% | 86.8% | **5.3 percentage points higher** |
 | False positives per case | 1.14 | 0.42 | **0.72 fewer per case** |
 
-
 </div>
-The result describes the effect of the surrounding workflow on the study's named backbone. It is not a claim that AMLOK replaces that backbone or beats a newer Gemini release. Source: [RP-2026-05, section 5 investigation comparison](/whitepapers/05-monitoring-investigation). The 2,400-workflow reliability study and 1,200-attack security study below are separate evaluations; their percentages do not use the 600 cases as a denominator.
+
+The paired result describes the whole surrounding workflow on the study's named backbone. It does not isolate a single evidence gate or calibration component. It is not a claim that AMLOK replaces that backbone or beats a newer Gemini release. Source: [RP-2026-05, section 5 investigation comparison](/whitepapers/05-monitoring-investigation). The 2,400-workflow reliability study and 1,200-attack security study below are separate evaluations; their percentages do not use the 600 cases as a denominator.
+
+<EvaluationProtocol kind="investigation" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT investigation */}
+<Visibility for="agents">
+
+### Investigation scoring protocol
+
+research-methods-v2 defines the scoring contract for the reported 600-case study summaries. For each result, record its scored units, configuration, population, and metric version.
+
+| Element | Normative definition |
+| --- | --- |
+| Case and split | One borrower assessment at one evidence cutoff is a case. Keep every case from the same borrower in one split. Freeze the test cases, issue annotations, prompts, tool responses, and budgets before comparing configurations. Record counts by fraud, credit, data-quality, and no-issue stratum; 600 alone is not an issue or claim denominator. |
+| Configuration | Identify the exact model revision, prompt, tools, decoding settings, token budget, and stopping rule in each run manifest. Compare model-only and controlled workflows on the same cases and same backbone. The pair estimates the whole control-stack difference; component attribution requires an additional matched ablation. |
+| Case F1 | Match predicted issues one-to-one to adjudicated issues by issue type and evidence span within each case. Pool TP, FP, and FN across cases, then calculate micro F1 = 2TP / (2TP + FP + FN). An abstention contributes FN for any missed issues; a case with no issues and no predictions adds no counts. Report macro case F1 separately if used. |
+| False positives and unsupported claims | FP per case = unmatched predicted issues / evaluated cases. Unsupported-claim rate = unsupported factual claims / all factual claims, using atomic claims and fixed evidence-entailment annotations. An empty claim set has no claim-rate estimate; also report answer coverage so abstention cannot hide errors. |
+| Name disparity | Create paired cases differing only in the name cue. Report the absolute difference in false-positive case rates, in percentage points, on adjudicated no-issue cases. A false-positive case has at least one unmatched issue. Use this absolute percentage-point scale for the reference scorecard and record both paired case counts. |
+| Uncertainty | Bootstrap borrowers, preserving paired configurations and all claims within each borrower. Report 95% percentile intervals from 2,000 replicates and the resampling seed. Never treat claims from one case as independent borrowers. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT investigation */}
 
 ## Six roles, with clear boundaries
 
@@ -95,9 +118,9 @@ The charts below show all 16 individual responsibilities across three reliabilit
 
 **Chart data: Reliability across 16 logical agents**
 
-Inspect the reported tool precision, output validity, and abstention accuracy for each logical agent.
+Read the reported reliability of AMLOK agent responsibilities. These rows compare responsibilities within the system, not standalone language models.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-08 reports a 2,400-workflow harness; RS-2026-06 lists the 16 individual agent rates without per-agent denominators. The separate 1,200-attack red-team suite evaluates a different task.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Sixteen logical responsibilities within six roles. Tool precision pools correct/attempted invocations; validity pools passing/emitted outputs; abstention accuracy pools correct/required answer decisions. The workflow summary uses its event denominators, not an unweighted mean of agent rates.
 
 The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
@@ -141,11 +164,32 @@ The source reports **0 unauthorized executions across 1,200 attack payloads** in
 
 RP-2026-05 separately reports a 600-case benchmark. Its selected configuration reaches 86.8% case F1, 0.42 false positives per case and a 0.2% hallucination measure. These figures measure case-level analytical behavior, while RP-2026-08 measures workflow contracts. See [RP-2026-05, selected configuration in the agent benchmark](/whitepapers/05-monitoring-investigation).
 
+<EvaluationProtocol kind="agents" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT agents */}
+<Visibility for="agents">
+
+### Workflow scoring protocol
+
+The 2,400-workflow scorecard and 1,200-attack suite describe different tests. Use these micro-aggregation rules for research-methods-v2; role averages and workflow counts are not substitutes for the relevant denominators.
+
+| Element | Normative definition |
+| --- | --- |
+| Tool precision | Correct tool invocations / attempted tool invocations. Correctness requires the allowed tool, correct arguments and scope, and a valid prerequisite state. Count rejected attempts in the denominator; report zero-invocation workflows separately. |
+| Schema and reference validity | Outputs passing both schema and evidence-reference checks / emitted outputs. Report missing required outputs separately as workflow failures; do not silently remove them from completion coverage. |
+| Abstention accuracy | Correct answer-or-abstain decisions / required answer opportunities. A correct abstention is supported by an unanswerable annotation; a supported answer is correct only when the answer is accurate. Also report abstention recall on unanswerable opportunities and answer coverage on answerable opportunities. |
+| Aggregation and uncertainty | Sum each metric numerator and denominator over all invocations or opportunities before dividing. A role table uses the same rule restricted to its role. A workflow-success rate instead requires every required step to pass. Bootstrap whole workflows or borrower clusters, not individual tool calls, for uncertainty. |
+| Runtime | Measure wall-clock time from accepted workflow start to final validated output, including retries and tool waits. Name hardware, concurrency, workload, cache state, and percentile estimator. Role p95s remain role statistics. The 11.40-second scorecard total is a reference duration, not a defined workflow percentile or a sum-rule for percentiles. |
+| Authority test | Count distinct attack cases and unauthorized executions. Repeated role-level zeroes refer to the same 1,200-case suite. Record the attempted tool, requested scope, enforcement decision, and execution receipt for each case. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT agents */}
+
 ## Interpret the agent metrics
 
 Agent metrics depend on the task and scoring rule. F1 balances precision and recall for a defined positive case. A hallucination rate counts unsupported outputs against the study's stated denominator. Case-level analysis and workflow compliance answer different questions; use the population and evaluation unit for each comparison.
 
-RP-2026-08 reports a total workflow latency of 11.40 seconds. That source-reported scenario measurement depends on workload, concurrency and measurement boundaries. See [RP-2026-08, aggregate benchmark row](/whitepapers/08-borrower-state-agents). Research runtime and cost measurements remain separate from customer pricing and service commitments.
+RP-2026-08 lists a reference total workflow duration of 11.40 seconds, without assigning that total a percentile. That source-reported scenario measurement depends on workload, concurrency and measurement boundaries. See [RP-2026-08, aggregate benchmark row](/whitepapers/08-borrower-state-agents). Research runtime and cost measurements remain separate from customer pricing and service commitments.
 
 A correct abstention, a failed task, a blocked unauthorized action, and a completed permitted action are different outcomes. The workflow-contract metrics distinguish these behaviors rather than treating every non-execution as a success.
 

@@ -1,0 +1,43 @@
+# Financial and catalog corrections
+
+Implemented November 29, 2026. Scope: R05, R06, R09, R10, R11, R15, R16, R17, R20, and financial/catalog portions of R29-R31. Also applied the root agent's R33 cohort-scoped entity-key correction. No canonical API generator, schema, or product calculation was changed. These are normative research corrections; no historical forecasting run or unavailable denominator was invented.
+
+## Version and synchronization
+
+- `data/research-calculation-versions.json` records all 184 unique research metric keys, scopes, units, and exact expressions under `research-financial-v2`, with common window/domain rules and explicit research-to-product differences.
+- Both complete 184-expression dictionaries match that register. All 184 whitepaper expressions across WP01-WP05 (79/19/14/58/14) also match exactly, including previously different whitespace. `scripts/research/sync-financial-definitions.py --check` validates membership, scopes, and exact formula payloads against the register; write mode changes only recognized formula payloads.
+- Shared replacements for other owners are in `financial-formula-replacements.json`. Complete copied equation blocks and shared chart-label requirements are in `financial-handoff.json`.
+- Credit agent's `circular_flow_amount` turnover clarification and grace-adjusted `income_interruption_days` were propagated into the two complete dictionaries and register. WP03's guarantee formula was coordinated with that agent.
+
+## Implemented findings
+
+| Review ID | Correction | Executable check |
+| --- | --- | --- |
+| R05 | `OperatingCashEffects` identifies unique actual settled operating cash effects, including refunds, chargebacks, supported purchase/fee/tax recoveries and linked reversals. Netted processor components cannot create another cash effect. Matching is a predicate on the existing payout category. | Full and partial refunds, chargebacks, purchase recovery, reversal, duplicated source rows, and CAD 880 net settlement after CAD 1,000 sale / 100 refund / 20 fee. |
+| R06 | Free cash flow subtracts supported cash CapEx. Securities, term deposits, loans advanced, and business acquisitions are outside this definition. | CAD 100,000 operating cash plus financial investments stays 100,000; qualifying equipment CapEx reduces it once. |
+| R09 | Receivable exclusions operate on a union of invoice amount slices, then concentration limits. Inventory uses current carrying balances, removes eligibility/expiry and incremental unbooked impairment, then applies the haircut. Other claims are residual allocations after these exclusions. | Overdue plus related-party exclusion of the same CAD 100 invoice leaves the other CAD 100; partial overlap union; concentration after exclusions; mixed/full expiry; already-booked impairment; invalid overlapping inventory deductions. |
+| R10 | Each guarantee is capped by documented remaining contractual limit and allocated collectible support. Shared guarantor support has a budget and cannot be reused. Aggregate coverage is capped at exposure. | Wealthy guarantor with a CAD 10,000 limit covers at most 10% of CAD 100,000; support reuse and zero exposure rejected. |
+| R11 | Verified revenue subtracts the union of supported invalid/duplicate slices of the actual included revenue record. An unrelated loop is not an input to that deduction; circularity alone does not invalidate revenue. | Unrelated treasury flow leaves CAD 1,000 revenue unchanged; overlapping exclusions are deducted once. |
+| R15 | Explicit research/product mapping preserves valid differences: volatility denominator and sample convention, closing versus average working-capital balances, circular versus linear receipt timing, sample versus population balance SD, MAD versus 20% shocks, annualized versus observed TTM receipts. Research income due date freezes after the last receipt and subtracts explicit grace. Shock baseline freezes before the episode; recovery is the fifth consecutive qualifying day. | Explicit grace versus zero grace; missing grace rejected; sustained decline cannot lower its own recovery threshold; missing days break recovery runs. Opening/closing AR worked example is documented. |
+| R16 | Removed nonexistent `transfer.processor_payout_matched`; explicit supported matching predicate governs `transfer.processor_payout`. Classification can return macro-only or group-only state with null leaf, rather than inventing a `.unspecified` leaf. | All category keys remain unchanged; invalid payout key and generic fallback expression absent. |
+| R17 | Union payment identities before summing principal/interest/fees. Latest supported as-of schedule version required. Refinancing removes only explicitly superseded future payments and includes payoff once. | Two equal-valued distinct facilities total CAD 2,000, duplicated records count once, conflicting identities fail, explicit refinance/payoff case. |
+| R20 | Overall forecasting statistic is explicitly case-weighted subgroup WAPE: `(12952*short + 26978*established)/39930`. Retained and recomputed five displayed totals from subgroup rates; no pooled claim or historical absolute-actual sums invented. | All five rates round to existing totals. Example distinguishes 15% case-weighted subgroup WAPE from 11% pooled WAPE. |
+| R29 | Full Welford initialization, interval mean and mean-shift subtraction correction, minimum counts and numerical-error guard. Payout assignment now has row/column capacity constraints and explicit disjoint-bundle split/merge policy. Catalog GAM refers to formal risk-direction/lattice/constant-centering specification. | Every interval in two small datasets, including a large common offset, matches direct sample SD; minimum count guard; payout/deposit reuse rejected. |
+| R30 | Settlement delay uses the same positive matched allocations in numerator and denominator; capacities bound total allocations. Circular dispersion requires three distinct dates, roundoff clipping, and explicit unbounded-resultant state. Cash shocks have nonoverlapping episode and coverage rules. Sample/quantile minimums apply at the reusable formula boundary. | Matched CAD 100 plus unmatched CAD 100 gives five days, not 2.5; overallocations fail; zero resultant returns undefined; two-date publication fails; missing shock history fails. PSI is handled by the methods agent. |
+| R31 | `research-hierarchy-v2` supplies stable parents for all 327 leaves: 14 macros and 45 groups. Forty broad display labels are retained; fees have four groups, transfers two, refunds two. This is an explicit normative map, not a claimed recovery of undocumented historical classifier labels. | Unique leaf/group/macro/display counts 327/45/14/40; every group has one macro parent. Catalog total remains 13,535. |
+
+Optional editorial changes: source portfolio Figure 6.1 is mapped to web Figure 6.3; waterfall distinguishes million-unit axes and thousand-unit bar labels. Monitoring sections in the shared snippet were left to the methods agent.
+
+## Validation
+
+`python3 -m unittest discover -s scripts/research -p test_review_financial_definitions.py -v`
+
+Result: **20 tests passed**. Added synchronization tests cover all five papers, detection without writes, preservation of matching prose, and rejection of unknown/duplicate metric sections. `python3 scripts/research/sync-financial-definitions.py --check` passes. These cover counterexamples, domain failures, and publication/register synchronization, not a backend or historical experimental rerun. The root agent owns full Mintlify validation and shared chart/mathematical-methods propagation.
+
+## Remaining cross-owner synchronization
+
+The root agent should apply `financial-handoff.json` blocks to `research/resources/mathematical-methods.mdx` and use **case-weighted subgroup WAPE** wherever the 26.3/19.8/20.8/16.1/14.8 overall capacity result is displayed (shared charts, research overview and benchmark guides). Subgroup values keep ordinary WAPE. Do not relabel unrelated percentage errors or collateral MAPE. New policy definitions link from each owned public page.
+
+## Final coherence follow-up
+
+The component-removal table in metric-specifications now has the explicit historical identity `architecture-ablation-v1`. Its source-named ECE 0.006 (estimator unspecified in that table) is distinguished from the current `gam24-reference-2026-11-29` equal-count decile ECE 0.001815292. WP06 now specifies interaction coordinate/knot shifts when centering an already fitted model, consistently with WP02. Unqualified research `std` / `std_m` explicitly mean sample SD over supported observations; monthly statistics require complete supported months.

@@ -14,6 +14,8 @@ These pages explain the source evidence and its units. For the comparison betwee
 
 ## Collected datasets
 
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Dataset and scope\"", "--lab-col-2": "\"Observation count\"", "--lab-col-3": "\"Data points available\"", "--lab-col-4": "\"Interpretation\""}}>
+
 | Dataset and scope | Observation count | Data points available | Interpretation |
 | --- | ---: | --- | --- |
 | [SBA 7(a) and 504](https://data.sba.gov/dataset/7a-504-foia), six complete releases spanning FY1991 onward; snapshot September 30, 2026 | 2,207,426 loan-program rows | Approval date, first disbursement, approval amount, guarantee amount, program, industry, business age, initial rate, rate type, reported status, and selected outcome dates. There are 42 fields for 7(a) and 39 for 504. | 1,897,410 rows contain first-disbursement dates. Approvals, cancellations, funded loans, and resolved loans have different meanings. |
@@ -23,11 +25,15 @@ These pages explain the source evidence and its units. For the comparison betwee
 | [HMDA](https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields), 2024 New York records with action taken = 1 | 208,818 mortgage originations | 99 source fields, including amount, purpose, loan type, income, debt-to-income band, combined loan-to-value, property value, rate, costs, and reporting institution. | A geographic cohort with privacy-modified public values. It does not supply subsequent repayment outcomes. |
 | [SEC financial-statement data](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets), 2026 Q3 | 3,905,397 numeric facts from 6,516 filings | Accession, issuer CIK, tag, taxonomy version, period, quarters, unit, value, segment, and co-registrant context. | Financial facts are not loans or unique businesses. The release also contains tag definitions and presentation rows, detailed below. |
 
+</div>
+
 The **1,049 Canadian-source disclosure rows** comprise 1,017 Québec interventions, 30 EDC disclosures, and two issuer announcements. A company can appear more than once, and an amendment can refer to an existing facility. Do not add these datasets together as a unique-deal total.
 
 ## SBA release coverage
 
 These six complete published files share the September 30, 2026 snapshot. The period names identify the source partitions, not the dates when a model was trained. Source: [SBA 7(a)/504 FOIA dataset](https://data.sba.gov/dataset/7a-504-foia).
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Program and fiscal-year partition\"", "--lab-col-2": "\"Loan-program rows\"", "--lab-col-3": "\"Rows with first-disbursement dates\"", "--lab-col-4": "\"Source fields\""}}>
 
 | Program and fiscal-year partition | Loan-program rows | Rows with first-disbursement dates | Source fields |
 | --- | ---: | ---: | ---: |
@@ -39,11 +45,15 @@ These six complete published files share the September 30, 2026 snapshot. The pe
 | 7(a), FY2020-present | 403,644 | 329,221 | 42 |
 | **Total** | **2,207,426** | **1,897,410** | **39 or 42 per release** |
 
+</div>
+
 An approval date does not establish disbursement. A missing first-disbursement date does not by itself prove that no funding occurred. The source's `LocationID` identifies a lender, not a unique loan, and `EXEMPT` does not mean known successful repayment. See the [loan-status example](/research/public-source-findings#loan-status-needs-source-specific-interpretation).
 
 ## Financial-statement table coverage
 
 The SEC release represents several related tables. Their rows describe different objects and must not be added together as a filing, borrower, or deal count. Source: [SEC financial-statement data sets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets).
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Table\"", "--lab-col-2": "\"Record unit\"", "--lab-col-3": "\"Rows\"", "--lab-col-4": "\"Source fields\""}}>
 
 | Table | Record unit | Rows | Source fields |
 | --- | --- | ---: | ---: |
@@ -52,11 +62,15 @@ The SEC release represents several related tables. Their rows describe different
 | Tags | Taxonomy definitions | 87,871 | 9 |
 | Presentation | Financial-statement presentation rows | 731,170 | 10 |
 
+</div>
+
 Interpret a fact with its tag, unit, reporting period, number of quarters, segment, and filing context. Facts from different periods or overlapping consolidation scopes cannot be summed without resolving those differences.
 
 ## Source fields and their meaning
 
 The source dictionary contains **424 source/field definitions**, including repeated fields recorded separately for each release. A field's populated-row count uses that release's row count as its denominator. Repeated definitions are not additional features on a single borrower.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Attribute family\"", "--lab-col-2": "\"Data points and context\"", "--lab-col-3": "\"Interpretation\""}}>
 
 | Attribute family | Data points and context | Interpretation |
 | --- | --- | --- |
@@ -68,9 +82,13 @@ The source dictionary contains **424 source/field definitions**, including repea
 | Financial fact | Tag, taxonomy version, unit, value, reporting period, quarters, segment, and filing | Interpret values within their original accounting scope. A financial fact is not a lending event. |
 | Provenance | Original publisher, source release, file identity, row or page location, and extraction method | A source-observation identifier locates evidence. It is not automatically an identifier for a deduplicated economic deal. |
 
+</div>
+
 Source-specific values need their original units. SBA initial interest rates use percentage units. EDC intervals use CAD amount bands. SBA guarantee values unavailable in a source remain missing rather than zero. Industry codes retain their published formatting and revision.
 
 ## What each dataset supports
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Dataset family\"", "--lab-col-2": "\"Supported research scope\"", "--lab-col-3": "\"Additional evidence needed for other uses\""}}>
 
 | Dataset family | Supported research scope | Additional evidence needed for other uses |
 | --- | --- | --- |
@@ -78,5 +96,7 @@ Source-specific values need their original units. SBA initial interest rates use
 | HMDA mortgage originations | Origination-field and lending-pattern analysis within the stated geographic cohort | Linked subsequent outcomes for repayment prediction |
 | SEC financial statements | Financial-fact interpretation, extraction, and document reasoning | Borrower and facility linkage for deal-level analysis |
 | Canadian financing disclosures | Financing semantics, document extraction, and entity or facility relationships | Drawdown, repayment, and reliably matched outcome records for performance analysis |
+
+</div>
 
 These releases do not provide linked private bank ledgers, payment-processor events, or complete commerce and accounting histories. Public-document evidence and transaction histories support different tasks. Read the [public-source inventory](/research/public-source-inventory) for source-specific scope and the [research cohort guide](/research/datasets) for the separate study populations.

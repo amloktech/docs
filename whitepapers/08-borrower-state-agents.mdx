@@ -4,6 +4,8 @@ sidebarTitle: "Borrower state and agents"
 description: "RP-2026-08: incremental borrower state, outcome-sensitive signals, selective feedback, and sixteen-agent reliability."
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
 import { ExtensionFigure } from '/snippets/whitepapers-extensions-figures.jsx';
@@ -45,7 +47,7 @@ This paper combines an incremental state-space model, a dependency graph, cross-
 
 A borrower state is a versioned representation of the evidence currently available for an assessment. It contains estimates and their uncertainty rather than an assumption that every fact is known. Each new financial event can change cash flow, obligations, collateral coverage, or related risk indicators.
 
-The state-space model first advances the previous state through the elapsed time. It then updates that prediction using newly observed evidence. A dependency graph connects source observations to derived quantities. Only quantities downstream of a changed observation need recomputation. The paper applies this pattern to the 13,535-item research catalog. [RP-2026-08, section 1](/whitepapers/08-borrower-state-agents).
+The state-space model first advances the previous state through the elapsed time. It then updates that prediction using newly observed evidence. A dependency graph connects source observations to derived quantities. Only quantities downstream of a changed observation need recomputation. The graph denominator is 13,535 potential derived value slots: 24 dimension scores + 184 metric values + 45 group aggregates + 327 category aggregates + 12,805 windowed attributes + 150 cross-system attributes. These are computed values, not static taxonomy labels or raw source records. Unsupported slots remain distinct slots in the denominator. [RP-2026-08, section 1](/whitepapers/08-borrower-state-agents).
 
 <PaperFlow title="Incremental borrower-state update" steps={[
   {title:'Receive a permitted evidence change',body:'Associate the new observation with the borrower, source, time, and permission scope.'},
@@ -70,7 +72,7 @@ $$
 \end{aligned}
 $$
 
-$\mathbf F$ advances the state through time. The residual between new observations $\mathbf y$ and the predicted observations $\mathbf H\widehat{\mathbf s}$ changes the estimate through gain $\mathbf K$. The descendant set identifies derived quantities affected by the new evidence batch $\Delta E_k$.
+$\mathbf F$ advances the state through time. The residual between new observations $\mathbf y$ and the predicted observations $\mathbf H\widehat{\mathbf s}$ changes the estimate through gain $\mathbf K$. The descendant set identifies derived value-slot IDs affected by the new evidence batch $\Delta E_k$. Count each evaluated slot once; recomputation share is the number of affected evaluated slot IDs divided by 13,535. The rounded percentages below do not imply an unreported exact integer count.
 
 </div>
 
@@ -99,20 +101,40 @@ Y_i-\widehat\ell(\mathbf X_i)
 \left(W_i-\widehat e(\mathbf X_i)\right)+\varepsilon_i,\\
 \widehat a_i^*
 &=\arg\max_{a\in\mathcal A_{\mathrm{policy}}}
-\left\{\widehat\tau_{\mathrm{NPV},a}(\mathbf X_i)
--C_{\mathrm{intervention}}(a)\right\}.
+\widehat\tau_{\mathrm{netNPV},a}(\mathbf X_i).
 \end{aligned}
 $$
 
-$Y_i$ is an outcome, $W_i$ is the historical action, and $\mathbf X_i$ is the pre-action evidence. The nuisance functions estimate the expected outcome and action probability. $\tau_{\mathrm{CATE}}$ is a conditional average treatment effect. The second line compares policy-eligible actions by estimated benefit minus cost.
+$Y_i$ is an outcome, $W_i$ is the historical action, and $\mathbf X_i$ is the pre-action evidence. The nuisance functions estimate the expected outcome and action probability. $\tau_{\mathrm{CATE}}$ is a conditional average treatment effect. The second line compares policy-eligible actions using the estimated treatment effect on net present value after incremental action cost, including the no-action option with zero incremental value. Do not subtract action cost again after including it in the outcome.
 
 </div>
 
 For an observational interpretation, the comparison depends on consistent outcome definitions, sufficient overlap in action assignment, and adequate control for confounding. Cross-fitting reduces estimation bias from reusing observations; it does not remove unmeasured confounding. An effect estimate for a borrower group is also not a guarantee for an individual borrower.
 
+<EvaluationProtocol kind="causal" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT causal */}
+<Visibility for="agents">
+
+### Outcome and recourse estimands
+
+Recovery, renewal income, and recourse conversion use different eligible populations. The percentages are reported study summaries. Economic examples use them as explicit assumptions; an individual treatment effect remains a different quantity.
+
+| Element | Normative definition |
+| --- | --- |
+| Recovery | Index an eligible distressed facility before action assignment. Let Y(a) be discounted recovery receipts minus recovery and incremental action costs in CAD over the next 365 days under action a. Deduplicate cost cash flows and subtract each once. Estimate E[Y(1)-Y(0)] in CAD; relative lift is 100 × that difference / E[Y(0)], defined only for a positive baseline. Fix assignment, action eligibility, and follow-up before scoring. |
+| Renewal | Index a renewal-eligible facility before the renewal decision. Let Y(a) be 365-day interest and fees less funding cost, credit loss, and incremental action cost. Report the CAD treatment effect and, only with a positive control mean, relative net-income lift. Do not add its percentage to recovery lift. |
+| Qini | Use the same 365-day discounted net recoveries as the CAD recovery endpoint, subtracting each recovery/action cost once, then divide by positive principal outstanding at the index date. Hold that denominator fixed under both actions. This normalized Y and its Qini index are dimensionless; the CAD recovery-lift endpoint stays separate. On held-out cases, rank by predicted effect on normalized Y, breaking score ties by stable borrower ID. Use known assignment probabilities or cross-fitted propensities with 0 &lt; e_i &lt; 1 under the stated identification assumptions. At knots u = k/n, compute G(u) = (1/n) sum over the top k cases of [W_i Y_i/e_i - (1-W_i)Y_i/(1-e_i)], with G(0) = 0. Join knots linearly and integrate G(u)-uG(1) using trapezoids. The reported 0.318 index is comparable only under this outcome scale and normalization. |
+| Recourse conversion | Denominator: all eligible declined applications offered the specified feasible evidence/action plan. Numerator: those that satisfy the frozen model and policy constraints within 90 days. Report offered, attempted, completed, and qualifying counts separately. Conversion is a policy-feasibility event, not automatically disbursement. |
+| Converted-group default | Denominator: converted cases that subsequently receive the reference facility and have completed 365-day outcome follow-up. Numerator: qualifying credit defaults in that group. Report unfunded conversions and censored cases separately. A group default frequency is not the predicted PD of the worked-example borrower. |
+| Identification | Use randomized assignment or specify consistency, overlap, and conditional exchangeability given pre-action covariates. Cross-fit nuisance models by borrower. Report the target population, counts, effect interval, and sensitivity to confounding; cross-fitting alone does not establish a causal effect. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT causal */}
+
 <ExtensionFigure figure="uplift" />
 
-The recovery-ranking evaluation reports a Qini value of 0.318. Qini measures the ability to rank cases by incremental outcome benefit relative to a reference policy; it is not a default-probability score. The reported 11.4% recovery lift and 18.6% renewal-income lift concern different outcomes and should not be added together. [RP-2026-08, Figure 8.1B and abstract](/whitepapers/08-borrower-state-agents).
+The recovery-ranking evaluation reports a Qini value of 0.318. The versioned Qini definition above fixes its integration and outcome units for reproducible comparisons. Compare the reported 0.318 index only with evaluations using the same outcome scale and normalization. The reported 11.4% recovery lift and 18.6% renewal-income lift concern different outcomes and should not be added together. [RP-2026-08, Figure 8.1B and abstract](/whitepapers/08-borrower-state-agents).
 
 ## Learning from selective adjudication
 
@@ -138,10 +160,16 @@ The reviewed set is $\mathcal R_{\mathrm{adj}}$. An observation with a low proba
 **Equation 8.3b - Population stability index**
 
 $$
-\mathrm{PSI}(P,Q)=\sum_{b=1}^{10}(P_b-Q_b)\ln\frac{P_b}{Q_b}.
+\begin{aligned}
+B&=10,\qquad\alpha=\tfrac12,\\
+\widetilde P_b&=\frac{n_{P,b}+\alpha}{n_P+B\alpha},\qquad
+\widetilde Q_b=\frac{n_{Q,b}+\alpha}{n_Q+B\alpha},\\
+\mathrm{PSI}(P,Q)&=\sum_{b=1}^{B}(\widetilde P_b-\widetilde Q_b)
+\ln\frac{\widetilde P_b}{\widetilde Q_b},\qquad n_P,n_Q>0.
+\end{aligned}
 $$
 
-$P_b$ and $Q_b$ are the proportions in bin $b$ for a reference and comparison distribution. The paper evaluates a ten-bin PSI rule with a 0.10 reference threshold alongside Brier-score calibration monitoring. The threshold is an experimental monitoring choice; a distribution shift and a calibration change measure different things.
+Fix the ten bin boundaries from the training reference and reuse them for both distributions, including underflow and overflow in the edge bins. The counts $n_{P,b}$ and $n_{Q,b}$ sum to the observed totals $n_P$ and $n_Q$. Jeffreys smoothing adds 0.5 to every bin before normalization, so an empty bin has a finite logarithm. If either distribution has no observations, PSI is unavailable; smoothing does not invent a uniform observed distribution. The 0.10 reference threshold is an experimental monitoring choice alongside Brier calibration monitoring; distribution shift and calibration change remain different measures.
 
 </div>
 
@@ -173,11 +201,32 @@ Source: [RP-2026-08, role table](/whitepapers/08-borrower-state-agents) and [RS-
 
 The workflow evaluation covers 2,400 multi-step workflows. Tool precision measures correct tool selection and invocation. Schema and reference validity assess the output contract and its evidence references. Abstention accuracy measures whether the agent refrains from an unsupported answer when it should.
 
+<EvaluationProtocol kind="agents" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT agents */}
+<Visibility for="agents">
+
+### Workflow scoring protocol
+
+The 2,400-workflow scorecard and 1,200-attack suite describe different tests. Use these micro-aggregation rules for research-methods-v2; role averages and workflow counts are not substitutes for the relevant denominators.
+
+| Element | Normative definition |
+| --- | --- |
+| Tool precision | Correct tool invocations / attempted tool invocations. Correctness requires the allowed tool, correct arguments and scope, and a valid prerequisite state. Count rejected attempts in the denominator; report zero-invocation workflows separately. |
+| Schema and reference validity | Outputs passing both schema and evidence-reference checks / emitted outputs. Report missing required outputs separately as workflow failures; do not silently remove them from completion coverage. |
+| Abstention accuracy | Correct answer-or-abstain decisions / required answer opportunities. A correct abstention is supported by an unanswerable annotation; a supported answer is correct only when the answer is accurate. Also report abstention recall on unanswerable opportunities and answer coverage on answerable opportunities. |
+| Aggregation and uncertainty | Sum each metric numerator and denominator over all invocations or opportunities before dividing. A role table uses the same rule restricted to its role. A workflow-success rate instead requires every required step to pass. Bootstrap whole workflows or borrower clusters, not individual tool calls, for uncertainty. |
+| Runtime | Measure wall-clock time from accepted workflow start to final validated output, including retries and tool waits. Name hardware, concurrency, workload, cache state, and percentile estimator. Role p95s remain role statistics. The 11.40-second scorecard total is a reference duration, not a defined workflow percentile or a sum-rule for percentiles. |
+| Authority test | Count distinct attack cases and unauthorized executions. Repeated role-level zeroes refer to the same 1,200-case suite. Record the attempted tool, requested scope, enforcement decision, and execution receipt for each case. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT agents */}
+
 <ExtensionFigure figure="role-reliability" />
 
 <ExtensionFigure figure="role-latency" />
 
-The source reports an aggregate tool precision of 98.9%, schema/reference validity of 99.7%, and abstention accuracy of 99.4%. Its total workflow time is 11.40 seconds. This aggregate is reported separately from role-level p95 values and from the embedded assessment path in [RP-2026-10](/whitepapers/10-adaptive-defense-recourse). [RP-2026-08, benchmark table](/whitepapers/08-borrower-state-agents).
+The source reports an aggregate tool precision of 98.9%, schema/reference validity of 99.7%, and abstention accuracy of 99.4%. Its reference total workflow duration is 11.40 seconds; the scorecard does not assign this total a percentile. This aggregate is reported separately from role-level p95 values and from the embedded assessment path in [RP-2026-10](/whitepapers/10-adaptive-defense-recourse). [RP-2026-08, benchmark table](/whitepapers/08-borrower-state-agents).
 
 <LabChart chart="agent-reliability" />
 

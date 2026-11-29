@@ -21,15 +21,15 @@ The question is **whether the model assigns the right economic meaning to a tran
 | --- | ---: | ---: | --- |
 | F1 across 327 leaf categories | 0.834 | 0.891 | **+0.057 F1 points** |
 
-
 </div>
+
 The higher F1 means a better balance between correct category assignments and missed assignments on this test. It is not a 5.7% increase in accuracy. This compares the study's complete configurations; it does not isolate the contribution of reconciliation alone. Source: [RP-2026-01, section 6 and Figure 1.1](/whitepapers/01-transaction-reconciliation). The charts below also separate category matching, failed-payment grouping, and revenue reconstruction because they test different outputs.
 
 ## Classify the economic event
 
 The hierarchical **Transaction Encoder (TE-327)** classifies transaction descriptions through 14 broad groups, 45 groups across the declared hierarchy and 327 leaf categories. A classification moves from a broad meaning to a more specific one. The hierarchy helps preserve useful information when the final category is uncertain. [Source: RP-2026-01, classification method](/whitepapers/01-transaction-reconciliation).
 
-For example, evidence may support a payroll classification without identifying a more specific payroll subtype. The method uses the relevant unspecified category in that case. If even the broad category is uncertain, it uses `unknown.unclassified`. Missing classification does not become zero activity.
+For example, evidence may support a payroll classification without identifying a more specific payroll subtype. The method returns `group_only`, the supported group ID, and a null category in that case. If only the macro is supported, it returns `macro_only`. The [complete hierarchy mapping](/research/resources/metric-taxonomy#complete-parent-and-child-map) preserves all 327 category keys. If even the broad category is uncertain, it uses `unknown.unclassified`. Missing classification does not become zero activity.
 
 The paper's transaction-encoder training method uses English and French descriptions and supervisory information from accounting records. Its teacher model produces training targets offline. The classification task evaluates the meaning of individual transactions; the revenue-reconciliation task evaluates connected financial events. [Source: RP-2026-01, training method](/whitepapers/01-transaction-reconciliation). Read [datasets and scope](/research/datasets) for the study populations.
 
@@ -62,7 +62,7 @@ $$
 \mathrm{NCF}_{\mathrm{op}}(W)=I_{\mathrm{op}}(W)-O_{\mathrm{op}}(W)
 $$
 
-`W` is the observation window. `I_op` and `O_op` are classified operating inflows and outflows within that window. Financing proceeds and internal transfers require their own treatment before you interpret this measure as operating performance. [Source: RP-2026-01, `operating_net_cash_flow`](/whitepapers/01-transaction-reconciliation).
+`W` is the observation window. `I_op` and `O_op` sum the positive and negative unique settled operating cash effects within that window, including supported refunds, chargebacks, recoveries, and reversals. A processor net deposit is counted once; adjustments already embedded in it are not deducted again. The [versioned policies](/research/resources/metric-specifications#signed-operating-cash-and-supported-capital-expenditure) define the cash set and its coverage mask. Financing proceeds and internal transfers require their own treatment before you interpret this measure as operating performance. [Source: RP-2026-01, `operating_net_cash_flow`](/whitepapers/01-transaction-reconciliation).
 
 </div>
 
@@ -89,7 +89,7 @@ The paper reports a comparison on 125,000 study-labeled bilingual transactions f
 
 **Chart data: From transactions to reconciled evidence**
 
-Compare transaction classification, insufficient-funds event deduplication, and revenue reconstruction.
+Compare AMLOK transaction classification and reconciliation with rules, a zero-shot language model, and a flat classifier on each stated task.
 
 **Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-01 reports a locked Cohort C benchmark. Its classification evaluation uses 125,000 audited bilingual transactions; the revenue-error subset is described separately.
 
@@ -100,7 +100,7 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 | Aggregator / regex proxy | 0.312 | 0.241 | 0.584 | 0.169 |
 | Zero-shot language model | 0.748 | 0.731 | 0.812 | 0.054 |
 | Flat ModernBERT-395M classifier | 0.834 | 0.819 | 0.885 | 0.026 |
-| TE-327 + five-hop reconciliation | 0.891 | 0.884 | 0.988 | 0.019 |
+| AMLOK TE-327 + five-hop reconciliation | 0.891 | 0.884 | 0.988 | 0.019 |
 
 **Measure definitions**
 

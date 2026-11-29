@@ -1,0 +1,3040 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-11-28",
+  "charts": {
+    "credit-models": {
+      "title": "Credit ranking by evaluated configuration",
+      "description": "Seven reported comparison configurations and the current GAM-24 reference scorecard. The scorecard result has its own calculation version; differences are descriptive comparisons.",
+      "evidence": "Configuration-specific credit ranking results",
+      "condition": "Cohort C credit scope: 40,508 non-fraud assessments and 2,558 twelve-month defaults. The current GAM-24 reference uses 24 supplied health scores and no interaction terms. Architecture comparisons retain their separately reported configurations. Monetary policy outcomes are shown separately under the unit-exposure policy scenario in the credit supplement.",
+      "defaultMetric": "auroc",
+      "metrics": [
+        {
+          "id": "auroc",
+          "label": "Credit AUROC",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Pairwise default-ranking AUROC; tied positive-negative scores receive half credit.",
+          "decimals": 6,
+          "series": [
+            {
+              "key": "auroc",
+              "label": "Credit AUROC"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb3",
+              "section": "Credit benchmarks and current reference scorecard",
+              "measure": "AUROC"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Bureau logistic baseline",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.721
+          }
+        },
+        {
+          "label": "Llama-3.3-70B ledger QLoRA",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.714
+          }
+        },
+        {
+          "label": "Cash-flow LightGBM",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.798
+          }
+        },
+        {
+          "label": "Bureau + reconciled cash-flow GBDT",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.816
+          }
+        },
+        {
+          "label": "TabPFN-v2Sub + GBDT ensemble",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.819
+          }
+        },
+        {
+          "label": "CRA-Business architecture comparison",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.854
+          }
+        },
+        {
+          "label": "CRA-Network architecture comparison",
+          "group": "Reported comparisons",
+          "values": {
+            "auroc": 0.866
+          }
+        },
+        {
+          "label": "AMLOK GAM-24 reference scorecard",
+          "group": "Current reference",
+          "values": {
+            "auroc": 0.876002
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb3",
+          "label": "RS-2026-03",
+          "url": "https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit",
+          "file": "AMLOK_Workbook_03_Benchmarks_Calibration_and_ROI_v5.xlsx",
+          "sheet": "01_Credit_PD_Benchmarks",
+          "range": "A5:I12",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp02",
+          "label": "RP-2026-02",
+          "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit",
+          "file": "AMLOK_WP02_DualScope_FinFormer_v3_and_MonoGAM_24D_v5.docx"
+        }
+      ],
+      "groups": [
+        "All",
+        "Reported comparisons",
+        "Current reference"
+      ],
+      "visibility": "public"
+    },
+    "graph-ablation": {
+      "title": "What each evidence layer adds",
+      "description": "Compare AMLOK graph configurations as evidence is added. This tests the value of evidence layers, rather than different language-model brands.",
+      "evidence": "Source-reported study results",
+      "condition": "Network-architecture-exp11 comparison, separate from the current GAM-24 scorecard and locked fraud lifecycle. Cohort C contains 41,250 total deals, 14,025 intermediated deals, and 154 wash/kiting cases. Each metric uses its stated subgroup; the architecture table is not a new evaluation of the revised formulas.",
+      "defaultMetric": "concentration_error",
+      "metrics": [
+        {
+          "id": "concentration_error",
+          "label": "Counterparty concentration error",
+          "unit": "fraction",
+          "direction": "lower",
+          "domain": [
+            0,
+            0.5
+          ],
+          "description": "Mean absolute percentage error for underlying counterparty concentration (HHI), including suppliers and buyers in the reported study. RP-2026-03B describes a study of 14,025 intermediated deals.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "concentration_error",
+              "label": "Counterparty concentration error"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb4",
+              "sheet": "01_EXP11_Stepwise_Ablation",
+              "range": "B5:B11"
+            }
+          ]
+        },
+        {
+          "id": "auroc",
+          "label": "Full-study credit AUROC",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported default-risk ranking score. A score of 0.866 is not 86.6% accuracy. The supplement does not specify a separate credit-only denominator for this full-study column.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "auroc",
+              "label": "Full-study credit AUROC"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb4",
+              "sheet": "01_EXP11_Stepwise_Ablation",
+              "range": "D5:D11"
+            }
+          ]
+        },
+        {
+          "id": "fraud_precision",
+          "label": "Fraud precision at 65% recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of fraud alerts that are correct at the stated recall setting.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "fraud_precision",
+              "label": "Fraud precision at 65% recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb4",
+              "sheet": "01_EXP11_Stepwise_Ablation",
+              "range": "E5:E11"
+            }
+          ]
+        },
+        {
+          "id": "forecast_error",
+          "label": "E-commerce cash-flow error",
+          "unit": "fraction",
+          "direction": "lower",
+          "domain": [
+            0,
+            0.25
+          ],
+          "description": "Weighted absolute percentage error for the e-commerce capacity-based lending forecast. The e-commerce evaluation subset size is not supplied.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "forecast_error",
+              "label": "E-commerce cash-flow error"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb4",
+              "sheet": "01_EXP11_Stepwise_Ablation",
+              "range": "G5:G11"
+            }
+          ]
+        },
+        {
+          "id": "wash_recall",
+          "label": "Wash/kiting recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of the 154 wash/kiting cases detected.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "wash_recall",
+              "label": "Wash/kiting recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb4",
+              "sheet": "01_EXP11_Stepwise_Ablation",
+              "range": "I5:I11"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Bank-only counterparty graph",
+          "values": {
+            "concentration_error": 0.468,
+            "auroc": 0.844,
+            "fraud_precision": 0.482,
+            "forecast_error": 0.196,
+            "wash_recall": 0.481
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B5"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D5"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E5"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G5"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I5"
+            }
+          }
+        },
+        {
+          "label": "Static ownership + transaction graph",
+          "values": {
+            "concentration_error": 0.194,
+            "auroc": 0.854,
+            "fraud_precision": 0.541,
+            "forecast_error": 0.151,
+            "wash_recall": 0.688
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B6"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D6"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E6"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G6"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I6"
+            }
+          }
+        },
+        {
+          "label": "Add processor unbundling",
+          "values": {
+            "concentration_error": 0.064,
+            "auroc": 0.858,
+            "fraud_precision": 0.556,
+            "forecast_error": 0.137,
+            "wash_recall": 0.734
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B7"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D7"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E7"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G7"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I7"
+            }
+          }
+        },
+        {
+          "label": "Add entity matching + supplier signals",
+          "values": {
+            "concentration_error": 0.058,
+            "auroc": 0.861,
+            "fraud_precision": 0.564,
+            "forecast_error": 0.129,
+            "wash_recall": 0.753
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B8"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D8"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E8"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G8"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I8"
+            }
+          }
+        },
+        {
+          "label": "Add time-sensitive relationships",
+          "values": {
+            "concentration_error": 0.058,
+            "auroc": 0.864,
+            "fraud_precision": 0.575,
+            "forecast_error": 0.125,
+            "wash_recall": 0.779
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B9"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D9"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E9"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G9"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I9"
+            }
+          }
+        },
+        {
+          "label": "Add fulfillment relationships",
+          "values": {
+            "concentration_error": 0.058,
+            "auroc": 0.865,
+            "fraud_precision": 0.594,
+            "forecast_error": 0.125,
+            "wash_recall": 0.831
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B10"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D10"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E10"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G10"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I10"
+            }
+          }
+        },
+        {
+          "label": "Add commercial activity",
+          "values": {
+            "concentration_error": 0.058,
+            "auroc": 0.866,
+            "fraud_precision": 0.603,
+            "forecast_error": 0.124,
+            "wash_recall": 0.851
+          },
+          "sourceCells": {
+            "concentration_error": {
+              "source": "wb4",
+              "cell": "B11"
+            },
+            "auroc": {
+              "source": "wb4",
+              "cell": "D11"
+            },
+            "fraud_precision": {
+              "source": "wb4",
+              "cell": "E11"
+            },
+            "forecast_error": {
+              "source": "wb4",
+              "cell": "G11"
+            },
+            "wash_recall": {
+              "source": "wb4",
+              "cell": "I11"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb4",
+          "label": "RS-2026-04",
+          "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit",
+          "file": "AMLOK_Workbook_04_MultiModal_Graph_v22_and_SVVI_v5.xlsx",
+          "sheet": "01_EXP11_Stepwise_Ablation",
+          "range": "A5:I11",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp03B",
+          "label": "RP-2026-03B",
+          "url": "https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit",
+          "file": "AMLOK_WP03B_MultiModal_Unbundling_SVVI_and_Hypergraphs_v5.docx"
+        }
+      ],
+      "visibility": "public"
+    },
+    "reconciliation": {
+      "title": "From transactions to reconciled evidence",
+      "description": "Compare AMLOK transaction classification and reconciliation with rules, a zero-shot language model, and a flat classifier on each stated task.",
+      "evidence": "Source-reported study results",
+      "condition": "RP-2026-01 reports a locked Cohort C benchmark. Its classification evaluation uses 125,000 audited bilingual transactions; the revenue-error subset is described separately.",
+      "defaultMetric": "leaf_f1",
+      "metrics": [
+        {
+          "id": "leaf_f1",
+          "label": "327-category F1",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Balances precision and recall across the leaf transaction categories.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "leaf_f1",
+              "label": "327-category F1"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wp01",
+              "section": "Reported benchmark table",
+              "column": "L3 (327-Cat) F1"
+            }
+          ]
+        },
+        {
+          "id": "french_f1",
+          "label": "Quebec French category F1",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported category F1 for the Quebec French subgroup. Its separate subgroup count is not supplied.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "french_f1",
+              "label": "Quebec French category F1"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wp01",
+              "section": "Reported benchmark table",
+              "column": "QC French L3 F1"
+            }
+          ]
+        },
+        {
+          "id": "nsf_f1",
+          "label": "Insufficient-funds event F1",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported F1 for grouping an insufficient-funds payment, its reversal, and associated fee into one failure event. The source does not supply a separate event count for this metric.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "nsf_f1",
+              "label": "Insufficient-funds event F1"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wp01",
+              "section": "Reported benchmark table",
+              "column": "NSF Dedup F1"
+            }
+          ]
+        },
+        {
+          "id": "revenue_error",
+          "label": "Revenue reconstruction error",
+          "unit": "fraction",
+          "direction": "lower",
+          "domain": [
+            0,
+            0.2
+          ],
+          "description": "Mean absolute percentage error for reconstructed revenue on the source-described honest-SMB subset. Its separate business count is not supplied.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "revenue_error",
+              "label": "Revenue reconstruction error"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wp01",
+              "section": "Reported benchmark table",
+              "column": "Rev MAPE"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Aggregator / regex proxy",
+          "values": {
+            "leaf_f1": 0.312,
+            "french_f1": 0.241,
+            "nsf_f1": 0.584,
+            "revenue_error": 0.169
+          },
+          "sourceLabel": "Aggregator / Regex Proxy"
+        },
+        {
+          "label": "Zero-shot language model",
+          "values": {
+            "leaf_f1": 0.748,
+            "french_f1": 0.731,
+            "nsf_f1": 0.812,
+            "revenue_error": 0.054
+          },
+          "sourceLabel": "Zero-Shot GPT-5.5 / Gemini 3.1 Pro"
+        },
+        {
+          "label": "Flat ModernBERT-395M classifier",
+          "values": {
+            "leaf_f1": 0.834,
+            "french_f1": 0.819,
+            "nsf_f1": 0.885,
+            "revenue_error": 0.026
+          },
+          "sourceLabel": "Flat 327-Way ModernBERT-395M"
+        },
+        {
+          "label": "AMLOK TE-327 + five-hop reconciliation",
+          "values": {
+            "leaf_f1": 0.891,
+            "french_f1": 0.884,
+            "nsf_f1": 0.988,
+            "revenue_error": 0.019
+          },
+          "sourceLabel": "CORE v3.0: Amlok-Enrich-v3 + 5-Hop"
+        }
+      ],
+      "sources": [
+        {
+          "id": "wp01",
+          "label": "RP-2026-01, benchmark table",
+          "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit",
+          "file": "AMLOK_WP01_Bilingual_327_Ontology_and_5Hop_Reconciliation_v5.docx",
+          "kind": "paper"
+        }
+      ],
+      "visibility": "public"
+    },
+    "document-forensics": {
+      "title": "Document tampering detection",
+      "description": "Compare the reported ability to detect altered documents and the false alarms each method creates.",
+      "evidence": "Source-reported study results",
+      "condition": "Document tampering classification. The proxy is a feature-defined metadata/layout comparator, not a measured claim about a named vendor. F1 and false-positive rates retain their separate denominators; the document paper defines the scoring contract.",
+      "defaultMetric": "f1",
+      "metrics": [
+        {
+          "id": "f1",
+          "label": "Tampering F1",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Balances precision and recall for detecting document tampering.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "f1",
+              "label": "Tampering F1"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb6",
+              "sheet": "01_WP07_Forensics_RAROC",
+              "range": "B5:B9"
+            },
+            {
+              "source": "wp07",
+              "figure": "7.1A",
+              "measure": "F1"
+            }
+          ]
+        },
+        {
+          "id": "false_positive",
+          "label": "False-positive rate",
+          "unit": "fraction",
+          "direction": "lower",
+          "domain": [
+            0,
+            0.08
+          ],
+          "description": "Share of non-tampered documents incorrectly flagged in the reported test.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "false_positive",
+              "label": "False-positive rate"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb6",
+              "sheet": "01_WP07_Forensics_RAROC",
+              "range": "C5:C9"
+            },
+            {
+              "source": "wp07",
+              "figure": "7.1A",
+              "measure": "FPR"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "OCR + checksum rules",
+          "values": {
+            "f1": 0.512,
+            "false_positive": 0.068
+          },
+          "sourceCells": {
+            "f1": {
+              "source": "wb6",
+              "cell": "B5"
+            },
+            "false_positive": {
+              "source": "wb6",
+              "cell": "C5"
+            }
+          }
+        },
+        {
+          "label": "PDF metadata rules",
+          "values": {
+            "f1": 0.638,
+            "false_positive": 0.041
+          },
+          "sourceCells": {
+            "f1": {
+              "source": "wb6",
+              "cell": "B6"
+            },
+            "false_positive": {
+              "source": "wb6",
+              "cell": "C6"
+            }
+          }
+        },
+        {
+          "label": "Zero-shot vision model",
+          "values": {
+            "f1": 0.741,
+            "false_positive": 0.054
+          },
+          "sourceCells": {
+            "f1": {
+              "source": "wb6",
+              "cell": "B7"
+            },
+            "false_positive": {
+              "source": "wb6",
+              "cell": "C7"
+            }
+          }
+        },
+        {
+          "label": "Metadata and layout reference proxy",
+          "values": {
+            "f1": 0.842,
+            "false_positive": 0.019
+          },
+          "sourceCells": {
+            "f1": {
+              "source": "wb6",
+              "cell": "B8"
+            },
+            "false_positive": {
+              "source": "wb6",
+              "cell": "C8"
+            }
+          }
+        },
+        {
+          "label": "AMLOK document-layout model + four-channel forensics",
+          "values": {
+            "f1": 0.948,
+            "false_positive": 0.004
+          },
+          "sourceCells": {
+            "f1": {
+              "source": "wb6",
+              "cell": "B9"
+            },
+            "false_positive": {
+              "source": "wb6",
+              "cell": "C9"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb6",
+          "label": "RS-2026-06",
+          "url": "https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit",
+          "file": "AMLOK_Workbook_06_DocForensics_RejectInference_RAROC_and_16Agents_v6.xlsx",
+          "sheet": "01_WP07_Forensics_RAROC",
+          "range": "A5:D9",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp07",
+          "label": "RP-2026-07, Figure 7.1A",
+          "url": "https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit",
+          "file": "AMLOK_WP07_Document_Forensics_Reject_Inference_Disbursement_and_RAROC_v6.docx"
+        }
+      ],
+      "visibility": "public"
+    },
+    "consortium": {
+      "title": "Fraud detection across institutions",
+      "description": "Compare AMLOK consortium configurations with different numbers of participating institutions.",
+      "evidence": "Source-reported study results",
+      "condition": "Nested K=1,2,4,8,12 institution views of a fixed reference panel. Task labels use the full authorized panel; a positive invisible in a smaller view remains a miss. Claim, borrower-window, ring, credit, and privacy-attack units are distinct. Utility scorecards and the separately specified Gaussian privacy mechanism are not the same experiment.",
+      "defaultMetric": "invoice_recall",
+      "metrics": [
+        {
+          "id": "invoice_recall",
+          "label": "Duplicate-invoice recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of duplicate-invoice cases detected.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "invoice_recall",
+              "label": "Duplicate-invoice recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "B5:B9"
+            }
+          ]
+        },
+        {
+          "id": "stack_recall",
+          "label": "Same-day stacking recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of same-day borrowing-stack cases detected.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "stack_recall",
+              "label": "Same-day stacking recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "C5:C9"
+            }
+          ]
+        },
+        {
+          "id": "ring_recall",
+          "label": "Shell-ring recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of the study’s shell-ring cases detected.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "ring_recall",
+              "label": "Shell-ring recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "D5:D9"
+            }
+          ]
+        },
+        {
+          "id": "auroc",
+          "label": "Credit AUROC",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Default-risk ranking score for the stated consortium configuration.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "auroc",
+              "label": "Credit AUROC"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "E5:E9"
+            }
+          ]
+        },
+        {
+          "id": "privacy_auc",
+          "label": "Membership-inference AUC",
+          "unit": "score",
+          "direction": "neutral",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Values near 0.5 indicate that this membership-inference attack performed near chance. This result is not a general privacy guarantee.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "privacy_auc",
+              "label": "Membership-inference AUC"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "F5:F9"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "1 institution",
+          "values": {
+            "invoice_recall": 0.412,
+            "stack_recall": 0.385,
+            "ring_recall": 0.765,
+            "auroc": 0.881,
+            "privacy_auc": 0.5
+          },
+          "sourceCells": {
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B5"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C5"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D5"
+            },
+            "auroc": {
+              "source": "wb7",
+              "cell": "E5"
+            },
+            "privacy_auc": {
+              "source": "wb7",
+              "cell": "F5"
+            }
+          }
+        },
+        {
+          "label": "2 institutions",
+          "values": {
+            "invoice_recall": 0.648,
+            "stack_recall": 0.61,
+            "ring_recall": 0.832,
+            "auroc": 0.883,
+            "privacy_auc": 0.502
+          },
+          "sourceCells": {
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B6"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C6"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D6"
+            },
+            "auroc": {
+              "source": "wb7",
+              "cell": "E6"
+            },
+            "privacy_auc": {
+              "source": "wb7",
+              "cell": "F6"
+            }
+          }
+        },
+        {
+          "label": "4 institutions",
+          "values": {
+            "invoice_recall": 0.815,
+            "stack_recall": 0.794,
+            "ring_recall": 0.898,
+            "auroc": 0.885,
+            "privacy_auc": 0.504
+          },
+          "sourceCells": {
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B7"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C7"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D7"
+            },
+            "auroc": {
+              "source": "wb7",
+              "cell": "E7"
+            },
+            "privacy_auc": {
+              "source": "wb7",
+              "cell": "F7"
+            }
+          }
+        },
+        {
+          "label": "8 institutions",
+          "values": {
+            "invoice_recall": 0.942,
+            "stack_recall": 0.931,
+            "ring_recall": 0.958,
+            "auroc": 0.888,
+            "privacy_auc": 0.506
+          },
+          "sourceCells": {
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B8"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C8"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D8"
+            },
+            "auroc": {
+              "source": "wb7",
+              "cell": "E8"
+            },
+            "privacy_auc": {
+              "source": "wb7",
+              "cell": "F8"
+            }
+          }
+        },
+        {
+          "label": "12 institutions",
+          "values": {
+            "invoice_recall": 0.974,
+            "stack_recall": 0.968,
+            "ring_recall": 0.981,
+            "auroc": 0.889,
+            "privacy_auc": 0.507
+          },
+          "sourceCells": {
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B9"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C9"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D9"
+            },
+            "auroc": {
+              "source": "wb7",
+              "cell": "E9"
+            },
+            "privacy_auc": {
+              "source": "wb7",
+              "cell": "F9"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb7",
+          "label": "RS-2026-07",
+          "url": "https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit",
+          "file": "AMLOK_Workbook_07_ZK_Consortium_USEU_Stackelberg_and_Recourse_v7.xlsx",
+          "sheet": "01_ZK_Consortium_and_USEU",
+          "range": "A5:G9",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp09",
+          "label": "RP-2026-09",
+          "url": "https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit",
+          "file": "AMLOK_WP09_ZK_Consortium_and_US_EU_Multi_Jurisdiction_Transfer_v7.docx"
+        }
+      ],
+      "visibility": "public"
+    },
+    "transfer": {
+      "title": "Reported US and EU transfer results",
+      "description": "Inspect the reported results after adaptation to each jurisdiction.",
+      "evidence": "Source-reported study results",
+      "condition": "Jurisdiction-specific adapter configurations. Each jurisdiction has a 5,000-case local calibration budget, separate from adapter fitting and held-out testing. Twelve-month default, duplicate-claim, stacking, and ring metrics use the distinct units defined by research-methods-v2 in the transfer paper.",
+      "defaultMetric": "auroc",
+      "metrics": [
+        {
+          "id": "auroc",
+          "label": "Credit AUROC",
+          "unit": "score",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported twelve-month default-risk ranking score after jurisdiction adaptation. The 5,000-deal count describes calibration, not a stated test-set size.",
+          "decimals": 3,
+          "series": [
+            {
+              "key": "auroc",
+              "label": "Credit AUROC"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "E10:E11"
+            }
+          ]
+        },
+        {
+          "id": "invoice_recall",
+          "label": "Duplicate-invoice recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of duplicate-invoice cases detected in each reported jurisdiction study at K = 12 institutions.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "invoice_recall",
+              "label": "Duplicate-invoice recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "B10:B11"
+            }
+          ]
+        },
+        {
+          "id": "stack_recall",
+          "label": "Same-day stacking recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of same-day borrowing-stack cases detected in each reported jurisdiction study at K = 12 institutions.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "stack_recall",
+              "label": "Same-day stacking recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "C10:C11"
+            }
+          ]
+        },
+        {
+          "id": "ring_recall",
+          "label": "Shell-ring recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of shell-ring cases detected in each reported jurisdiction study.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "ring_recall",
+              "label": "Shell-ring recall"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "01_ZK_Consortium_and_USEU",
+              "range": "D10:D11"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "US adaptation",
+          "values": {
+            "auroc": 0.871,
+            "invoice_recall": 0.969,
+            "stack_recall": 0.961,
+            "ring_recall": 0.972
+          },
+          "sourceCells": {
+            "auroc": {
+              "source": "wb7",
+              "cell": "E10"
+            },
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B10"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C10"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D10"
+            }
+          }
+        },
+        {
+          "label": "EU adaptation",
+          "values": {
+            "auroc": 0.865,
+            "invoice_recall": 0.964,
+            "stack_recall": 0.955,
+            "ring_recall": 0.968
+          },
+          "sourceCells": {
+            "auroc": {
+              "source": "wb7",
+              "cell": "E11"
+            },
+            "invoice_recall": {
+              "source": "wb7",
+              "cell": "B11"
+            },
+            "stack_recall": {
+              "source": "wb7",
+              "cell": "C11"
+            },
+            "ring_recall": {
+              "source": "wb7",
+              "cell": "D11"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb7",
+          "label": "RS-2026-07",
+          "url": "https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit",
+          "file": "AMLOK_Workbook_07_ZK_Consortium_USEU_Stackelberg_and_Recourse_v7.xlsx",
+          "sheet": "01_ZK_Consortium_and_USEU",
+          "range": "A10:G11",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp09",
+          "label": "RP-2026-09",
+          "url": "https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit",
+          "file": "AMLOK_WP09_ZK_Consortium_and_US_EU_Multi_Jurisdiction_Transfer_v7.docx"
+        }
+      ],
+      "visibility": "public"
+    },
+    "adversarial": {
+      "title": "Detection under adapting attacks",
+      "description": "Compare the static detector with the hardened detector at the attack stages supplied in the research.",
+      "evidence": "Source-reported study results",
+      "condition": "Selected attack stages 0, 1, 2, 3, and 5. Recall is the held-out ROC estimate at 1% empirical FPR, using tied-score blocks and interpolation. Static and adapted detectors share the stage test suite. A prospectively fixed threshold is evaluated separately for its realized FPR.",
+      "defaultMetric": "recall",
+      "metrics": [
+        {
+          "id": "recall",
+          "label": "Fraud recall",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of fraud cases detected after each stated attack stage. Only reported stages are shown.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "static",
+              "label": "Static detector"
+            },
+            {
+              "key": "hardened",
+              "label": "Hardened detector"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb7",
+              "sheet": "02_Stackelberg_MILP_Embedded",
+              "range": "B5:B9"
+            },
+            {
+              "source": "wb7",
+              "sheet": "02_Stackelberg_MILP_Embedded",
+              "range": "C5:C9"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Round 0: baseline distribution",
+          "values": {
+            "static": 0.765,
+            "hardened": 0.765
+          },
+          "sourceCells": {
+            "static": {
+              "source": "wb7",
+              "cell": "B5"
+            },
+            "hardened": {
+              "source": "wb7",
+              "cell": "C5"
+            }
+          }
+        },
+        {
+          "label": "Round 1: print-scan-rescan documents",
+          "values": {
+            "static": 0.682,
+            "hardened": 0.758
+          },
+          "sourceCells": {
+            "static": {
+              "source": "wb7",
+              "cell": "B6"
+            },
+            "hardened": {
+              "source": "wb7",
+              "cell": "C6"
+            }
+          }
+        },
+        {
+          "label": "Round 2: multi-hop kiting",
+          "values": {
+            "static": 0.594,
+            "hardened": 0.751
+          },
+          "sourceCells": {
+            "static": {
+              "source": "wb7",
+              "cell": "B7"
+            },
+            "hardened": {
+              "source": "wb7",
+              "cell": "C7"
+            }
+          }
+        },
+        {
+          "label": "Round 3: conforming invoice noise",
+          "values": {
+            "static": 0.531,
+            "hardened": 0.748
+          },
+          "sourceCells": {
+            "static": {
+              "source": "wb7",
+              "cell": "B8"
+            },
+            "hardened": {
+              "source": "wb7",
+              "cell": "C8"
+            }
+          }
+        },
+        {
+          "label": "Round 5: full red-team suite",
+          "values": {
+            "static": 0.482,
+            "hardened": 0.745
+          },
+          "sourceCells": {
+            "static": {
+              "source": "wb7",
+              "cell": "B9"
+            },
+            "hardened": {
+              "source": "wb7",
+              "cell": "C9"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb7",
+          "label": "RS-2026-07",
+          "url": "https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit",
+          "file": "AMLOK_Workbook_07_ZK_Consortium_USEU_Stackelberg_and_Recourse_v7.xlsx",
+          "sheet": "02_Stackelberg_MILP_Embedded",
+          "range": "A5:D9",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp10",
+          "label": "RP-2026-10",
+          "url": "https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit",
+          "file": "AMLOK_WP10_Stackelberg_Adversarial_Defense_Counterfactual_Recourse_and_Embedded_B2B_v7.docx"
+        }
+      ],
+      "visibility": "public"
+    },
+    "agent-reliability": {
+      "title": "Reliability across 16 logical agents",
+      "description": "Read the reported reliability of AMLOK agent responsibilities. These rows compare responsibilities within the system, not standalone language models.",
+      "evidence": "Source-reported study results",
+      "condition": "Sixteen logical responsibilities within six roles. Tool precision pools correct/attempted invocations; validity pools passing/emitted outputs; abstention accuracy pools correct/required answer decisions. The workflow summary uses its event denominators, not an unweighted mean of agent rates.",
+      "defaultMetric": "tool_precision",
+      "metrics": [
+        {
+          "id": "tool_precision",
+          "label": "Tool precision",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported precision of tool selection and invocation.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "tool_precision",
+              "label": "Tool precision"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb6",
+              "sheet": "02_16_Agents_and_Unit_COGS",
+              "range": "B5:B20"
+            }
+          ]
+        },
+        {
+          "id": "schema_validity",
+          "label": "Schema validity",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported share of outputs satisfying their required schema.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "schema_validity",
+              "label": "Schema validity"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb6",
+              "sheet": "02_16_Agents_and_Unit_COGS",
+              "range": "C5:C20"
+            }
+          ]
+        },
+        {
+          "id": "abstention",
+          "label": "Abstention accuracy",
+          "unit": "fraction",
+          "direction": "higher",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Reported accuracy of abstaining when the available evidence does not support an answer.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "abstention",
+              "label": "Abstention accuracy"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb6",
+              "sheet": "02_16_Agents_and_Unit_COGS",
+              "range": "D5:D20"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Data acquisition",
+          "values": {
+            "tool_precision": 0.994,
+            "schema_validity": 1,
+            "abstention": 0.998
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B5"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C5"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D5"
+            }
+          },
+          "group": "Data and evidence"
+        },
+        {
+          "label": "Document intelligence",
+          "values": {
+            "tool_precision": 0.989,
+            "schema_validity": 0.998,
+            "abstention": 0.994
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B6"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C6"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D6"
+            }
+          },
+          "group": "Data and evidence"
+        },
+        {
+          "label": "Entity resolution",
+          "values": {
+            "tool_precision": 0.991,
+            "schema_validity": 0.999,
+            "abstention": 0.996
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B7"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C7"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D7"
+            }
+          },
+          "group": "Data and evidence"
+        },
+        {
+          "label": "Data integrity",
+          "values": {
+            "tool_precision": 0.993,
+            "schema_validity": 0.999,
+            "abstention": 0.997
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B8"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C8"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D8"
+            }
+          },
+          "group": "Data and evidence"
+        },
+        {
+          "label": "Financial intelligence",
+          "values": {
+            "tool_precision": 0.995,
+            "schema_validity": 0.999,
+            "abstention": 0.996
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B9"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C9"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D9"
+            }
+          },
+          "group": "Financial analysis"
+        },
+        {
+          "label": "Credit risk",
+          "values": {
+            "tool_precision": 0.992,
+            "schema_validity": 0.998,
+            "abstention": 0.995
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B10"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C10"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D10"
+            }
+          },
+          "group": "Risk analysis"
+        },
+        {
+          "label": "Fraud intelligence",
+          "values": {
+            "tool_precision": 0.984,
+            "schema_validity": 0.996,
+            "abstention": 0.991
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B11"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C11"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D11"
+            }
+          },
+          "group": "Risk analysis"
+        },
+        {
+          "label": "Debt and exposure",
+          "values": {
+            "tool_precision": 0.993,
+            "schema_validity": 0.998,
+            "abstention": 0.994
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B12"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C12"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D12"
+            }
+          },
+          "group": "Financial analysis"
+        },
+        {
+          "label": "Collateral intelligence",
+          "values": {
+            "tool_precision": 0.988,
+            "schema_validity": 0.997,
+            "abstention": 0.993
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B13"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C13"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D13"
+            }
+          },
+          "group": "Risk analysis"
+        },
+        {
+          "label": "Relationship intelligence",
+          "values": {
+            "tool_precision": 0.994,
+            "schema_validity": 0.997,
+            "abstention": 0.995
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B14"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C14"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D14"
+            }
+          },
+          "group": "Financial analysis"
+        },
+        {
+          "label": "Policy evaluation",
+          "values": {
+            "tool_precision": 0.997,
+            "schema_validity": 1,
+            "abstention": 0.998
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B15"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C15"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D15"
+            }
+          },
+          "group": "Policy and capacity"
+        },
+        {
+          "label": "Credit capacity",
+          "values": {
+            "tool_precision": 0.996,
+            "schema_validity": 0.999,
+            "abstention": 0.997
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B16"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C16"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D16"
+            }
+          },
+          "group": "Policy and capacity"
+        },
+        {
+          "label": "Continuous monitoring",
+          "values": {
+            "tool_precision": 0.986,
+            "schema_validity": 0.996,
+            "abstention": 0.993
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B17"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C17"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D17"
+            }
+          },
+          "group": "Monitoring and investigation"
+        },
+        {
+          "label": "Investigation",
+          "values": {
+            "tool_precision": 0.976,
+            "schema_validity": 0.994,
+            "abstention": 0.989
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B18"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C18"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D18"
+            }
+          },
+          "group": "Monitoring and investigation"
+        },
+        {
+          "label": "Risk intervention",
+          "values": {
+            "tool_precision": 0.994,
+            "schema_validity": 0.998,
+            "abstention": 0.996
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B19"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C19"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D19"
+            }
+          },
+          "group": "Policy and capacity"
+        },
+        {
+          "label": "Explainability",
+          "values": {
+            "tool_precision": 0.998,
+            "schema_validity": 0.998,
+            "abstention": 0.994
+          },
+          "sourceCells": {
+            "tool_precision": {
+              "source": "wb6",
+              "cell": "B20"
+            },
+            "schema_validity": {
+              "source": "wb6",
+              "cell": "C20"
+            },
+            "abstention": {
+              "source": "wb6",
+              "cell": "D20"
+            }
+          },
+          "group": "Explanation"
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb6",
+          "label": "RS-2026-06",
+          "url": "https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit",
+          "file": "AMLOK_Workbook_06_DocForensics_RejectInference_RAROC_and_16Agents_v6.xlsx",
+          "sheet": "02_16_Agents_and_Unit_COGS",
+          "range": "A5:F20",
+          "kind": "workbook"
+        },
+        {
+          "id": "wp08",
+          "label": "RP-2026-08",
+          "url": "https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit",
+          "file": "AMLOK_WP08_Digital_Twin_State_Space_Causal_Uplift_and_16Agent_Economics_v6.docx"
+        }
+      ],
+      "groups": [
+        "All",
+        "Data and evidence",
+        "Financial analysis",
+        "Risk analysis",
+        "Policy and capacity",
+        "Monitoring and investigation",
+        "Explanation"
+      ],
+      "visibility": "public"
+    },
+    "cohorts": {
+      "title": "The research cohort split",
+      "description": "Inspect the reported deal counts across training, validation, test, and shadow cohorts.",
+      "evidence": "Source-reported study results",
+      "condition": "Retrospective chronological holdout. Features stop at each assessment cutoff; labels mature later. Business totals are cohort-scoped memberships. Shadow follow-up is censored on November 28, 2026.",
+      "defaultMetric": "deals",
+      "metrics": [
+        {
+          "id": "deals",
+          "label": "Deals",
+          "unit": "count",
+          "direction": "neutral",
+          "domain": [
+            0,
+            180000
+          ],
+          "description": "Reported deal counts for each chronological cohort. A deal is an assessment unit; one business can have more than one deal.",
+          "decimals": 0,
+          "series": [
+            {
+              "key": "deals",
+              "label": "Deals"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb1",
+              "sheet": "01_Cohort_Splits",
+              "range": "D5:D8"
+            }
+          ]
+        },
+        {
+          "id": "businesses",
+          "label": "Cohort-scoped business memberships",
+          "unit": "count",
+          "direction": "neutral",
+          "domain": [
+            0,
+            130000
+          ],
+          "description": "Distinct (cohort_id, tenant_id, borrower_id) memberships within each cohort. The sum is not a cross-cohort deduplicated legal-entity count.",
+          "decimals": 0,
+          "series": [
+            {
+              "key": "businesses",
+              "label": "SMB counts"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb1",
+              "sheet": "01_Cohort_Splits",
+              "range": "E5:E8"
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "label": "Assessment-event records",
+          "unit": "count",
+          "direction": "neutral",
+          "domain": [
+            0,
+            1000000000
+          ],
+          "description": "Financial observations in assessment histories; repeated histories count separate assessment-event records.",
+          "decimals": 0,
+          "series": [
+            {
+              "key": "events",
+              "label": "Canonical events"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb1",
+              "sheet": "01_Cohort_Splits",
+              "range": "M5:M8"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Training: Jan 2021 - Mar 2024",
+          "values": {
+            "deals": 178500,
+            "businesses": 125704,
+            "events": 924630000
+          },
+          "sourceCells": {
+            "deals": {
+              "source": "wb1",
+              "cell": "D5"
+            },
+            "businesses": {
+              "source": "wb1",
+              "cell": "E5"
+            },
+            "events": {
+              "source": "wb1",
+              "cell": "M5"
+            }
+          }
+        },
+        {
+          "label": "Validation: Apr - Sep 2024",
+          "values": {
+            "deals": 33000,
+            "businesses": 23239,
+            "events": 170940000
+          },
+          "sourceCells": {
+            "deals": {
+              "source": "wb1",
+              "cell": "D6"
+            },
+            "businesses": {
+              "source": "wb1",
+              "cell": "E6"
+            },
+            "events": {
+              "source": "wb1",
+              "cell": "M6"
+            }
+          }
+        },
+        {
+          "label": "Test: Oct 2024 - Jun 2025",
+          "values": {
+            "deals": 41250,
+            "businesses": 29049,
+            "events": 213675000
+          },
+          "sourceCells": {
+            "deals": {
+              "source": "wb1",
+              "cell": "D7"
+            },
+            "businesses": {
+              "source": "wb1",
+              "cell": "E7"
+            },
+            "events": {
+              "source": "wb1",
+              "cell": "M7"
+            }
+          }
+        },
+        {
+          "label": "Shadow: Jul 2025 - Sep 2026",
+          "values": {
+            "deals": 22269,
+            "businesses": 15683,
+            "events": 115353420
+          },
+          "sourceCells": {
+            "deals": {
+              "source": "wb1",
+              "cell": "D8"
+            },
+            "businesses": {
+              "source": "wb1",
+              "cell": "E8"
+            },
+            "events": {
+              "source": "wb1",
+              "cell": "M8"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb1",
+          "label": "RS-2026-01",
+          "url": "https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit",
+          "file": "AMLOK_Workbook_01_Corpus_and_Catalog_Splits_v5.xlsx",
+          "sheet": "01_Cohort_Splits",
+          "range": "A5:M8",
+          "kind": "workbook"
+        }
+      ],
+      "visibility": "public"
+    },
+    "compute": {
+      "title": "The reported experiment trail",
+      "description": "Explore compute used by the fourteen experiments in the foundation experiment ledger.",
+      "evidence": "Reported research aggregates",
+      "condition": "RS-2026-02 covers EXP-01 through EXP-12b and totals 14,470 GPU-hours. Later study sets are outside this ledger.",
+      "defaultMetric": "gpu_hours",
+      "metrics": [
+        {
+          "id": "gpu_hours",
+          "label": "GPU-hours",
+          "unit": "hours",
+          "direction": "neutral",
+          "domain": [
+            0,
+            5500
+          ],
+          "description": "Accelerator count multiplied by wall-clock duration. A100 and H100 hours are not equivalent measures of computational work.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "gpu_hours",
+              "label": "GPU-hours"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb2",
+              "sheet": "01_Experiment_Ledger",
+              "range": "I5:I18"
+            }
+          ]
+        },
+        {
+          "id": "wallclock",
+          "label": "Wall-clock hours",
+          "unit": "hours",
+          "direction": "neutral",
+          "domain": [
+            0,
+            180
+          ],
+          "description": "Reported elapsed duration of each campaign, separate from the number of accelerators used.",
+          "decimals": 1,
+          "series": [
+            {
+              "key": "wallclock",
+              "label": "Wall-clock hours"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb2",
+              "sheet": "01_Experiment_Ledger",
+              "range": "H5:H18"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "EXP-01: Transaction parsing",
+          "values": {
+            "gpu_hours": 74,
+            "wallclock": 18.5
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I5"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H5"
+            }
+          },
+          "group": "A100-80GB"
+        },
+        {
+          "label": "EXP-02: Cash-flow baseline",
+          "values": {
+            "gpu_hours": 12,
+            "wallclock": 6
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I6"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H6"
+            }
+          },
+          "group": "A100-80GB"
+        },
+        {
+          "label": "EXP-03: Llama-3.3-70B ledger QLoRA",
+          "values": {
+            "gpu_hours": 1536,
+            "wallclock": 96
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I7"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H7"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-04: TE-42 transaction enrichment",
+          "values": {
+            "gpu_hours": 336,
+            "wallclock": 42
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I8"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H8"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-05: FET-Padded",
+          "values": {
+            "gpu_hours": 5376,
+            "wallclock": 168
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I9"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H9"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-06: Pooled graph",
+          "values": {
+            "gpu_hours": 224,
+            "wallclock": 28
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I10"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H10"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-07: Heterogeneous graph",
+          "values": {
+            "gpu_hours": 288,
+            "wallclock": 36
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I11"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H11"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-08: Capacity forecaster",
+          "values": {
+            "gpu_hours": 1024,
+            "wallclock": 64
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I12"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H12"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-09: FET-Business + monotone scorecard",
+          "values": {
+            "gpu_hours": 3584,
+            "wallclock": 112
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I13"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H13"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-10: Agent harness",
+          "values": {
+            "gpu_hours": 272,
+            "wallclock": 34
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I14"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H14"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-11a: Entity matching + supplier vulnerability",
+          "values": {
+            "gpu_hours": 176,
+            "wallclock": 22
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I15"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H15"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-11b: Temporal graph",
+          "values": {
+            "gpu_hours": 608,
+            "wallclock": 38
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I16"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H16"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-12a: TE-327 transaction enrichment",
+          "values": {
+            "gpu_hours": 256,
+            "wallclock": 32
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I17"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H17"
+            }
+          },
+          "group": "H100-80GB"
+        },
+        {
+          "label": "EXP-12b: FET-Dual + GAM-24",
+          "values": {
+            "gpu_hours": 704,
+            "wallclock": 44
+          },
+          "sourceCells": {
+            "gpu_hours": {
+              "source": "wb2",
+              "cell": "I18"
+            },
+            "wallclock": {
+              "source": "wb2",
+              "cell": "H18"
+            }
+          },
+          "group": "H100-80GB"
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb2",
+          "label": "RS-2026-02",
+          "url": "https://docs.google.com/spreadsheets/d/1jS_WEUbW588saoy6MuByO4wO6lAO5ixZ/edit",
+          "file": "AMLOK_Workbook_02_Experiment_and_Compute_Trail_v5.xlsx",
+          "sheet": "01_Experiment_Ledger",
+          "range": "A5:K18",
+          "kind": "workbook"
+        }
+      ],
+      "groups": [
+        "All",
+        "A100-80GB",
+        "H100-80GB"
+      ],
+      "visibility": "internal"
+    },
+    "audit-calibration": {
+      "title": "Calibration in the supplied evaluation ledger",
+      "description": "Compare recorded default rates with mean predicted probabilities across ten risk groups of nearly equal size.",
+      "evidence": "Reconciled to supplied ledger",
+      "condition": "40,508 non-fraud rows with 2,558 default labels. These ten bins reconcile to the stored six-decimal predictions in RA-2026-01. Bin rates are rounded to six decimals; the main credit table calculates ECE from unrounded bin means and counts under gam24-reference-2026-11-29.",
+      "defaultMetric": "calibration",
+      "metrics": [
+        {
+          "id": "calibration",
+          "label": "Recorded default rate and mean predicted probability",
+          "unit": "fraction",
+          "direction": "neutral",
+          "domain": [
+            0,
+            0.4
+          ],
+          "description": "Each risk group contains 4,050 or 4,051 rows, ordered by stored predicted default probability. The two rates describe calibration on this ledger and population.",
+          "decimals": 4,
+          "series": [
+            {
+              "key": "recorded_default_rate",
+              "label": "Recorded default rate"
+            },
+            {
+              "key": "mean_predicted_pd",
+              "label": "Mean predicted probability"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb8",
+              "sheet": "02_RowLevel_10Decile_Proof",
+              "range": "D5:E14"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "Decile 01 (lowest risk)",
+          "values": {
+            "recorded_default_rate": 0.000741,
+            "mean_predicted_pd": 0.000943
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D5"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E5"
+            }
+          }
+        },
+        {
+          "label": "Decile 02",
+          "values": {
+            "recorded_default_rate": 0.003209,
+            "mean_predicted_pd": 0.002937
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D6"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E6"
+            }
+          }
+        },
+        {
+          "label": "Decile 03",
+          "values": {
+            "recorded_default_rate": 0.005431,
+            "mean_predicted_pd": 0.005736
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D7"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E7"
+            }
+          }
+        },
+        {
+          "label": "Decile 04",
+          "values": {
+            "recorded_default_rate": 0.010368,
+            "mean_predicted_pd": 0.009738
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D8"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E8"
+            }
+          }
+        },
+        {
+          "label": "Decile 05",
+          "values": {
+            "recorded_default_rate": 0.012836,
+            "mean_predicted_pd": 0.015611
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D9"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E9"
+            }
+          }
+        },
+        {
+          "label": "Decile 06",
+          "values": {
+            "recorded_default_rate": 0.025673,
+            "mean_predicted_pd": 0.024582
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D10"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E10"
+            }
+          }
+        },
+        {
+          "label": "Decile 07",
+          "values": {
+            "recorded_default_rate": 0.03925,
+            "mean_predicted_pd": 0.039152
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D11"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E11"
+            }
+          }
+        },
+        {
+          "label": "Decile 08",
+          "values": {
+            "recorded_default_rate": 0.070847,
+            "mean_predicted_pd": 0.065159
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D12"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E12"
+            }
+          }
+        },
+        {
+          "label": "Decile 09",
+          "values": {
+            "recorded_default_rate": 0.11679,
+            "mean_predicted_pd": 0.122049
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D13"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E13"
+            }
+          }
+        },
+        {
+          "label": "Decile 10 (highest risk)",
+          "values": {
+            "recorded_default_rate": 0.34642,
+            "mean_predicted_pd": 0.344586
+          },
+          "sourceCells": {
+            "recorded_default_rate": {
+              "source": "wb8",
+              "cell": "D14"
+            },
+            "mean_predicted_pd": {
+              "source": "wb8",
+              "cell": "E14"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb8",
+          "label": "RS-2026-08",
+          "url": "https://docs.google.com/spreadsheets/d/1kVbl1S2mLJtsbC7AmqYCS7rol0J-2z0i/edit",
+          "file": "AMLOK_Workbook_08_Reproducibility_Audit_Cutoffs_and_LOIO_v8.xlsx",
+          "sheet": "02_RowLevel_10Decile_Proof",
+          "range": "A5:G14",
+          "kind": "workbook"
+        },
+        {
+          "id": "audit-csv",
+          "label": "RA-2026-01",
+          "url": "https://drive.google.com/file/d/1ylHxV8OzK3nv7SBMZT_LvRzMmsmwywMc/view",
+          "kind": "evaluation ledger"
+        },
+        {
+          "id": "audit-dossier",
+          "label": "TN-2026-04",
+          "url": "https://docs.google.com/document/d/1E8FhYSB4dHavk4bIaunMzA_LpisK5kGc/edit",
+          "kind": "technical note"
+        }
+      ],
+      "visibility": "internal"
+    },
+    "audit-policy": {
+      "title": "Approval-policy tradeoffs in the supplied ledger",
+      "description": "Inspect how approval targets change classification accuracy, default detection, approval of performing deals, and defaults among approved deals.",
+      "evidence": "Reconciled to stored ledger predictions",
+      "condition": "Count-default cutoff study on 40,508 non-fraud ledger rows, separate from unit-exposure-predicted-lgd-v1. Quantile cutoffs use stored six-decimal predictions and approve scores at or below each cutoff. Ties can shift the realized approval share. At the 50% target, full-precision scorecard evaluation changes one performing case and gives 55.66% accuracy instead of the displayed 55.67%.",
+      "defaultMetric": "accuracy",
+      "metrics": [
+        {
+          "id": "accuracy",
+          "label": "Classification accuracy",
+          "unit": "fraction",
+          "direction": "neutral",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of ledger rows correctly classified as approved-performing or declined-defaulting at the selected approval target. Accuracy changes with the cutoff and the default prevalence.",
+          "decimals": 2,
+          "series": [
+            {
+              "key": "accuracy",
+              "label": "Classification accuracy"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb8",
+              "sheet": "03_Cutoff_Confusion_Matrices",
+              "range": "G5:G11"
+            }
+          ]
+        },
+        {
+          "id": "defaulter_recall",
+          "label": "Defaulters declined",
+          "unit": "fraction",
+          "direction": "neutral",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of the 2,558 labeled defaults declined at each approval target. This measures detection of defaults in a retrospective policy scenario.",
+          "decimals": 2,
+          "series": [
+            {
+              "key": "defaulter_recall",
+              "label": "Defaulters declined"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb8",
+              "sheet": "03_Cutoff_Confusion_Matrices",
+              "range": "H5:H11"
+            }
+          ]
+        },
+        {
+          "id": "performing_approved",
+          "label": "Performing deals approved",
+          "unit": "fraction",
+          "direction": "neutral",
+          "domain": [
+            0,
+            1
+          ],
+          "description": "Share of the 37,950 labeled performing deals approved at each target. Compare this with the share of defaulters declined to understand the policy tradeoff.",
+          "decimals": 2,
+          "series": [
+            {
+              "key": "performing_approved",
+              "label": "Performing deals approved"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb8",
+              "sheet": "03_Cutoff_Confusion_Matrices",
+              "range": "I5:I11"
+            }
+          ]
+        },
+        {
+          "id": "approved_default_rate",
+          "label": "Default rate among approved deals",
+          "unit": "fraction",
+          "direction": "neutral",
+          "domain": [
+            0,
+            0.04
+          ],
+          "description": "Share of approved ledger rows labeled as defaulting within twelve months. This is a count-based default rate, not an exposure-weighted monetary loss rate.",
+          "decimals": 2,
+          "series": [
+            {
+              "key": "approved_default_rate",
+              "label": "Default rate among approved deals"
+            }
+          ],
+          "sourceLocations": [
+            {
+              "source": "wb8",
+              "sheet": "03_Cutoff_Confusion_Matrices",
+              "range": "J5:J11"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "label": "50% approval target",
+          "values": {
+            "accuracy": 0.5567,
+            "defaulter_recall": 0.9484,
+            "performing_approved": 0.5303,
+            "approved_default_rate": 0.0065
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G5"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H5"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I5"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J5"
+            }
+          }
+        },
+        {
+          "label": "60% approval target",
+          "values": {
+            "accuracy": 0.6515,
+            "defaulter_recall": 0.9077,
+            "performing_approved": 0.6342,
+            "approved_default_rate": 0.0097
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G6"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H6"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I6"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J6"
+            }
+          }
+        },
+        {
+          "label": "70% approval target",
+          "values": {
+            "accuracy": 0.7436,
+            "defaulter_recall": 0.8456,
+            "performing_approved": 0.7368,
+            "approved_default_rate": 0.0139
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G7"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H7"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I7"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J7"
+            }
+          }
+        },
+        {
+          "label": "75% approval target",
+          "values": {
+            "accuracy": 0.7876,
+            "defaulter_recall": 0.7979,
+            "performing_approved": 0.7869,
+            "approved_default_rate": 0.017
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G8"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H8"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I8"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J8"
+            }
+          }
+        },
+        {
+          "label": "80% approval target",
+          "values": {
+            "accuracy": 0.8295,
+            "defaulter_recall": 0.7338,
+            "performing_approved": 0.836,
+            "approved_default_rate": 0.021
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G9"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H9"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I9"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J9"
+            }
+          }
+        },
+        {
+          "label": "85% approval target",
+          "values": {
+            "accuracy": 0.8695,
+            "defaulter_recall": 0.6548,
+            "performing_approved": 0.884,
+            "approved_default_rate": 0.0256
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G10"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H10"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I10"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J10"
+            }
+          }
+        },
+        {
+          "label": "90% approval target",
+          "values": {
+            "accuracy": 0.9061,
+            "defaulter_recall": 0.5485,
+            "performing_approved": 0.9302,
+            "approved_default_rate": 0.0317
+          },
+          "sourceCells": {
+            "accuracy": {
+              "source": "wb8",
+              "cell": "G11"
+            },
+            "defaulter_recall": {
+              "source": "wb8",
+              "cell": "H11"
+            },
+            "performing_approved": {
+              "source": "wb8",
+              "cell": "I11"
+            },
+            "approved_default_rate": {
+              "source": "wb8",
+              "cell": "J11"
+            }
+          }
+        }
+      ],
+      "sources": [
+        {
+          "id": "wb8",
+          "label": "RS-2026-08",
+          "url": "https://docs.google.com/spreadsheets/d/1kVbl1S2mLJtsbC7AmqYCS7rol0J-2z0i/edit",
+          "file": "AMLOK_Workbook_08_Reproducibility_Audit_Cutoffs_and_LOIO_v8.xlsx",
+          "sheet": "03_Cutoff_Confusion_Matrices",
+          "range": "A5:J11",
+          "kind": "workbook"
+        },
+        {
+          "id": "audit-csv",
+          "label": "RA-2026-01",
+          "url": "https://drive.google.com/file/d/1ylHxV8OzK3nv7SBMZT_LvRzMmsmwywMc/view",
+          "kind": "evaluation ledger"
+        },
+        {
+          "id": "audit-dossier",
+          "label": "TN-2026-04",
+          "url": "https://docs.google.com/document/d/1E8FhYSB4dHavk4bIaunMzA_LpisK5kGc/edit",
+          "kind": "technical note"
+        }
+      ],
+      "visibility": "internal"
+    }
+  },
+  "presentationContext": {
+    "kind": "team_project_prototype",
+    "ownerClarification": "The entire company and project is a prototype for team approval. Apply future-state copy to the existing documentation.",
+    "underlyingEvidenceUnchanged": true,
+    "originalEvidenceCopy": "artifacts/research-original/team-approval-preview/chart-source-before-publication.json"
+  }
+}

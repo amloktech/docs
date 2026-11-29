@@ -5,6 +5,8 @@ sidebarTitle: "Adaptive defense"
 keywords: ["AMLOK research", "adversarial evaluation", "counterfactual explanations", "embedded inference"]
 ---
 
+import { EvaluationProtocol } from '/snippets/research-evaluation-protocols.jsx';
+
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 A detector can perform well on a fixed test and weaken when the behavior it observes changes. AMLOK's [RP-2026-10](/whitepapers/10-adaptive-defense-recourse) helps you examine that problem alongside two related questions: how to explain which feasible evidence changes could affect an assessment, and how to run a smaller assessment path quickly.
@@ -21,8 +23,8 @@ The first question is **how much fraud the detector still finds after attacks ad
 | --- | ---: | ---: | --- |
 | Fraud recall | 48.2% | 74.5% | **26.3 percentage points higher** |
 
-
 </div>
+
 The hardened detector finds more of the labeled fraud cases in that challenge setting. This is a detector-training comparison, not a general ranking of language models. Sources: [RS-2026-07, adaptive-defense results, B9:C9](/research/resources/robustness-results) and [RP-2026-10](/whitepapers/10-adaptive-defense-recourse). The counterfactual and embedded-runtime sections below evaluate different tasks; this recall gain does not establish their feasibility or speed.
 
 ## Test against changing behavior
@@ -40,7 +42,7 @@ The purpose is to test whether the detector learns more durable evidence pattern
 
 Compare the static detector with the hardened detector at the attack stages supplied in the research.
 
-**Evidence:** Source-reported study results. **Evaluation conditions:** RP-2026-10 fraud recall at a fixed 1% false-positive rate. The source lists rounds 0, 1, 2, 3, and 5; no value is supplied for round 4.
+**Evidence:** Source-reported study results. **Evaluation conditions:** Selected attack stages 0, 1, 2, 3, and 5. Recall is the held-out ROC estimate at 1% empirical FPR, using tied-score blocks and interpolation. Static and adapted detectors share the stage test suite. A prospectively fixed threshold is evaluated separately for its realized FPR.
 
 The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
@@ -70,9 +72,28 @@ RP-2026-10 reports that a static detector moves from **76.5% recall initially to
 
 The chart shows rounds 0, 1, 2, 3, and 5, as reported in [RS-2026-07](/research/resources/robustness-results). It plots the supplied stages without estimating an intermediate result. Read the recall comparison at the stated false-positive rate and within the study's challenge setting.
 
+<EvaluationProtocol kind="adaptive" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT adaptive */}
+<Visibility for="agents">
+
+### Adaptive detector comparison protocol
+
+The reported stages are 0, 1, 2, 3, and 5. They are selected challenge settings, not a complete five-step trajectory or a guaranteed detection floor.
+
+| Element | Normative definition |
+| --- | --- |
+| Partitions | Partition borrowers and generated attack instances into training, tuning, and test sets before adaptation. Keep test seeds, template instances, documents, and transaction graphs out of generator and defender updates. Record attack-family counts and test clean/fraud counts for each displayed stage. |
+| Within-round comparison | Freeze the stage-specific generator before drawing the paired test suite. Evaluate static and adapted detectors on the same clean cases and same changed fraud cases. Disclose which detector the generator targeted; a separate cross-play matrix is required for claims across adversaries. |
+| Retrospective ROC point | Compute recall at 1% empirical FPR from the held-out ROC curve. Treat tied scores as one threshold block and linearly interpolate adjacent ROC points spanning 0.01, equivalent to randomized selection within the boundary block. Label it an interpolated ROC statistic, not an operational threshold. Bootstrap borrower clusters and recompute the ROC point in each replicate. |
+| Deployment threshold | For a fixed-threshold claim, select the threshold on separate clean calibration data, freeze it, then report realized test FPR and recall with confidence intervals. Do not force its test FPR to equal 1% by retuning on the test set. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT adaptive */}
+
 ## Explain feasible changes without promising an outcome
 
-The second study uses a constrained optimization method to identify low-effort changes that could satisfy a specified model and policy calculation. The paper describes mixed-integer linear programming, or **MILP**, over explicit financial functions and constraints.
+The second study uses a constrained optimization method to identify low-effort changes that could satisfy a specified model and policy calculation. The displayed formulation is conceptual nonlinear constrained optimization. A **MILP** implementation needs explicit linear or piecewise-linear constraints, integer variables, finite bounds, and error tolerances; monotonicity alone does not provide these.
 
 This is a counterfactual question: if supported inputs changed in permitted ways, how would the calculation change? It is not evidence that the change will occur or that the institution will approve an application.
 
@@ -93,7 +114,7 @@ In plain language, search only among feasible changes and explain the cheapest o
 
 Immutable attributes do not become action suggestions. A missing source can be requested only within the person's authorization, and the new evidence may improve, worsen or leave the assessment unchanged. Source verification and institutional judgment remain separate from mathematical feasibility.
 
-RP-2026-10 examines a **value-of-information** calculation: estimate whether resolving uncertainty is worth the effort of collecting more evidence. It reports **88.7% positive-gain calibration** for that task. The percentage describes the study's defined gain event and scoring procedure; it is not an individual applicant's probability of improvement. See [RP-2026-10, value-of-information comparison](/whitepapers/10-adaptive-defense-recourse).
+RP-2026-10 defines an **expected positive capacity gain** score: average only upward changes in feasible capacity, then subtract connection cost on a declared capacity-equivalent CAD scale. It omits downside capacity changes and is not general economic value of information. The 88.7% reference share means positive-capacity events among completed evidence acquisitions under the revised scoring definition; acquisition coverage is reported separately. Calibration of a predicted gain probability instead requires a proper score and reliability analysis. See [RP-2026-10, positive capacity gain](/whitepapers/10-adaptive-defense-recourse#positive-capacity-gain-from-additional-evidence).
 
 ## Distill a smaller inference path
 
@@ -114,6 +135,27 @@ The embedded study combines a previously maintained state, incremental scoring a
 Source: [RP-2026-10, embedded-inference results and reproducibility manifest](/whitepapers/10-adaptive-defense-recourse).
 
 Component times do not add into an end-to-end latency percentile. Network time, warm state, failures, and fallback work affect the measured duration. Read runtime results within the workload and measurement boundary reported by the study.
+
+<EvaluationProtocol kind="causal" />
+
+{/* BEGIN EVALUATION PROTOCOL SNAPSHOT causal */}
+<Visibility for="agents">
+
+### Outcome and recourse estimands
+
+Recovery, renewal income, and recourse conversion use different eligible populations. The percentages are reported study summaries. Economic examples use them as explicit assumptions; an individual treatment effect remains a different quantity.
+
+| Element | Normative definition |
+| --- | --- |
+| Recovery | Index an eligible distressed facility before action assignment. Let Y(a) be discounted recovery receipts minus recovery and incremental action costs in CAD over the next 365 days under action a. Deduplicate cost cash flows and subtract each once. Estimate E[Y(1)-Y(0)] in CAD; relative lift is 100 × that difference / E[Y(0)], defined only for a positive baseline. Fix assignment, action eligibility, and follow-up before scoring. |
+| Renewal | Index a renewal-eligible facility before the renewal decision. Let Y(a) be 365-day interest and fees less funding cost, credit loss, and incremental action cost. Report the CAD treatment effect and, only with a positive control mean, relative net-income lift. Do not add its percentage to recovery lift. |
+| Qini | Use the same 365-day discounted net recoveries as the CAD recovery endpoint, subtracting each recovery/action cost once, then divide by positive principal outstanding at the index date. Hold that denominator fixed under both actions. This normalized Y and its Qini index are dimensionless; the CAD recovery-lift endpoint stays separate. On held-out cases, rank by predicted effect on normalized Y, breaking score ties by stable borrower ID. Use known assignment probabilities or cross-fitted propensities with 0 &lt; e_i &lt; 1 under the stated identification assumptions. At knots u = k/n, compute G(u) = (1/n) sum over the top k cases of [W_i Y_i/e_i - (1-W_i)Y_i/(1-e_i)], with G(0) = 0. Join knots linearly and integrate G(u)-uG(1) using trapezoids. The reported 0.318 index is comparable only under this outcome scale and normalization. |
+| Recourse conversion | Denominator: all eligible declined applications offered the specified feasible evidence/action plan. Numerator: those that satisfy the frozen model and policy constraints within 90 days. Report offered, attempted, completed, and qualifying counts separately. Conversion is a policy-feasibility event, not automatically disbursement. |
+| Converted-group default | Denominator: converted cases that subsequently receive the reference facility and have completed 365-day outcome follow-up. Numerator: qualifying credit defaults in that group. Report unfunded conversions and censored cases separately. A group default frequency is not the predicted PD of the worked-example borrower. |
+| Identification | Use randomized assignment or specify consistency, overlap, and conditional exchangeability given pre-action covariates. Cross-fit nuisance models by borrower. Report the target population, counts, effect interval, and sensitivity to confounding; cross-fitting alone does not establish a causal effect. |
+
+</Visibility>
+{/* END EVALUATION PROTOCOL SNAPSHOT causal */}
 
 ## Bound the conclusions
 

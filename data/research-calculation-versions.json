@@ -1,0 +1,1344 @@
+{
+  "calculation_version": "research-financial-v2",
+  "effective_date": "2026-11-29",
+  "scope": "Normative research definitions; not a product API contract or a claim of rerunning historical evaluations.",
+  "product_contract": "openapi/amlok.json",
+  "common_window_policy": "W is explicitly supplied, half-open (t_start,t_0], with source and coverage mask; no implicit zero fill. Point-in-time expressions use t_0. Forecast expressions use the named horizon.",
+  "numerical_policy": "Unsupported inputs return NULL with a reason. Positive-denominator division requires denominator > 0. Unqualified std and std_m mean sample standard deviation and require >=2 observations; monthly statistics use complete supported months. Quantiles require a nonempty supported sample.",
+  "research_product_differences": {
+    "cashflow_volatility": {
+      "research": "Sample standard deviation / median absolute monthly operating cash flow; at least 2 complete months.",
+      "product": "Population standard deviation / absolute mean monthly operating cash flow."
+    },
+    "receivables_days": {
+      "research": "Closing trade AR times covered days / credit sales.",
+      "product": "Average trade AR times covered days / credit sales."
+    },
+    "payables_days": {
+      "research": "Closing trade AP times covered days / credit purchases.",
+      "product": "Average trade AP times covered days / credit purchases."
+    },
+    "inventory_days": {
+      "research": "Closing inventory times covered days / COGS.",
+      "product": "Average inventory times covered days / COGS."
+    },
+    "receipt_day_of_month_stddev": {
+      "research": "Circular day dispersion using a 30.4375-day scale; 3 distinct receipt dates; zero resultant is undefined.",
+      "product": "Linear day-of-month population standard deviation."
+    },
+    "balance_stddev": {
+      "research": "Sample standard deviation over at least 2 complete comparable daily balances.",
+      "product": "Population standard deviation subject to the canonical product coverage requirements."
+    },
+    "cash_shock_count": {
+      "research": "Nonoverlapping episodes below max(explicit floor, preceding 60-day median minus 2.5 MAD); positive frozen reference.",
+      "product": "Nonoverlapping one-day balance drops of at least 20% from a positive prior-day balance."
+    },
+    "balance_recovery_days": {
+      "research": "Completion of 5 consecutive covered days at or above 90% of frozen pre-shock 60-day median.",
+      "product": "First covered day returning to the pre-shock closing balance."
+    },
+    "unrecovered_cash_shock_count": {
+      "research": "Open episodes from the research MAD definition whose starts lie in W.",
+      "product": "Open episodes from the canonical 20% drop definition."
+    },
+    "debt_to_operating_receipts": {
+      "research": "Annualized observed operating receipts from 90-365 complete consecutive days.",
+      "product": "Observed complete trailing-twelve-month operating receipts, without annualization."
+    },
+    "income_interruption_days": {
+      "research": "Expected next date frozen at last observed stream receipt, then subtract explicit per-stream grace.",
+      "product": "Consult the canonical calculation version; do not infer equivalence from the key."
+    }
+  },
+  "metrics": [
+    {
+      "key": "business_age_months",
+      "dimension": "Identity and verification",
+      "scope": "business",
+      "unit": "months",
+      "expression": "floor((Year(t_0) - Year(t_incorp))*12 + (Month(t_0) - Month(t_incorp)) - I(Day(t_0) < Day(t_incorp)))"
+    },
+    {
+      "key": "verified_account_owner_ratio",
+      "dimension": "Identity and verification",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( sum_{a in A_disc} I(p_match(Holder(a), Subject) >= 0.92), |A_disc| )"
+    },
+    {
+      "key": "ownership_disclosed_ratio",
+      "dimension": "Ownership and control",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "min( 1.0, sum_{u in U_nat} sum_{P: u ~> b} prod_{(x,y) in P} e_{x->y} )"
+    },
+    {
+      "key": "related_party_balance_share",
+      "dimension": "Ownership and control",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{r in AR(t_0)} Bal(r)*I(Debtor(r) in V_related(b)), sum_{r in AR(t_0)} Bal(r) )"
+    },
+    {
+      "key": "supported_guarantee_coverage",
+      "dimension": "Ownership and control",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( min(E_assessed, sum_{g in G_unique} min(LimitRemaining_g, AllocatedCollectibleSupport_g)), E_assessed )"
+    },
+    {
+      "key": "total_inflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{j in J(W) : a_j > 0} a_j"
+    },
+    {
+      "key": "total_outflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{j in J(W) : a_j < 0} |a_j|"
+    },
+    {
+      "key": "net_cash_flow",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "(total_inflows - internal_transfer_inflows) - (total_outflows - internal_transfer_outflows)"
+    },
+    {
+      "key": "operating_cash_inflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{j in OperatingCashEffects(W) : a_j > 0} a_j"
+    },
+    {
+      "key": "operating_cash_outflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{j in OperatingCashEffects(W) : a_j < 0} |a_j|"
+    },
+    {
+      "key": "operating_net_cash_flow",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "operating_cash_inflows - operating_cash_outflows"
+    },
+    {
+      "key": "internal_transfer_inflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{a_j > 0} a_j * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"
+    },
+    {
+      "key": "financing_inflows",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.* union financing.equity_in.*)"
+    },
+    {
+      "key": "positive_cashflow_month_share",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( |{m in M_full : net_cash_flow_m > 0}|, |M_full| )"
+    },
+    {
+      "key": "cashflow_volatility",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( sample_std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) ) [at least 2 complete months]"
+    },
+    {
+      "key": "cashflow_change_90d",
+      "dimension": "Cash flow",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( NCF_op(0..90d) - NCF_op(91..180d), |NCF_op(91..180d)| )"
+    },
+    {
+      "key": "unrestricted_cash",
+      "dimension": "Liquidity",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{a in A_unrestricted} B_{a, t_0}"
+    },
+    {
+      "key": "average_daily_balance",
+      "dimension": "Liquidity",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "(1 / |D_cov|) * sum_{d in D_cov} B_cons(d)"
+    },
+    {
+      "key": "minimum_daily_balance",
+      "dimension": "Liquidity",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "min_{d in D_cov} B_cons(d)"
+    },
+    {
+      "key": "negative_balance_days",
+      "dimension": "Liquidity",
+      "scope": "business, person",
+      "unit": "days",
+      "expression": "sum_{d in D_cov} I( sum_{a in A_cons} B_{a,d} < 0 )"
+    },
+    {
+      "key": "cash_buffer_days",
+      "dimension": "Liquidity",
+      "scope": "business, person",
+      "unit": "days",
+      "expression": "Div+( unrestricted_cash, O_essential(W) / |W|_days )"
+    },
+    {
+      "key": "current_ratio",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( CurrentAssets(t_0), CurrentLiabilities(t_0) )"
+    },
+    {
+      "key": "quick_ratio",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Cash + ShortTermInv + EligibleAR, CurrentLiabilities(t_0) )"
+    },
+    {
+      "key": "cash_ratio",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( unrestricted_cash, CurrentLiabilities(t_0) )"
+    },
+    {
+      "key": "verified_revenue",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{r in CorroboratedRevenue(W)} (IncludedAmount_r - SupportedExcludedOverlap_r)"
+    },
+    {
+      "key": "recurring_revenue_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Rev_recurring_supported(W), verified_revenue )"
+    },
+    {
+      "key": "revenue_growth_yoy",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Rev(W) - Rev(W - 365d), Rev(W - 365d) )"
+    },
+    {
+      "key": "revenue_growth_90d",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Rev(0..90d) - Rev(91..180d), Rev(91..180d) )"
+    },
+    {
+      "key": "revenue_volatility",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( std_m(Rev_m), mean_m(Rev_m) )"
+    },
+    {
+      "key": "refund_amount_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum |a_j|*I(c_j == refund.customer), GrossEligibleSales(W) )"
+    },
+    {
+      "key": "chargeback_amount_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum |a_j|*I(c_j == dispute.chargeback_debit), ProcessedSalesValue(W) )"
+    },
+    {
+      "key": "revenue_cash_realization",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( MatchedCashCollections(W), RecognizedSales(W) )"
+    },
+    {
+      "key": "unverified_receipts_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( I_candidate_unresolved(W), operating_cash_inflows + I_candidate_unresolved(W) )"
+    },
+    {
+      "key": "nonrecurring_revenue_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Rev_one_off_supported(W), verified_revenue )"
+    },
+    {
+      "key": "gross_profit",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "RecognizedRevenue(W) - COGS(W)"
+    },
+    {
+      "key": "gross_margin",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( gross_profit, RecognizedRevenue(W) )"
+    },
+    {
+      "key": "ebitda",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "operating_profit + Depr_stmt + Amort_stmt  [zero automatic discretionary addbacks]"
+    },
+    {
+      "key": "ebitda_margin",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( ebitda, RecognizedRevenue(W) )"
+    },
+    {
+      "key": "operating_profit",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "gross_profit - OperatingExpenses_ex_Financing(W)"
+    },
+    {
+      "key": "operating_margin",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( operating_profit, RecognizedRevenue(W) )"
+    },
+    {
+      "key": "net_profit",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "operating_profit - InterestExpense - IncomeTax +/- NonOperatingItems"
+    },
+    {
+      "key": "net_margin",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( net_profit, RecognizedRevenue(W) )"
+    },
+    {
+      "key": "free_cash_flow",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "operating_net_cash_flow - sum_{j in SupportedCapExCashEffects(W)} |a_j|"
+    },
+    {
+      "key": "return_on_assets",
+      "dimension": "Profitability",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( net_profit, 0.5 * (TotalAssets_open + TotalAssets_close) )"
+    },
+    {
+      "key": "net_working_capital",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "CurrentAssets(t_0) - CurrentLiabilities(t_0)"
+    },
+    {
+      "key": "receivables_days",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "days",
+      "expression": "Div+( TradeAR(t_0) * |W|_days, CreditSales(W) )"
+    },
+    {
+      "key": "payables_days",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "days",
+      "expression": "Div+( TradeAP(t_0) * |W|_days, CreditPurchases(W) )"
+    },
+    {
+      "key": "inventory_days",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "days",
+      "expression": "Div+( Inventory(t_0) * |W|_days, COGS(W) )"
+    },
+    {
+      "key": "cash_conversion_cycle",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "days",
+      "expression": "receivables_days + inventory_days - payables_days"
+    },
+    {
+      "key": "ar_overdue_share",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{b != current} cross_system.ar.aging.b.amount, AR_collectible_tot )"
+    },
+    {
+      "key": "ar_90_plus_share",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( AR_aging_91_120 + AR_aging_120_plus, AR_trade_tot )"
+    },
+    {
+      "key": "ap_overdue_share",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{b != current} cross_system.ap.aging.b.amount, AP_trade_tot )"
+    },
+    {
+      "key": "inventory_turnover",
+      "dimension": "Working capital",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( COGS(W), 0.5 * (Inventory_open + Inventory_close) )"
+    },
+    {
+      "key": "total_debt",
+      "dimension": "Debt and leverage",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{f in F_interest_bearing} Principal_f(t_0)"
+    },
+    {
+      "key": "net_debt",
+      "dimension": "Debt and leverage",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "total_debt - unrestricted_cash"
+    },
+    {
+      "key": "debt_to_assets",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( total_debt, TotalAssets(t_0) )"
+    },
+    {
+      "key": "debt_to_equity",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( total_debt, BookEquity(t_0) )  [strictly NULL when BookEquity <= 0]"
+    },
+    {
+      "key": "net_debt_to_ebitda",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( net_debt, EBITDA_TTM )"
+    },
+    {
+      "key": "credit_utilization",
+      "dimension": "Debt and leverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( UsedRevolvingBalance(t_0), CommittedRevolvingLimit(t_0) )"
+    },
+    {
+      "key": "short_term_debt_share",
+      "dimension": "Debt and leverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( PrincipalDue_365d(t_0), total_debt )"
+    },
+    {
+      "key": "debt_maturing_90d",
+      "dimension": "Debt and leverage",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "cross_system.debt.maturing_90d.observed_principal"
+    },
+    {
+      "key": "dscr",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( EligibleCashAvailable_DS(W), total_debt_service )"
+    },
+    {
+      "key": "fixed_charge_coverage",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( EligibleCashAvailable_DS(W) + LeasePayments(W), total_debt_service + FixedCharges(W) )"
+    },
+    {
+      "key": "interest_coverage",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( operating_profit, InterestExpense(W) )"
+    },
+    {
+      "key": "existing_debt_service",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{p in UniqueScheduledPayments(F_existing; W)} (Principal_p + Interest_p + MandatoryFees_p)"
+    },
+    {
+      "key": "proposed_debt_service",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{p in UniqueScheduledPayments(F_proposed; W)} (Principal_p + Interest_p + MandatoryFees_p)"
+    },
+    {
+      "key": "total_debt_service",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{p in UniqueScheduledPayments(F_existing union F_proposed; W; Replacements)} (Principal_p + Interest_p + MandatoryFees_p)"
+    },
+    {
+      "key": "residual_cash_after_debt",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "EligibleCashAvailable_DS(W) - total_debt_service"
+    },
+    {
+      "key": "debt_service_headroom",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "max( 0.0, (EligibleCashAvailable_DS(W) / gamma_DSCR_req) - total_debt_service )"
+    },
+    {
+      "key": "debt_payment_to_receipts",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( observed_debt_service, operating_cash_inflows )"
+    },
+    {
+      "key": "top_customer_share",
+      "dimension": "Concentration",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "max_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )"
+    },
+    {
+      "key": "top_five_customer_share",
+      "dimension": "Concentration",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "sum_{k=1..min(5, K_cust)} s_customer_(k)"
+    },
+    {
+      "key": "top_supplier_share",
+      "dimension": "Concentration",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "max_{v in ResolvedSuppliers} ( Spend_{u,v}(W) / Spend_supplier_covered(W) )"
+    },
+    {
+      "key": "top_channel_share",
+      "dimension": "Concentration",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "max_{c in SalesChannels} ( Rev_channel_c(W) / Rev_channel_covered(W) )"
+    },
+    {
+      "key": "customer_hhi",
+      "dimension": "Concentration",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "sum_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )^2"
+    },
+    {
+      "key": "income_source_hhi",
+      "dimension": "Concentration",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "sum_{s in ResolvedIncomeSources} ( VerifiedIncome_s(W) / VerifiedIncome_tot(W) )^2"
+    },
+    {
+      "key": "collateral_ltv",
+      "dimension": "Collateral and security",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( Exposure_assessed, V_collateral_supported )"
+    },
+    {
+      "key": "combined_ltv",
+      "dimension": "Collateral and security",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( KnownPriorAndPariSecuredClaims + Exposure_assessed, V_collateral_supported )"
+    },
+    {
+      "key": "collateral_coverage",
+      "dimension": "Collateral and security",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( V_collateral_realizable_post_haircut, SecuredExposure )"
+    },
+    {
+      "key": "eligible_receivables",
+      "dimension": "Collateral and security",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{r in TradeInvoices(t_0)} AllowedBalanceAfterConcentration(r)"
+    },
+    {
+      "key": "collateral_haircut_ratio",
+      "dimension": "Collateral and security",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "1.0 - Div+( V_collateral_realizable_post_haircut, V_gross_eligible_collateral )"
+    },
+    {
+      "key": "reconciliation_break_share",
+      "dimension": "Fraud and consistency",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "1.0 - reconciled_value_share"
+    },
+    {
+      "key": "duplicate_transaction_share",
+      "dimension": "Fraud and consistency",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( |J_confirmed_duplicates_pre_dedup|, |J_raw_examined| )"
+    },
+    {
+      "key": "document_contradiction_count",
+      "dimension": "Fraud and consistency",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|DistinctSupportedCrossDocumentContradictions|  [review signal, not proof of fraud]"
+    },
+    {
+      "key": "identity_mismatch_count",
+      "dimension": "Fraud and consistency",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "sum_{attr in PresentSupportedIDAttrs} I( Val_1(attr) != Val_2(attr) )  [absent != mismatch]"
+    },
+    {
+      "key": "declared_income_gap_ratio",
+      "dimension": "Fraud and consistency",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( DeclaredIncomeOrRev - ComparableVerifiedIncomeOrRev, ComparableVerifiedIncomeOrRev )"
+    },
+    {
+      "key": "verified_gross_monthly_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "currency",
+      "expression": "GrossRecurringPretaxIncome_mo  [requires paystub/T4/NOA; NULL on net bank deposits alone]"
+    },
+    {
+      "key": "verified_net_monthly_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "currency",
+      "expression": "NetRecurringPostDeductionIncome_mo  [excluding borrower-dependent owner draws under stress]"
+    },
+    {
+      "key": "debt_to_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( PersonalRequiredDebtService_mo + ProposedPayment_mo, verified_gross_monthly_income )"
+    },
+    {
+      "key": "housing_to_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( RequiredMonthlyHousingCost, verified_gross_monthly_income )"
+    },
+    {
+      "key": "essential_monthly_spend",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "currency",
+      "expression": "SupportedNonDebtNonHousingEssentialLivingSpend_mo  [housing & debt counted once]"
+    },
+    {
+      "key": "residual_monthly_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "currency",
+      "expression": "verified_net_monthly_income - essential_monthly_spend - HousingCost_mo - TotalDebtPayments_mo"
+    },
+    {
+      "key": "payment_to_income",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( ProposedRequiredMonthlyPayment, verified_gross_monthly_income )"
+    },
+    {
+      "key": "liquid_reserve_months",
+      "dimension": "Income and affordability",
+      "scope": "person",
+      "unit": "months",
+      "expression": "Div+( UnrestrictedLiquidFunds_person, essential_monthly_spend + HousingCost_mo + TotalDebtPayments_mo )"
+    },
+    {
+      "key": "income_source_count",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "count",
+      "expression": "|ResolvedRecurringIncomeStreams_person|"
+    },
+    {
+      "key": "income_volatility",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( std_m(VerifiedMonthlyIncome_m), mean_m(VerifiedMonthlyIncome_m) )"
+    },
+    {
+      "key": "income_growth_yoy",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( VerifiedIncome(W) - VerifiedIncome(W - 365d), VerifiedIncome(W - 365d) )"
+    },
+    {
+      "key": "days_since_last_income",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "days",
+      "expression": "min_{s in IncomeStreams} floor( t_0 - t_{s,last} )"
+    },
+    {
+      "key": "income_interruption_days",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "days",
+      "expression": "max_{s in IncomeStreams} max(0, floor(t_0 - FrozenExpectedNextDue_s - GraceDays_s))"
+    },
+    {
+      "key": "income_continuity_share",
+      "dimension": "Income stability",
+      "scope": "person",
+      "unit": "ratio",
+      "expression": "Div+( MatchedExpectedIncomePeriods(W), ElapsedExpectedIncomePeriods(W) )"
+    },
+    {
+      "key": "nsf_event_count",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)|  [excludes fee as separate event]"
+    },
+    {
+      "key": "overdraft_days",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "days",
+      "expression": "sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 )  [deduplicated across accounts per day]"
+    },
+    {
+      "key": "returned_payment_amount",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "sum_{p in DistinctReturnedPaymentPrincipals} |a_p|  [excludes duplicate fee rows]"
+    },
+    {
+      "key": "delinquent_obligation_count",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|{ o in SupportedObligations : DPD_o(t_0) > 0 }|"
+    },
+    {
+      "key": "maximum_days_past_due",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "days",
+      "expression": "max_{o in ObligationsWithKnownDues} DPD_o(t_0)"
+    },
+    {
+      "key": "on_time_payment_share",
+      "dimension": "Payment behavior",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( PaidByContractualDueDateCount(W), ElapsedEligibleObligationDuesCount(W) )"
+    },
+    {
+      "key": "open_credit_obligation_count",
+      "dimension": "Credit history",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|DistinctOpenTradelines_BureauUnionLender(t_0)|"
+    },
+    {
+      "key": "bureau_utilization",
+      "dimension": "Credit history",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( ReportedRevolvingBalances_bureau, ReportedRevolvingLimits_bureau )"
+    },
+    {
+      "key": "recent_credit_inquiry_count",
+      "dimension": "Credit history",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|SupportedHardCreditInquiries(W)|"
+    },
+    {
+      "key": "severe_delinquency_count",
+      "dimension": "Credit history",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|ReportedObligationsMeetingSevereDelinquencyPolicy(W)|"
+    },
+    {
+      "key": "public_record_event_count",
+      "dimension": "Credit history",
+      "scope": "business, person",
+      "unit": "count",
+      "expression": "|MatchedInsolvencyBIAOrJudgmentEvents(W)|"
+    },
+    {
+      "key": "gross_sales",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{o in EligibleOrders(W)} Subtotal_ex_Tax_pre_Discount_Refund(o)"
+    },
+    {
+      "key": "net_sales",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "gross_sales - Discounts(W) - CancelledOrderValue(W) - Refunds_ex_Tax(W)"
+    },
+    {
+      "key": "average_order_value",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "Div+( net_sales, |CompletedNonCancelledOrders(W)| )"
+    },
+    {
+      "key": "repeat_customer_share",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( |{ b in Customers(W) : CompletedOrders_b(W) >= 2 }|, |Customers(W)| )"
+    },
+    {
+      "key": "monthly_recurring_revenue",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{sub in ActiveContracts(t_0)} NormalizedMonthlyContractedValue(sub)"
+    },
+    {
+      "key": "gross_revenue_retention",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{b in Cohort_0} min(MRR_{b,t}, MRR_{b,0}), sum_{b in Cohort_0} MRR_{b,0} )  [in [0,1]]"
+    },
+    {
+      "key": "net_revenue_retention",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{b in Cohort_0} MRR_{b,t}, sum_{b in Cohort_0} MRR_{b,0} )  [includes expansion]"
+    },
+    {
+      "key": "settlement_delay_days",
+      "dimension": "Commerce and subscriptions",
+      "scope": "business",
+      "unit": "days",
+      "expression": "Div+( sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m * DelayDays_m, sum_{m in MatchedCashAllocations(W)} AllocatedAmount_m )"
+    },
+    {
+      "key": "payroll_burden_share",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( payroll_outflows, verified_revenue )"
+    },
+    {
+      "key": "payroll_growth_yoy",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( payroll_outflows(W) - payroll_outflows(W - 365d), payroll_outflows(W - 365d) )"
+    },
+    {
+      "key": "inventory_stockout_share",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{sku, d} I(SellableQty_{sku,d} == 0), TotalEligibleItemDays(W) )"
+    },
+    {
+      "key": "fulfillment_on_time_share",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( |{ o in FulfilledOrders : t_ship(o) <= t_promised(o) }|, |FulfilledOrders(W)| )"
+    },
+    {
+      "key": "supplier_payment_delay_days",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "days",
+      "expression": "Div+( sum_{bill_k} Amt_k * max(0, t_paid_k - t_due_k), sum_{bill_k} Amt_k )"
+    },
+    {
+      "key": "tax_liability",
+      "dimension": "Tax and statutory obligations",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{auth in CRA_RQ_Prov} SupportedAssessedUnpaidTax(auth, t_0)"
+    },
+    {
+      "key": "tax_overdue_amount",
+      "dimension": "Tax and statutory obligations",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{auth : t_due < t_0} SupportedAssessedUnpaidTax(auth, t_0)"
+    },
+    {
+      "key": "tax_payment_coverage",
+      "dimension": "Tax and statutory obligations",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( AllocatedTaxPayments(W), AssessedTaxesDue(W) )"
+    },
+    {
+      "key": "filing_coverage",
+      "dimension": "Tax and statutory obligations",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( |SupportedRequiredTaxFilings(W)|, |KnownRequiredTaxFilings(W)| )"
+    },
+    {
+      "key": "bank_accounting_match_share",
+      "dimension": "Financial reporting quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( MatchedBankToJournalValue(W), EligibleBankTransactionValue(W) )"
+    },
+    {
+      "key": "statement_balance_discrepancy",
+      "dimension": "Financial reporting quality",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "| TotalAssets(t_stmt) - (TotalLiabilities(t_stmt) + TotalEquity(t_stmt)) |"
+    },
+    {
+      "key": "material_adjustment_share",
+      "dimension": "Financial reporting quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum |MaterialAccountingAdjustments(W)|, PreAdjustmentActivityMagnitude(W) )"
+    },
+    {
+      "key": "books_closing_lag_days",
+      "dimension": "Financial reporting quality",
+      "scope": "business",
+      "unit": "days",
+      "expression": "t_period_finalized_or_closed - t_accounting_period_end"
+    },
+    {
+      "key": "observed_account_coverage",
+      "dimension": "Data quality and coverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( |IncludedDeclaredRelevantAccounts|, |DeclaredRelevantAccounts| )"
+    },
+    {
+      "key": "covered_history_days",
+      "dimension": "Data quality and coverage",
+      "scope": "business, person",
+      "unit": "days",
+      "expression": "|{ d in Window : AllRequiredSourcesAndAccountsComplete(d) == 1 }|"
+    },
+    {
+      "key": "stale_source_share",
+      "dimension": "Data quality and coverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( |{ s in RequiredSources : (t_0 - t_last_sync(s)) > FreshnessTolerance(s) }|, |RequiredSources| )"
+    },
+    {
+      "key": "unclassified_transaction_share",
+      "dimension": "Data quality and coverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( |{ j in J_dedup(W) : c_j == unknown.unclassified }|, |J_dedup(W)| )"
+    },
+    {
+      "key": "reconciled_value_share",
+      "dimension": "Data quality and coverage",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( CrossEvidenceReconciledValue(W), EligibleTransactionValue(W) )"
+    },
+    {
+      "key": "projected_minimum_cash",
+      "dimension": "Forecasting and stress",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "min_{w in 1..H_forecast} ModeledClosingCashBalance(w)"
+    },
+    {
+      "key": "stress_dscr",
+      "dimension": "Forecasting and stress",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( CashAvailable_UnderStressScenario, TotalDebtService_UnderStressScenario )"
+    },
+    {
+      "key": "stress_residual_income",
+      "dimension": "Forecasting and stress",
+      "scope": "person",
+      "unit": "currency",
+      "expression": "VerifiedNetIncome_pers_stress - EssentialSpend_stress - Housing_mo - PersonalDebtService_stress"
+    },
+    {
+      "key": "liquidity_shortfall",
+      "dimension": "Forecasting and stress",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "max( 0.0, ExplicitRequiredLiquidityFloor - projected_minimum_cash )"
+    },
+    {
+      "key": "break_even_revenue_decline",
+      "dimension": "Forecasting and stress",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "min { delta in [0, 1] : DSCR_modeled( Rev_0 * (1 - delta) ) <= gamma_capacity_threshold }"
+    },
+    {
+      "key": "related_party_receipts_share",
+      "dimension": "Related-party and network exposure",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{j in OpReceipts : Counterparty(j) in V_related} a_j, operating_cash_inflows )"
+    },
+    {
+      "key": "circular_flow_amount",
+      "dimension": "Related-party and network exposure",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma) s.t. sum_{gamma ni e} f(gamma) <= |a_e| [chronological return-path turnover; no intermediate borrower visit; not unique principal]"
+    },
+    {
+      "key": "connected_counterparty_share",
+      "dimension": "Related-party and network exposure",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( ExposureToEvidenceLinkedCounterparties(t_0), TotalCoveredCounterpartyExposure(t_0) )"
+    },
+    {
+      "key": "revenue_change_from_baseline",
+      "dimension": "Monitoring changes",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( Rev(t_0; S_comp) - Rev(t_base; S_comp), Rev(t_base; S_comp) )  where S_comp = A(t_0) cap A(t_base)"
+    },
+    {
+      "key": "liquidity_change_from_baseline",
+      "dimension": "Monitoring changes",
+      "scope": "business, person",
+      "unit": "currency",
+      "expression": "UnrestrictedCash(t_0; S_comp) - UnrestrictedCash(t_base; S_comp)"
+    },
+    {
+      "key": "dscr_change_from_baseline",
+      "dimension": "Monitoring changes",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "DSCR(t_0; S_comp) - DSCR(t_base; S_comp)  [exact absolute ratio difference]"
+    },
+    {
+      "key": "obligation_growth_from_baseline",
+      "dimension": "Monitoring changes",
+      "scope": "business, person",
+      "unit": "ratio",
+      "expression": "Div+( TotalDebt(t_0) - TotalDebt(t_base), TotalDebt(t_base) )"
+    },
+    {
+      "key": "posted_transaction_count",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|J_dedup(W)|"
+    },
+    {
+      "key": "operating_receipt_count",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|{ j in OperatingCashEffects(W) : a_j > 0 }|"
+    },
+    {
+      "key": "owner_contribution_inflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j > 0} a_j * I(c_j == financing.equity_in.owner)"
+    },
+    {
+      "key": "owner_distribution_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in financing.equity_out.*)"
+    },
+    {
+      "key": "debt_proceeds_inflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.*)"
+    },
+    {
+      "key": "observed_debt_service",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in financing.debt_service.* union financial.interest.*)"
+    },
+    {
+      "key": "bank_fee_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in financial.fee.*)"
+    },
+    {
+      "key": "cash_withdrawal_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j == cash.withdrawal)"
+    },
+    {
+      "key": "payroll_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in expense.payroll.* union expense.benefits.*)"
+    },
+    {
+      "key": "inventory_purchase_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in expense.inventory.*)"
+    },
+    {
+      "key": "internal_transfer_outflows",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sum_{a_j < 0} |a_j| * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"
+    },
+    {
+      "key": "spending_to_receipts_ratio",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( operating_cash_outflows, operating_cash_inflows )"
+    },
+    {
+      "key": "spending_to_receipts_change_90d",
+      "dimension": "Cash flow",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "(O_op/I_op)_{0..90d} - (O_op/I_op)_{91..180d}"
+    },
+    {
+      "key": "receipt_gap_mean_days",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "days",
+      "expression": "mean_{r=2..R} (t_op_r - t_op_{r-1})"
+    },
+    {
+      "key": "receipt_gap_stddev_days",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "days",
+      "expression": "std_{r=2..R} (t_op_r - t_op_{r-1})"
+    },
+    {
+      "key": "receipt_day_of_month_stddev",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "days",
+      "expression": "(30.4375 / (2*pi)) * sqrt(-2 * ln(clip(R_bar_vonMises, 0, 1))) [at least 3 distinct receipt dates; R <= 1e-12: NULL_UNBOUNDED]"
+    },
+    {
+      "key": "zero_revenue_month_count",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "count",
+      "expression": "sum_{m in M_full} I( operating_cash_inflows_m == 0 )"
+    },
+    {
+      "key": "operating_receipts_volatility",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( std_m(operating_cash_inflows_m), mean_m(operating_cash_inflows_m) )"
+    },
+    {
+      "key": "operating_receipts_change_90d",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( I_op(0..90d) - I_op(91..180d), I_op(91..180d) )"
+    },
+    {
+      "key": "days_since_last_operating_receipt",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "days",
+      "expression": "floor( t_0 - max_{r in OpReceipts} t_r )"
+    },
+    {
+      "key": "operating_outflows_change_90d",
+      "dimension": "Operating resilience",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( O_op(0..90d) - O_op(91..180d), O_op(91..180d) )"
+    },
+    {
+      "key": "balance_stddev",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "sqrt(sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 / (|D_cov| - 1)) [|D_cov| >= 2; complete comparable balances]"
+    },
+    {
+      "key": "balance_coefficient_of_variation",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( balance_stddev, |average_daily_balance| )"
+    },
+    {
+      "key": "maximum_daily_balance",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "max_{d in D_cov} B_cons(d)"
+    },
+    {
+      "key": "median_daily_balance",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "median_{d in D_cov} B_cons(d)"
+    },
+    {
+      "key": "low_balance_days",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "days",
+      "expression": "sum_{d in D_cov} I( B_cons(d) < B_declared_floor )"
+    },
+    {
+      "key": "balance_change_90d",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "currency",
+      "expression": "B_cons(t_0) - B_cons(t_0 - 90d)"
+    },
+    {
+      "key": "cash_shock_count",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|{ k in NonoverlappingCashShockEpisodes : d_start_k in W }|"
+    },
+    {
+      "key": "balance_recovery_days",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "days",
+      "expression": "d_rec_K - d_start_K [K = latest episode starting in W; five-day recovery completion against frozen positive B_ref_K; NULL if absent or open]"
+    },
+    {
+      "key": "unrecovered_cash_shock_count",
+      "dimension": "Liquidity",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|{ k in NonoverlappingCashShockEpisodes : d_start_k in W and d_rec_k > t_0 }|"
+    },
+    {
+      "key": "debt_service_to_outflows",
+      "dimension": "Repayment capacity",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( observed_debt_service, total_outflows - internal_transfer_outflows )"
+    },
+    {
+      "key": "concurrent_financing_count",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|F_active_facilities(t_0)|"
+    },
+    {
+      "key": "new_financing_count_90d",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "count",
+      "expression": "|{ f in F_active_facilities(t_0) : t_orig(f) >= t_0 - 90d }|"
+    },
+    {
+      "key": "debt_to_operating_receipts",
+      "dimension": "Debt and leverage",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( total_debt, (365 / |W|_days) * operating_cash_inflows(W) ) [90 to 365 complete consecutive days; annualized research convention]"
+    },
+    {
+      "key": "unclassified_receipt_share",
+      "dimension": "Revenue quality",
+      "scope": "business",
+      "unit": "ratio",
+      "expression": "Div+( sum_{a_j>0, ext} a_j*I(c_j == unknown.unclassified), ExternalInflows(W) )"
+    }
+  ]
+}

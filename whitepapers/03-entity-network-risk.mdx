@@ -14,21 +14,21 @@ import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
 
 ## What this study compares
 
-The financial question is whether relationship and payment-flow evidence helps identify confirmed fraud while reducing unnecessary review. AMLOK combines entity matching, chronological graph analysis, and risk models. The first comparison holds fraud recall fixed; the network extension separately tests how additional relationship evidence changes wash-payment and kiting detection.
+The financial question is whether complete configurations using relationship and payment-flow evidence identify fraud while reducing unnecessary review. AMLOK combines entity matching, chronological graph analysis, and risk models. The fixed-recall comparison includes several components, so its difference is not attributed to graph evidence alone. The network extension separately studies successive evidence additions.
 
 <div className="lab-reference-table" style={{"--lab-col-1": "\"Financial task\"", "--lab-col-2": "\"Baseline result\"", "--lab-col-3": "\"AMLOK configuration and result\"", "--lab-col-4": "\"Difference\""}}>
 
 | Financial task | Baseline result | AMLOK configuration and result | Difference |
 | --- | --- | --- | --- |
-| Identify fraud at 65% recall | Raw-ledger language-model baseline: 11.8% precision | CRA-Dual fraud configuration: 65.5% precision | 53.7 percentage points higher precision |
-| Identify fraud at the same recall | Flat GBDT: 24.8% precision | CRA-Dual fraud configuration: 65.5% precision | 40.7 percentage points higher precision |
+| Identify fraud at 65% recall | Raw-ledger language-model baseline: 11.8% precision | Reference fraud-score configuration: 65.5% precision | 53.7 percentage points higher precision |
+| Identify fraud at the same recall | Flat GBDT: 24.8% precision | Reference fraud-score configuration: 65.5% precision | 40.7 percentage points higher precision |
 | Detect wash payments and kiting | Bank-only counterparty graph: 48.1% recall | Full network configuration: 85.1% recall | 37.0 percentage points higher recall |
 
 
 </div>
 The fixed-recall comparison uses **41,250 Cohort C deals**, including **742 confirmed fraud cases**, and reports **482 true positives** at its rounded 65% recall operating point. Precision tells you how many flagged deals are confirmed fraud. The network comparison uses the separate **154-case wash/kiting subset**: 74 cases captured by the bank-only graph and 131 by the full configuration. The paper labels its raw-ledger baseline generically; it does not identify a frontier model for that row.
 
-Sources: [RP-2026-03, fixed-recall comparison](/whitepapers/03-entity-network-risk#fraud-review-workload-at-a-fixed-recall), Figure 3.1A; [RS-2026-04, graph results](/research/resources/graph-results), `01_EXP11_Stepwise_Ablation`, I5:I11. The lifecycle results below use a different operating point and keep pre-funding capture separate from later detection.
+Sources: [RP-2026-03, fixed-recall comparison](/whitepapers/03-entity-network-risk#fraud-review-workload-at-a-fixed-recall), Figure 3.1A; [RS-2026-04, graph results](/research/resources/graph-results), `01_EXP11_Stepwise_Ablation`, I5:I11. The current lifecycle result uses the same locked threshold of 0.5, with 482 pre-funding captures and 254 false positives. Later detection is counted only for cases not already captured.
 
 ## Abstract
 
@@ -73,11 +73,11 @@ $$
 \operatorname{ownership\_disclosed\_ratio}
 &=\min\!\left(1,\sum_{u\in\mathcal U_{\mathrm{nat}}}\sum_{P:u\rightsquigarrow b}\prod_{(x,y)\in P}e_{x\to y}\right)\\
 \operatorname{supported\_guarantee\_coverage}
-&=\min\!\left(1,\frac{\sum_g\operatorname{CollectGuar}_g}{E_{\mathrm{assessed}}}\right)
+&=\min\!\left(1,\frac{\sum_{g\in\mathcal G_{\mathrm{unique}}}\min(\operatorname{LimitRemaining}_g,\operatorname{AllocatedCollectibleSupport}_g)}{E_{\mathrm{assessed}}}\right)
 \end{aligned}
 $$
 
-The first ratio measures supported account-holder matches among disclosed accounts. The second follows documented equity paths from natural persons to the business. The third compares supported collectible guarantee resources with assessed exposure. A missing ownership record or unsupported guarantee is not counted as verified coverage.
+The first ratio measures supported account-holder matches among disclosed accounts. The second follows documented equity paths from natural persons to the business. The third caps each unique guarantee by its remaining legal limit and the collectible support allocated to this exposure, without reusing assets allocated elsewhere. It requires positive assessed exposure and supported non-negative guarantee inputs. A missing ownership record or unsupported guarantee is not counted as verified coverage.
 
 Source: [RP-2026-03](/whitepapers/03-entity-network-risk), equation 3.1.
 
@@ -111,28 +111,26 @@ Source: [RP-2026-03](/whitepapers/03-entity-network-risk), equation 3.2.
 
 </div>
 
-### Circular flows without repeated-dollar inflation
+### Circular turnover with transaction-capacity limits
 
-A static cycle diagram can count the same amount repeatedly as it travels around a loop. It can also combine payments that occurred in an impossible order. The method instead builds a time-expanded directed acyclic graph over a 30-day window. Transactions become chronological arcs whose capacities equal their absolute amounts.
-
-The flow program maximizes supported chronological circulation subject to each transaction's capacity. Dinic's blocking-flow algorithm solves the associated flow problem. The conservation constraint is the key property: an edge cannot supply more circular-flow value than the transaction actually carried.
+A static cycle diagram can combine payments in an impossible time order. A time-expanded directed acyclic graph over a 30-day window instead represents each observed transfer as a chronological arc with capacity equal to its absolute amount. The metric measures **supported circular turnover**, not uniquely sourced monetary principal.
 
 <div className="lab-formula">
 
-**3.3 - Capacity-constrained chronological circulation**
+**3.3 - Capacity-constrained chronological return-path volume**
 
 $$
 \begin{aligned}
 \operatorname{circular\_flow\_amount}(b,W)
 &=\max_{f\ge0}\sum_{\gamma\in\mathcal C_{\mathrm{chrono}}(b,W)}f(\gamma)\\
 \text{subject to}\qquad\sum_{\gamma\ni e}f(\gamma)
-&\le|a_e|,\qquad e\in\mathcal E_{\mathrm{TE}}(W)
+&\le|a_e|,\qquad e\in\mathcal E_{\mathrm{TE}}(W).
 \end{aligned}
 $$
 
-`C_chrono` contains chronologically feasible return paths involving the business. `f(gamma)` is the flow attributed to a path. The sum over all paths using an edge cannot exceed that edge's observed payment amount.
+`C_chrono` contains supported, time-ordered return paths that leave the assessed business and return to it without an intermediate visit to that business. `f(gamma)` is allocated path volume. Every transaction arc can contribute at most its observed amount across all paths. This path-flow formulation requires explicit eligible paths and capacities; a generic max-flow call is not by itself a specification of those paths.
 
-Source: [RP-2026-03](/whitepapers/03-entity-network-risk), equation 3.3.
+If CAD 100 leaves and returns, then the same CAD 100 leaves and returns again on two later transactions, the metric can report **CAD 200 of circular turnover**. It does not assert that CAD 200 of distinct principal existed. Identifying unique principal would require a separate source-and-balance attribution model. Legitimate treasury or loan flows can form return paths, so the measure alone neither proves misconduct nor authorizes a revenue deduction. Revenue adjustments require supported overlap with amounts already recognized as revenue.
 
 </div>
 
@@ -143,7 +141,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"False-positive review workload"}
   description={"Same reported 65% recall operating point, with 482 true positives."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "AMLOK CRA-Dual fraud configuration", "values": {"fp": 254}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "AMLOK Reference fraud-score configuration", "values": {"fp": 254}}]}
   series={[{"key": "fp", "label": "False positives"}]}
   unit={"cases"}
   decimals={0}
@@ -154,7 +152,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"Precision at 65% fraud recall"}
   description={"Higher precision means a greater share of flagged deals are confirmed fraud."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "AMLOK CRA-Dual fraud configuration", "values": {"precision": 65.5}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "AMLOK Reference fraud-score configuration", "values": {"precision": 65.5}}]}
   series={[{"key": "precision", "label": "Precision"}]}
   unit={"%"}
   decimals={1}
@@ -164,31 +162,23 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 
 ### Capture before and after funding
 
-The lifecycle analysis uses a different operating point: its pre-funding analysis has a 409-false-positive budget and captures 568 cases. Subsequent observations add 124 cases, producing 692 captured cases out of 742. The largest post-funding addition comes from diversion after a deal has funded. The table preserves the distinction between an additional post-funding capture and a case already found before funding.
+The current result `fraud-reference-2026-11-29` uses the recorded fraud score at the **locked threshold of 0.5** on all 41,250 Cohort C assessments. There are 742 confirmed-fraud cases and 40,508 non-fraud cases. This retrospectively scores historical funded assessments using assessment-time evidence. A pre-funding flag is not an observed rejection or prevented disbursement. The pre-funding stage flags a case when its score is at least 0.5. The later stage uses the recorded post-funding detection flag and removes every case already captured before funding.
 
-<PaperBars
-  title={"Lifecycle capture by fraud archetype"}
-  description={"Pre-funding and additional post-funding capture are distinct stages."}
-  rows={[{"label": "Bust-out / post-funding diversion", "values": {"pre": 31.3, "post": 52.5, "total": 83.8}}, {"label": "Edited documents / manual journal stuffing", "values": {"pre": 94.5, "post": 1.8, "total": 96.3}}, {"label": "Undisclosed pre-funding stacking", "values": {"pre": 93.7, "post": 4.9, "total": 98.6}}, {"label": "Collusive circular payments", "values": {"pre": 88.4, "post": 6.3, "total": 94.6}}, {"label": "Fabricated-identity corporate rings", "values": {"pre": 96.4, "post": 1.2, "total": 97.6}}, {"label": "Wash sales / unfulfilled e-commerce", "values": {"pre": 90.5, "post": 4.8, "total": 95.2}}]}
-  series={[{"key": "pre", "label": "Pre-funding capture"}, {"key": "post", "label": "Additional post-funding capture"}, {"key": "total", "label": "Lifecycle total"}]}
-  unit={"%"}
-  decimals={1}
-  max={100}
-  sources={[{"label": "RP-2026-03", "url": "/whitepapers/03-entity-network-risk", "detail": "Figure 3.1B and section 4"}]}
-  note={"These lifecycle rates use the source's 409-false-positive budget before funding; they are separate from the fixed-65%-recall comparison above."}
-/>
+{/* BEGIN CANONICAL FRAUD LIFECYCLE */}
 
-| Fraud archetype | Confirmed cases | Pre-funding | Additional post-funding | Lifecycle total |
-| --- | ---: | ---: | ---: | ---: |
-| Bust-out / post-funding diversion | 198 | 62 | 104 | 166 |
-| Edited documents / manual journal stuffing | 164 | 155 | 3 | 158 |
-| Undisclosed pre-funding stacking | 142 | 133 | 7 | 140 |
-| Collusive circular payments | 112 | 99 | 7 | 106 |
-| Fabricated-identity corporate rings | 84 | 81 | 1 | 82 |
-| Wash sales / unfulfilled e-commerce | 42 | 38 | 2 | 40 |
-| **All six archetypes** | **742** | **568 (76.5%)** | **124 (+16.7 percentage points)** | **692 (93.3%)** |
+| Stage at the locked 0.5 threshold | Fraud cases captured | Share of 742 confirmed cases |
+| --- | ---: | ---: |
+| Pre-funding | 482 | 64.96% |
+| Additional post-funding, excluding pre-funding captures | 210 | 28.30% |
+| **Unique lifecycle total** | **692** | **93.26%** |
 
-Source: [RP-2026-03](/whitepapers/03-entity-network-risk), section 4. The remaining 50 cases are outside the reported lifecycle capture.
+The same threshold flags **254 non-fraud deals** out of 40,508 (0.6270% false-positive rate). Pre-funding precision is **65.49%**. Post-funding flags overlap **0** pre-funding captures in this configuration.
+
+{/* END CANONICAL FRAUD LIFECYCLE */}
+
+Compute lifecycle capture as the union of the two detected-case sets. A case detected at both stages counts once. If a threshold changes, recompute the intersection and the post-only additions; reusing the old post-only count can double-count cases. This reference evaluation reports aggregate confirmed-fraud capture. Per-archetype rates require both archetype labels and stage decisions from the same evaluation.
+
+The 93.26% total describes detection over both periods. Post-funding capture is not pre-funding prevention. The adaptive attack suite in [paper 10](/whitepapers/10-adaptive-defense-recourse) has its own detector and population identity; its initial recall is not this cohort's threshold curve.
 
 ## Metric definitions (8)
 
@@ -244,7 +234,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [ratio].
 
-<code>{"min( 1.0, Div+( sum_{g in G_doc} max(0, kappa_liq*Cash_g + sum_{m=1..12} StressResid_{g,m}), E_assessed ) )"}</code>
+<code>{"Div+( min(E_assessed, sum_{g in G_unique} min(LimitRemaining_g, AllocatedCollectibleSupport_g)), E_assessed )"}</code>
 
 </div>
 
@@ -266,7 +256,7 @@ Scope and unit: business [ratio].
 
 Scope and unit: business [currency].
 
-<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma) s.t. sum_{gamma ni e} f(gamma) <= |a_e|"}</code>
+<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma) s.t. sum_{gamma ni e} f(gamma) <= |a_e| [chronological return-path turnover; no intermediate borrower visit; not unique principal]"}</code>
 
 </div>
 
@@ -280,7 +270,7 @@ Scope and unit: business [ratio].
 
 </div>
 
-## Part II - Payment intermediaries and supplier vulnerability
+## Part II: Payment intermediaries and supplier vulnerability
 
 The companion paper addresses an ambiguity in bank counterparty data. A payment processor, payment facilitator, or marketplace can appear as one large counterparty while representing many customers or suppliers. The source identifies intermediated flows in 93,506 deals, 34.0% of the 275,019-deal study corpus. Its intermediary-specific out-of-time evaluation contains 14,025 deals.
 
@@ -325,40 +315,40 @@ Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-interm
 
 ### Flow conservation and partial visibility
 
-Connected sub-ledgers split the intermediary flow into supported end-counterparty edges. Fees and reserve changes remain explicit so that the split reconciles to the bank amount. The original platform relationship remains as a separate channel edge: diversifying suppliers does not eliminate reliance on the payment channel.
+Connected sub-ledgers allocate intermediary payments to supported suppliers. Fees and reserve changes stay explicit when reconciling to the bank amount. Supplier shares use a common **supplier-spend denominator**, excluding fees and reserve movements from that denominator. Keep the platform relationship as a separate channel exposure.
 
-When some intermediary detail is unavailable, the method publishes a concentration interval. The lower expression contains the squared shares of observed suppliers. The upper expression additionally concentrates each opaque channel share into one possible supplier. These bounds describe the source's stated allocation model; they do not turn an unobserved counterparty into a verified one.
+An opaque channel may pay a known supplier or a supplier also paid through another channel. Bounds must allow those overlaps unless evidence excludes them. Let `a_v` be the resolved share for supplier `v`, and let `u_c` be each opaque channel's unresolved share. Candidate supplier allocations `x_cv` are non-negative and sum to `u_c` for each channel. Supported identity and allocation restrictions define the feasible set `X`.
 
 <div className="lab-formula">
 
-**3B.2 - Conduit conservation and concentration bounds**
+**3B.2 - Flow conservation and feasible supplier concentration**
 
 $$
 \begin{aligned}
-F_{u,c}^{\mathrm{bank}}(W)&=\sum_{k=1}^{K}\widetilde f_{u,v_k}(W)+\operatorname{Fees}_c(W)+\Delta\operatorname{Reserve}_c(W)\\
-\operatorname{HHI}_{\mathrm{vendor}}(u)&\in\left[
-\sum_{v\notin\mathcal C}w_{uv}^2,\quad
-\sum_{v\notin\mathcal C}w_{uv}^2+\sum_{c:m_c=0}\theta_{\mathrm{opaque},c}^{2}
-\right]
+F_{u,c}^{\mathrm{bank}}(W)&=\sum_k\widetilde f_{u,v_k}(W)+\operatorname{Fees}_c(W)+\Delta\operatorname{Reserve}_c(W),\\
+\mathcal X&=\left\{x_{cv}\ge0:\sum_vx_{cv}=u_c\text{ for every }c;\ \text{supported allocation restrictions}\right\},\\
+H(x)&=\sum_v\left(a_v+\sum_cx_{cv}\right)^2,\\
+H_{\min}&=\inf_{x\in\mathcal X}H(x),\qquad H_{\max}=\sup_{x\in\mathcal X}H(x),\\
+\sum_va_v^2&\le H(x)\le\sum_va_v^2+2a_{\max}u+u^2,\qquad u=\sum_cu_c,\quad \sum_va_v+u=1.
 \end{aligned}
 $$
 
-`F_bank` is the amount observed through channel `c`; `f-tilde` is the resolved supplier flow. `w_uv` is a supplier share and `theta_opaque,c` an unresolved channel share. The visibility marker `m_c=0` denotes an opaque channel.
+The last line gives conservative bounds when opaque flows can overlap freely, using `a_max=max_v a_v`, or zero when no suppliers are resolved. All opaque mass can belong to the largest known supplier. The lower bound is an infimum if an unlimited number of new suppliers is allowed; it need not be attainable for a finite supplier count. With a supported finite candidate set, optimize over that set for a tighter interval. If constraints are infeasible or the denominator is unsupported, publish no concentration interval.
 
-Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability), equation 3B.2.
+For 50% direct spending to one supplier plus 50% opaque spending, the safe upper bound is **1.0**, attained when both pay that supplier. Two opaque channels may also share the same supplier; treating their squared channel shares as disjoint would incorrectly cap HHI at 0.5.
 
 </div>
 
 <PaperFlow
   title={"Unbundle economic exposure without losing channel exposure"}
   description={"The same funds are conserved across the bank and sub-ledger views."}
-  steps={[{"title": "Observe the bank channel", "body": "Identify the settlement or payment-intermediary flow."}, {"title": "Match supported sub-ledger detail", "body": "Resolve invoices, supplier payments, marketplace transactions, fees, and reserves."}, {"title": "Allocate to economic counterparties", "body": "Create end-customer or end-supplier edges for the supported amounts."}, {"title": "Retain channel dependence", "body": "Keep the platform edge as a separate channel concentration measure."}, {"title": "Bound unresolved concentration", "body": "Report the interval implied by the remaining opaque share."}]}
+  steps={[{"title": "Observe the bank channel", "body": "Identify the settlement or payment-intermediary flow."}, {"title": "Match supported sub-ledger detail", "body": "Resolve invoices, supplier payments, marketplace transactions, fees, and reserves."}, {"title": "Allocate to economic counterparties", "body": "Create end-customer or end-supplier edges for the supported amounts."}, {"title": "Retain channel dependence", "body": "Keep the platform edge as a separate channel concentration measure."}, {"title": "Bound unresolved concentration", "body": "Optimize over supported allocations, allowing the same supplier behind multiple channels."}]}
   sources={[{"label": "RP-2026-03B", "url": "/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability", "detail": "section 2.1"}]}
 />
 
 ### Supplier vulnerability and stressed repayment capacity
 
-The Substitutability-Adjusted Vendor Vulnerability Index (SVVI) weights each squared supplier share by replaceability, switching time, and vendor default risk. The resulting index reduces the lower-tail operating cash-flow estimate used by the capacity model. A concentrated but easily replaced utility can therefore produce a much smaller adjustment than a custom manufacturer with a long replacement lead time.
+The Substitutability-Adjusted Vendor Vulnerability Index (SVVI) weights each squared supplier share by replaceability, switching time, and vendor default risk. The resulting index haircuts positive lower-tail operating cash flow before the capacity calculation; an existing nonpositive estimate stays nonpositive. A concentrated but easily replaced utility can therefore produce a much smaller adjustment than a custom manufacturer with a long replacement lead time.
 
 <div className="lab-formula">
 
@@ -370,13 +360,14 @@ $$
 w_{uv}^{2}\left(1-\sigma_{\mathrm{sub}}(v,\nu_u,\nu_v)\right)
 \left(1+\frac{\tau_{\mathrm{switch}}(v)}6\right)
 \left(1+\gamma_c\widehat{\mathrm{PD}}_v(t_0)\right)\\
+q&=Q_{0.10}^{\mathrm{conformal}}(\operatorname{NCF}_m^{\mathrm{op}}),\\
 Q_{0.10}^{\mathrm{stressed}}(\operatorname{NCF}_m^{\mathrm{op}})
-&=Q_{0.10}^{\mathrm{conformal}}(\operatorname{NCF}_m^{\mathrm{op}})
+&=\min(q,0)+\max(q,0)
 \exp\!\left(-\lambda_{\mathrm{sc}}\operatorname{SVVI}_u^{\mathrm{upper}}(t_0)\right)
 \end{aligned}
 $$
 
-`sigma_sub` measures substitutability, `tau_switch` measures switching time, and vendor PD contributes counterparty stress. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. The upper vulnerability estimate applies a protective adjustment to the tenth-percentile operating cash-flow estimate.
+`sigma_sub` lies in `[0,1]`; `tau_switch` is a non-negative switching time in months, and vendor PD lies in `[0,1]`. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. Use a supported non-negative upper vulnerability estimate. The revised operation haircuts only positive surplus: at vulnerability 1, a forecast of 100 becomes 52.20, zero stays zero, and -100 stays -100. Increasing vulnerability cannot improve any of these forecasts. This operation does not estimate additional losses in an existing deficit; a separate downside model is required for that question. Missing inputs do not imply zero vulnerability.
 
 Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability), equation 3B.3.
 
@@ -428,7 +419,7 @@ Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-interm
 
 The workbook records seven progressive configurations. The companion paper's table displays six of them; its figure includes the additional fulfillment-hypergraph step. The charts below retain all seven workbook rows so the intermediate result remains visible.
 
-The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 intermediated deals, and 154 wash-payment or kiting cases. Credit AUROC refers to the non-fraud credit task, while fraud precision, review counts, and wash/kiting recall describe their respective fraud evaluations. A new graph component changes the input representation; its reported gain should be read within that evaluation population and metric.
+The historical graph comparison, identified as `network-architecture-exp11`, scopes its results to 41,250 Cohort C deals overall, 14,025 intermediated deals, and 154 wash-payment or kiting cases. It is separate from the current reference-scorecard and locked lifecycle evaluations. The revised feasible-allocation bounds and positive-surplus stress rule define the calculations on this page; the historical benchmark values are not recomputed performance claims for those revisions. Credit AUROC refers to the non-fraud credit task, while fraud precision, review counts, and wash/kiting recall describe their respective fraud evaluations. A new graph component changes the input representation; its reported gain should be read within that evaluation population and metric.
 
 <PaperBars
   title={"Counterparty concentration error"}
