@@ -1,0 +1,115 @@
+---
+title: "Credit models and explanations"
+description: "Explore financial event models, business and guarantor conservation, and explainable credit scoring, with reported discrimination and calibration."
+sidebarTitle: "Credit models"
+keywords: ["AMLOK research", "Financial Event Transformer", "GAM-24", "credit risk", "calibration", "guarantor"]
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+
+AMLOK's credit-model research studies financial histories and explanations together. You want an assessment to recognize changes in financial behavior and explain why they matter. A few monthly averages can hide a gradual deterioration, while a complex model can make its final reasoning difficult to inspect.
+
+[Research paper RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit) separates learning from financial histories from calculating an explainable risk assessment. The **Financial Event Transformer (FET)** learns representations of irregular financial events. The **Monotonic Generalized Additive Model (GAM-24)** combines evidence across 24 financial dimensions with constrained functions and selected pairwise interactions.
+
+**FET-Dual** handles business and guarantor evidence together. **CRA-Dual** is the evaluated credit-assessment configuration combining FET-Dual, GAM-24 and the stated financial inputs. A configuration can contain several components. The comparisons on this page are source-reported results from the constructed research study, with simulated deal populations and outcome labels.
+
+## Preserve the timing of evidence
+
+Transactions arrive at uneven intervals. A payroll stream, a seasonal receipt and a one-off asset sale have different timing patterns. The research model represents both event content and elapsed time rather than treating every event as an equally spaced observation.
+
+The paper describes training FET-Dual to recover hidden fields, model event timing and distinguish relationships between financial histories. The training specification limits input examples to the applicable assessment time. Future outcomes belong in evaluation labels, not in the information available to the model when it makes an earlier assessment. [Source: RP-2026-02, pre-training methods](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+The architecture separates representation learning, financial calculation, and probability calibration. Representation learning captures patterns; financial formulas preserve the arithmetic; calibration compares predicted probabilities with observed outcome frequencies. [Source: RP-2026-02, model architecture and calibration methods](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+## Separate business and guarantor resources
+
+A business's owner distribution can appear as income in the owner's personal account. Counting the same transfer as both business capacity and independent guarantor support overstates the resources available under stress.
+
+The study links supported business-to-person transfers and removes borrower-dependent distributions from stressed independent guarantor income. It also distinguishes net bank deposits from verified gross income. Gross income needs appropriate evidence; an observed deposit alone does not establish it. [Source: RP-2026-02, business-guarantor conservation](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+<div className="lab-formula">
+
+**Residual monthly income**
+
+$$
+R=I_{\mathrm{net}}-E-H-D
+$$
+
+`I_net` is supported net monthly income under the assessment's treatment of business-dependent draws. `E` is essential spending excluding housing and debt. `H` is housing cost and `D` is required debt service. Each cost appears once. The measure is undefined when a required input is unsupported. An unknown expense is not zero. [Source: RP-2026-02, `residual_monthly_income`](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+</div>
+
+## Make model contributions inspectable
+
+GAM-24 groups evidence into 24 dimensions, then combines their contributions through constrained functions. Monotonicity limits the direction in which a selected input can affect the model under its defined scope and assumptions. The source also includes selected pairwise interactions, so the model is not a simple sum of independent raw inputs. [Source: RP-2026-02, hierarchical scorecard method](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+<div className="lab-formula">
+
+**Additive risk structure with selected interactions**
+
+$$
+z(x)=b+\sum_{d=1}^{24}w_d g_d(x_d)+\sum_{(r,s)\in\mathcal{I}}h_{rs}(x_r,x_s)
+$$
+
+This expression summarizes the paper's architecture. `b` is an intercept, `g_d` is a dimension function, `w_d` is its weight, and `h_rs` represents an allowed interaction in set `I`. The output `z` is the model's combined value before its final probability mapping. A contribution explains the fitted model; it does not establish that the input causes a borrower outcome.
+
+</div>
+
+The paper uses different heads for fraud and non-fraud credit risk. That distinction matters because a suspected manipulation and a business's ability to repay are different questions. You should not treat a high risk score as proof of fraud.
+
+## What the study reports
+
+The source-reported simulated credit comparison covers 40,508 non-fraud commercial **deals**, including 2,558 default labels, in a scenario assessment period later than the training cohort. These are not counts of distinct borrowers. CRA-Dual reports 0.876 AUROC, compared with 0.721 for the study's bureau logistic baseline and 0.854 for **CRA-Business**, its earlier business-scope configuration. AUROC summarizes how well a score ranks defaulting deals above non-defaulting deals. [Source: RS-2026-03, worksheet `01_Credit_PD_Benchmarks`, rows 1-12](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit).
+
+<LabChart chart="credit-models" />
+
+{/* BEGIN LAB CHART DATA credit-models */}
+<Visibility for="agents">
+
+**Chart data: Credit risk model comparisons**
+
+Compare reported credit discrimination and lending-policy outcomes across eight models.
+
+**Evidence:** Source-reported simulation results. **Evaluation conditions:** Cohort C within the 275,019-assessment constructed study: 41,250 test deals, including 742 fraud-labeled exclusions and 40,508 credit-eligible deals with 2,558 defaults. Twelve-month default outcome. Each comparison retains the metric and policy definition reported in RS-2026-03.
+
+The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Group | Credit AUROC (score, 0-1) | Precision-recall area (score, 0-1) | Approval at 4.5% loss (fraction, 0-1) | Loss at 70% approval (fraction, 0-1) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Bureau logistic baseline | Baselines | 0.721 | 0.174 | 0.542 | 0.0584 |
+| Llama-3.3-70B ledger QLoRA | Baselines | 0.714 | 0.162 | 0.51 | 0.0602 |
+| Cash-flow LightGBM | Baselines | 0.798 | 0.268 | 0.668 | 0.0478 |
+| Bureau + reconciled cash-flow GBDT | Baselines | 0.816 | 0.295 | 0.704 | 0.0446 |
+| TabPFN-v2Sub + GBDT ensemble | Baselines | 0.819 | 0.301 | 0.711 | 0.0441 |
+| CRA-Business: business sequence model | AMLOK configurations | 0.854 | 0.365 | 0.789 | 0.0384 |
+| CRA-Network: multimodal graph model | AMLOK configurations | 0.866 | 0.391 | 0.812 | 0.0369 |
+| CRA-Dual: business-guarantor model + GAM-24 | AMLOK configurations | 0.876 | 0.418 | 0.836 | 0.0352 |
+
+**Measure definitions**
+
+- **Credit AUROC:** Measures how well a model ranks defaulting deals above non-defaulting deals. AUROC is a score from 0 to 1, not a success rate. Higher is better.
+  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `C5:C12`.
+- **Precision-recall area:** Source-reported PR-AUC for the default class. Preserve the workbook metric definition; average precision and trapezoidal precision-recall area are not interchangeable. Higher is better.
+  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `D5:D12`.
+- **Approval at 4.5% loss:** Reported approval share under the study’s 4.5% loss constraint. Higher is better.
+  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `H5:H12`.
+- **Loss at 70% approval:** Reported loss under a fixed 70% approval policy. Lower is better.
+  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `I5:I12`.
+
+**Sources**
+
+- [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `A5:I12`.
+- [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+
+</Visibility>
+{/* END LAB CHART DATA credit-models */}
+
+AUROC measures ranking discrimination. Calibration measures how closely predicted probabilities match observed outcome frequencies. An approval policy adds another question: how many applicants can be approved under a specified loss constraint? Read these measures separately. Sources: [RP-2026-02, credit evaluation](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit) and [RS-2026-03, credit benchmark and calibration worksheets](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit).
+
+The study reports a **3.52% loss measure at 70% approval**. A loss measure depends on the study's exposure and recovery assumptions; default-event rate counts outcomes. Keep their denominators and units distinct. [Source: RS-2026-03, worksheet `01_Credit_PD_Benchmarks`, cell `I12`](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit).
+
+## Read the evidence alongside the score
+
+Use this research to understand temporal features, conservation of financial resources and constrained explanations. A mathematical explanation does not establish regulatory compliance, complete evidence or calibration in another institution's population.
+
+The [dataset guide](/research-lab/datasets) and [benchmark guide](/research-lab/benchmarks) explain those conditions. [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit) and [research supplement RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit) provide the comparisons. Use the [catalog](/research-lab/catalog) to distinguish research dimensions from public resource definitions. Google Drive access may require permission.

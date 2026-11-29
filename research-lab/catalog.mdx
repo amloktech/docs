@@ -1,0 +1,96 @@
+---
+title: "How the financial research catalog is organized"
+sidebarTitle: "Catalog and formulas"
+description: "Understand dimensions, financial metrics, category groups, transaction categories, and windowed attributes, with clear links to canonical product definitions."
+keywords: ["financial metric formulas", "research catalog", "transaction categories"]
+---
+
+The research catalog connects financial questions to named calculations and their supporting evidence. You can read it from broad dimensions, such as liquidity or repayment capacity, down to individual transaction categories and time-window attributes. Its counts describe different kinds of definitions, not 13,535 independent predictive models.
+
+## Read the five levels
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Level\"", "--lab-col-2": "\"Declared count\"", "--lab-col-3": "\"What it means\""}}>
+
+| Level | Declared count | What it means |
+| --- | ---: | --- |
+| Dimensions | 24 | Financial or risk questions, such as liquidity, repayment capacity, and data quality |
+| Metrics | 184 | Named measurements with scope, unit, and a mathematical definition |
+| Groups | 45 | Intermediate groupings in the declared transaction hierarchy |
+| Categories | 327 | Detailed transaction classification keys |
+| Attributes | 12,955 | Windowed statistical features and cross-system observations |
+
+</div>
+
+<div className="lab-formula">
+
+**Declared definition count**
+
+$$
+13{,}535=24+184+45+327+(12{,}805+150)
+$$
+
+The 12,805 windowed attributes comprise 7,044 bank-cash-flow and 5,761 card-activity definitions. Another 150 attributes describe cross-system evidence. The 184 metrics are described as 117 business-only, 51 applicable to both business and person, and 16 person-only definitions.
+
+**Meaning:** the total combines dimensions, metrics, hierarchy nodes, categories, and attributes. It does not mean every assessment has evidence to populate every definition.
+
+</div>
+
+These are the counts declared in [RP-2026-06](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit) and [TN-2026-03](https://docs.google.com/document/d/1fwhMS5dLIGAbWg_YzzX_sYwmlnAC2ppW/edit). [RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) contains all 184 metric keys and 327 category keys. Its display-group column has 40 distinct labels, while the declared hierarchy says 45 groups. The collection does not explain that difference, so do not reconstruct the full hierarchy from the display labels alone.
+
+## Start with the financial question
+
+For liquidity, you might examine unrestricted cash, minimum daily balance, and cash-buffer days. For repayment, you need supported cash available for debt service and contractual obligations. For revenue quality, you need reconciled operating activity rather than every positive bank movement.
+
+A metric should identify its subject, unit, observation window, as-of time, source coverage, and calculation version. Business and personal-guarantor evidence can interact, but money transferred between them must not be counted twice.
+
+## Missing information remains unknown
+
+The financial specification in [TN-2026-03](https://docs.google.com/document/d/1fwhMS5dLIGAbWg_YzzX_sYwmlnAC2ppW/edit) defines a guarded division operator. It permits a ratio only when the denominator is positive and the required source evidence is supported.
+
+<div className="lab-formula">
+
+**Supported division**
+
+$$
+\operatorname{Div}^{+}(X,Y)=
+\begin{cases}
+X/Y & \text{if }Y>0\text{ and the required evidence is supported}\\
+\mathrm{NULL}_{\mathrm{unsupported}} & \text{otherwise}
+\end{cases}
+$$
+
+$X$ is the numerator and $Y$ is the denominator. The source-availability condition is part of the calculation, not an optional note.
+
+**Meaning:** no supported denominator means no supported ratio. Do not turn absent evidence into zero.
+
+</div>
+
+## Follow one calculation
+
+Cash-buffer days expresses how long unrestricted cash covers a supported daily essential outflow estimate. The cash and outflow inputs must describe the intended subject and compatible scope.
+
+<div className="lab-formula">
+
+**Cash-buffer days**
+
+$$
+\mathrm{CashBufferDays}=\operatorname{Div}^{+}\!\left(C_{\mathrm{unrestricted}},\frac{O_{\mathrm{essential}}(W)}{|W|_{\mathrm{days}}}\right)
+$$
+
+$C_{\mathrm{unrestricted}}$ is supported unrestricted cash. $O_{\mathrm{essential}}(W)$ is essential outflow over window $W$. The window length is measured in days, so the result is also in days. This is the `cash_buffer_days` formula in [TN-2026-03](https://docs.google.com/document/d/1fwhMS5dLIGAbWg_YzzX_sYwmlnAC2ppW/edit) and [RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit).
+
+**Synthetic example:** CAD 30,000.00 of unrestricted cash divided by CAD 1,000.00 of daily essential outflow gives 30 days. Missing balances or unsupported outflows make the result unknown.
+
+</div>
+
+Other formulas need different evidence. Accounting margins require appropriate accounting inputs. Gross personal income cannot be inferred from net deposits alone. Collateral priority needs jurisdiction-specific supporting evidence. A contradictory document count indicates a review signal, not proof of fraud.
+
+## Use the product reference for exact fields
+
+The Lab explains the research meaning. The public API remains the canonical contract for field names, types, requiredness, nullability, and version behavior. Research labels and candidate model representations do not introduce new API fields.
+
+- [Metric meanings](/api-reference/underwriting-dimensions)
+- [Definition catalog](/data-model/definition-catalog)
+- [API and research correspondence](/data-model/api-alignment)
+- [RS-2026-05: all 184 formulas and 327 category keys](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit)
+- [TN-2026-03: engineering appendix and formula dictionary](https://docs.google.com/document/d/1fwhMS5dLIGAbWg_YzzX_sYwmlnAC2ppW/edit)

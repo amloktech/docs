@@ -1,0 +1,113 @@
+---
+title: "Document integrity and underwriting gaps"
+description: "Explore document forensics, applicant selection bias, changes before funding and loss estimates, with reported results and assessment boundaries."
+sidebarTitle: "Document integrity"
+keywords: ["AMLOK research", "document forensics", "reject inference", "LGD", "EAD", "RAROC"]
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+
+AMLOK's document research connects extracted facts to evidence about their integrity. You can read a number correctly while missing inconsistent totals, changed account details or unsupported claims. You also need to know whether the population used to train a model resembles the applicants you will assess.
+
+[Research paper RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) addresses four related gaps: document integrity, learning from selected applicants, changes before funding, and estimating losses beyond the probability of default. Its reported results describe constructed document and applicant scenarios.
+
+## Preserve where each fact came from
+
+The paper's document method associates an extracted field with its page, bounding box and confidence. That lets you inspect the source location rather than accepting an unexplained number.
+
+It combines document structure, visual characteristics and financial consistency checks. The study examines PDF revision patterns, font and alignment differences, image-editing indicators, running balances and statistical digit patterns. Each check supplies evidence for review. An anomaly in one channel does not by itself establish that a document is fraudulent. [Source: RP-2026-07, document-intelligence and forensic method](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+```mermaid
+flowchart LR
+  D[Source document] --> E[Located extracted facts]
+  D --> F[Structure and visual checks]
+  E --> C[Arithmetic and cross-source checks]
+  F --> R[Evidence for assessment]
+  C --> R
+```
+
+Document text remains untrusted input. Instructions written inside an invoice or statement do not authorize a tool action, change the assessment policy or establish a financial fact.
+
+## Account for applicants without funded outcomes
+
+Historical loan outcomes usually cover borrowers who received credit. If a lender rejected other applicants, you do not observe how they would have performed under the same facility. A model trained only on funded cases can be poorly calibrated for the full applicant population.
+
+RP-2026-07 studies this selection problem using a stated 275,019 simulated funded cases and 118,400 simulated declined or unfunded applications. Its proposed correction combines a model of who receives credit, weights that account for selection, and a model of the selection process. [Source: RP-2026-07, selection-bias method and corpus manifest](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+This approach depends on assumptions about the acceptance process and available evidence. Rejected applicants do not acquire observed repayment outcomes merely because the model estimates them. Keep the funded-deal and rejected-application populations distinct when reading the selection-bias results. See [datasets and scope](/research-lab/datasets).
+
+## Assess changes before funding
+
+The paper also studies the interval between an assessment and an intended disbursement. Changed beneficiary information or newly observed financing can warrant another assessment.
+
+The research describes signals for beneficiary inconsistency and possible loan stacking. These are assessment outputs. Institution staff retain responsibility for funding and intervention in their own systems. The work does not introduce a public command to release, redirect or block a payment.
+
+## Extend risk analysis beyond default probability
+
+The size of a potential loss also depends on the exposure when default occurs and the portion that may remain unrecovered.
+
+<div className="lab-formula">
+
+**Expected credit loss in the research pricing framework**
+
+$$
+\mathrm{EL}=\mathrm{PD}\times\mathrm{LGD}\times\mathrm{EAD}
+$$
+
+`PD` is the probability of default for the defined horizon. `LGD` is the loss fraction conditional on default. `EAD` is exposure at default. The components must refer to compatible populations, horizons and scenarios. A missing component cannot be replaced with zero to imply no expected loss. [Source: RP-2026-07, expected-loss and pricing method](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+</div>
+
+RP-2026-07 studies loss severity with collateral and guarantee evidence and models potential increases in revolving exposure. It then considers whether proposed credit terms meet a required return after accounting for risk. Those are research calculations, not AMLOK product prices or a customer-specific lending recommendation. [Source: RP-2026-07, loss and risk-adjusted pricing method](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+## What the study reports
+
+The selected document-extraction model with forensic checks reports 0.948 F1 at a 0.4% false-positive rate, compared with 0.638 F1 for the study's metadata-rule baseline. F1 balances precision and recall; the false-positive rate counts unaltered documents incorrectly flagged in the test. [Source: RP-2026-07, benchmark table](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+<LabChart chart="document-forensics" />
+
+{/* BEGIN LAB CHART DATA document-forensics */}
+<Visibility for="agents">
+
+**Chart data: Document tampering detection**
+
+Compare the reported ability to detect altered documents and the false alarms each method creates.
+
+**Evidence:** Source-reported simulation results. **Evaluation conditions:** RP-2026-07 Figure 7.1A labels F1 and false-positive rates for tampered bank-statement and tax-document detection. RS-2026-06 supplies the matching aggregate values.
+
+The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Tampering F1 (score, 0-1) | False-positive rate (fraction, 0-1) |
+| --- | ---: | ---: |
+| OCR + checksum rules | 0.512 | 0.068 |
+| PDF metadata rules | 0.638 | 0.041 |
+| Zero-shot vision model | 0.741 | 0.054 |
+| Commercial-method proxy | 0.842 | 0.019 |
+| Document-layout model + four-channel forensics | 0.948 | 0.004 |
+
+**Measure definitions**
+
+- **Tampering F1:** Balances precision and recall for detecting document tampering. Higher is better.
+  Source: [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit), worksheet `01_WP07_Forensics_RAROC`, cells `B5:B9`.
+  Source: [RP-2026-07, Figure 7.1A](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit), Figure 7.1A, F1.
+- **False-positive rate:** Share of non-tampered documents incorrectly flagged in the reported test. Lower is better.
+  Source: [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit), worksheet `01_WP07_Forensics_RAROC`, cells `C5:C9`.
+  Source: [RP-2026-07, Figure 7.1A](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit), Figure 7.1A, FPR.
+
+**Sources**
+
+- [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit), worksheet `01_WP07_Forensics_RAROC`, cells `A5:D9`.
+- [RP-2026-07, Figure 7.1A](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+</Visibility>
+{/* END LAB CHART DATA document-forensics */}
+
+For its assessment of changed evidence before funding, the source table reports **89.4% precision and 86.2% recall**. Precision asks how many flagged cases are positive under the study labels; recall asks how many positive cases are detected. The paper's prose uses the 89.4% figure inconsistently, so the explicit table pair is retained here. [Source: RS-2026-06, worksheet `01_WP07_Forensics_RAROC`, row 12](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+The paper also reports 0.881 AUROC for its constructed all-applicant population, including simulated declined or unfunded cases. Its loss-given-default error is reported as 0.054 on a 0-1 loss-fraction scale, or 5.4 percentage points, while exposure-at-default bias is -3.1%. You should evaluate each result with its own population and metric definition rather than combining them into one system accuracy measure. [Sources: RP-2026-07, benchmark table](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit), and [RS-2026-06, worksheet `01_WP07_Forensics_RAROC`, rows 11-13](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Read the methods with their limits
+
+Use this work to understand why field provenance, population selection and timing matter alongside predictive performance. The [benchmark guide](/research-lab/benchmarks) explains how to read the reported numbers; [study methods](/research-lab/reproducibility) explains the populations and measurement choices.
+
+[RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) and [research supplement RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit) contain the source methods and tables. The [paper library](/research-lab/library) connects these extensions to the foundation studies. Google Drive access may require permission.

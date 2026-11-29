@@ -1,0 +1,73 @@
+---
+title: "Study methods and result interpretation"
+sidebarTitle: "Study methods"
+description: "Understand the study populations, model comparisons, outcome definitions, and metric choices behind Research Lab results."
+keywords: ["research methods", "model comparisons", "study populations"]
+---
+
+Research Lab documents a constructed research study. Its cohorts, model comparisons, and outcome measures are source-reported results within simulated settings. Read the task definition, study population, and metric together: they explain what the result means and which comparisons it supports. Each result links to its supporting paper or workbook.
+
+## Interpret the evidence
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Evidence\"", "--lab-col-2": "\"What it describes\"", "--lab-col-3": "\"How to read it\""}}>
+
+| Evidence | What it describes | How to read it |
+| --- | --- | --- |
+| Method definition | A calculation, model, or workflow | Identify its inputs, units, assumptions, and treatment of missing evidence. |
+| Reported study result | An outcome reported for a configuration in the constructed study | Keep the simulated population, outcome horizon, baseline, and threshold attached to the value. |
+| Simulation | An experiment in a constructed setting | Interpret the result within its generation assumptions and simulated conditions. |
+| Economic scenario | A calculation under specified financial assumptions | Separate the assumptions from observed outcomes and inspect how changes affect the calculation. |
+
+</div>
+
+The [architecture note](https://docs.google.com/document/d/1UlV-AkgJRrNLcSuN3j7Si-AUJ7J1RUQb/edit) describes the research system's components. Product fields, provider availability, and customer service commitments follow their respective product references.
+
+## Understand the collection and configurations
+
+The collection is organized by research question.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Study set\"", "--lab-col-2": "\"Included references\"", "--lab-col-3": "\"What it adds\""}}>
+
+| Study set | Included references | What it adds |
+| --- | --- | --- |
+| Foundation | [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit) through [RP-2026-06](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit), including [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit); [cohort](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit), [credit](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), [graph](https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit), and [metric](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) supplements; [TN-2026-03](https://docs.google.com/document/d/1fwhMS5dLIGAbWg_YzzX_sYwmlnAC2ppW/edit) | Transaction meaning, financial metrics, models, relationship evidence, capacity, and monitoring |
+| Lifecycle | [RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) and [RP-2026-08](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit); [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit) | Document integrity, applicant selection, loss estimation, borrower state, and agent evaluation |
+| Cross-institution and robustness | [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) and [RP-2026-10](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit); [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit); [TN-2026-01](https://docs.google.com/document/d/1dOarv5h_47iRrlbsY5a8i6TAnQ10QpzY/edit) and [TN-2026-02](https://docs.google.com/document/d/1KWxWpBoxDY3wwwLLgETKB1gjtgEpHRG1/edit) | Private collaboration, geographic adaptation, adaptive defense, and conditional recourse |
+
+</div>
+
+Compare results using the **evaluated model configuration**, **study population**, and **calculation definition** reported for each study. For example, `CRA-Dual` combines the business-and-guarantor transformer, GAM-24, and the study's financial inputs. The [credit-model guide](/research-lab/credit-models) explains these components.
+
+## Match the population to the question
+
+A credit-default benchmark counts eligible deals. A transaction classifier counts labeled transactions. A document study counts documents or defined fraud cases. An institutional collaboration simulation counts simulated institutions. These units answer different questions and should not be added into a single dataset total.
+
+The complete study has **275,019 deal assessments**: 178,500 for training, 33,000 for validation, 41,250 for held-out testing, and 22,269 for monitoring. These groups serve different purposes; a test result does not use the full study population as its denominator. The [cohort guide](/research-lab/datasets) explains the scenario assessment windows, exclusions, outcome horizons, and evidence coverage. The public-record studies and source inventories are available separately in the existing [Research tab](/research/index).
+
+## Distinguish time ordering from outcome observation
+
+An assessment date records when a deal is evaluated. A feature-availability date records when information becomes usable. An outcome cutoff records how long subsequent performance is observed. A later assessment cohort and a fully observed repayment outcome serve different purposes in a retrospective study.
+
+Read the study's observation horizon before comparing default rates. A twelve-month default rate describes events within twelve months; an unfinished observation period is censored rather than automatically a non-default. [Source: RS-2026-01, worksheet `01_Cohort_Splits`](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit).
+
+## Compare measures with the same meaning
+
+- **Discrimination** measures how well scores rank positive and negative cases. Credit AUROC uses default as the positive event; a fraud task uses its own fraud definition.
+- **Calibration** compares predicted probabilities with observed frequencies. Its population, probability scale, and binning rule affect the result.
+- **Precision** measures the share of detected cases that are positive. **Recall** measures the share of all positive cases detected. F1 combines the two.
+- **Approval and loss** describe a lending-policy scenario. Keep the approval threshold, exposure definition, recovery assumptions, and loss denominator together.
+- **Runtime** measures a workload under specified conditions. It does not by itself establish a product response-time commitment.
+
+The [benchmark guide](/research-lab/benchmarks) explains these measures with linked comparisons. Source methods: [RP-2026-02, credit evaluation](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), [RP-2026-07, document and loss evaluation](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit), and [RP-2026-08, agent evaluation](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+## Interpret model comparisons
+
+A comparison isolates a method change only when the surrounding conditions are comparable. Read the input evidence, evaluation population, label horizon, baseline, and threshold alongside the model name. A larger point estimate alone does not establish statistical significance, and a result for one population does not guarantee the same effect for another.
+
+The [supplier-network study](/research-lab/supplier-networks) adds evidence in stages. The [credit-model study](/research-lab/credit-models) compares risk configurations. The [transaction study](/research-lab/transaction-reconciliation) measures classification and financial reconciliation. Each comparison retains its own task and source.
+
+## Read emerging research in context
+
+[Private collaboration](/research-lab/private-consortium), [geographic adaptation](/research-lab/international-transfer), and [adaptive defense](/research-lab/adaptive-defense) explore controlled or simulated settings. Their measurements describe those experiments. They do not establish deployment at participating institutions, market availability, or approval under a particular jurisdiction's rules.
+
+Use the [source library](/research-lab/library) to read the assumptions and mathematical treatment in each paper, then inspect the supporting workbook values.

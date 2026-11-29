@@ -1,0 +1,85 @@
+---
+title: "Monitoring changes over time"
+description: "Explore how comparable account scopes, incremental state and calibrated review gates separate financial changes from missing evidence in AMLOK research."
+sidebarTitle: "Monitoring"
+keywords: ["AMLOK research", "monitoring", "incremental state", "evidence coverage"]
+---
+
+AMLOK monitoring research asks what changed since the last supported assessment. A lower observed balance can mean less cash, but it can also mean that an account stopped reporting. You can separate these explanations by checking evidence coverage before interpreting a risk signal.
+
+Two papers develop this approach. [RP-2026-05](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) studies comparable account scopes and gates that select changes for deeper investigation. [RP-2026-08](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit) studies a persistent, versioned borrower state and the cost of updating it. Their source-reported results describe constructed monitoring scenarios and simulated borrower histories.
+
+## Compare the same evidence scope
+
+Suppose your baseline includes three bank accounts and the next update includes only two. Comparing their totals directly can manufacture a decline. RP-2026-05 compares the accounts available at both points, while separately reporting the lost coverage.
+
+<div className="lab-formula">
+
+**Comparable account scope**
+
+$$
+S_{\mathrm{comp}} = A(t_0) \cap A(t_{\mathrm{base}})
+$$
+
+$$
+\Delta R = \frac{R(t_0;S_{\mathrm{comp}})-R(t_{\mathrm{base}};S_{\mathrm{comp}})}{R(t_{\mathrm{base}};S_{\mathrm{comp}})}
+$$
+
+Here, $A(t)$ is the available account set at time $t$, $R$ is supported revenue over a comparable window, and $S_{\mathrm{comp}}$ is their shared scope. The ratio needs a supported positive baseline.
+
+In plain language, compare like with like. Missing accounts remain a coverage problem; their disappearance does not become evidence that revenue fell.
+
+</div>
+
+The paper applies comparable-scope reasoning to revenue, liquidity and debt-service coverage. Debt-service coverage change is an **absolute difference between ratios**, not a percentage change. In a synthetic example, a move from 1.50x to 1.20x is a change of -0.30x. Comparable windows, currencies and supported obligations still matter. See [RP-2026-05, comparable-scope monitoring](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+## Update only what changed
+
+RP-2026-08 calls the persistent state a **borrower digital twin**. Here, that means a mathematical summary of observed evidence with a version and an as-of time. It does not mean a complete replica of the business.
+
+A dependency graph records which calculations depend on each input. When a new settlement arrives, the system can update affected cash-flow calculations instead of rebuilding every definition. A state-space model maintains estimates and uncertainty as observations arrive at different times.
+
+```mermaid
+flowchart LR
+  A[New or corrected evidence] --> B[Check scope and freshness]
+  B --> C[Update affected calculations]
+  C --> D[Compare with versioned baseline]
+  D --> E{Review gate}
+  E -->|Material change| F[Evidence-backed investigation]
+  E -->|No material change| G[Retain updated state]
+  B --> H[Report coverage changes]
+```
+
+Historical corrections require special care. A correction can change what is known today without changing what the system could have known at an earlier assessment. Reproducible monitoring retains both views.
+
+## Select changes for investigation
+
+RP-2026-05 describes a cumulative-sum, or CUSUM, gate over standardized residuals. A residual is the difference between an observation and its expected pattern. The gate accumulates unusual deviations and asks for deeper review when a threshold is crossed.
+
+This makes the research workflow selective: routine batches update state, while a smaller set reaches the investigation stage. Thresholds must account for false alerts, missed events, seasonality and source outages. A quiet gate is useful only if meaningful events remain detectable.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Reported measurement\"", "--lab-col-2": "\"Source\"", "--lab-col-3": "\"Interpretation\""}}>
+
+| Reported measurement | Source | Interpretation |
+| --- | --- | --- |
+| 98.40% of batches suppressed from deeper investigation | [RP-2026-05, streaming gate](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) | Measures how often the study avoided deeper investigation. Detection quality needs separate evaluation. |
+| 0.0% stale-feed false alerts in the reported test | [RP-2026-05, monitoring benchmark](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) | The source reports no such alerts in its simulated scope-change cases. |
+| 34.6-day median default lead time | [RP-2026-05, streaming gate](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) | Requires the event definition, detection coverage and comparator to interpret fully. |
+| 6.2% of dependency nodes recomputed per batch | [RP-2026-08, incremental state](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit) | Measures incremental workload for the studied batches. |
+| 5.1 ms update latency and 15.8x speedup | [RP-2026-08, incremental state](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit) | Measures component performance under the reported setup. |
+
+</div>
+
+## Learn from review without confusing risk and benefit
+
+RP-2026-08 also studies selective analyst feedback and causal treatment-effect models. Reviewed cases are not a random sample: analysts see more flagged cases. The proposed weighting approach accounts for different review probabilities, supplemented by a reported 2% random audit sample. See [RP-2026-08, adjudication feedback](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+A high-risk borrower does not necessarily benefit from a particular intervention. Estimating that benefit requires assumptions about historical actions, unmeasured confounding and outcome follow-up. Risk prediction and intervention benefit therefore require separate evaluation.
+
+## Scope and limits
+
+Read [data and study populations](/research-lab/datasets) for cohort definitions and [study methods](/research-lab/reproducibility) for result interpretation. Keep detection coverage, lead time, runtime, and causal benefit separate: each answers a different question.
+
+In the product, **Signal** identifies monitoring and reassessment signals. Institution staff handle outreach and intervention in their own systems. **Insights** remains separately requested full underwriting. This research creates no servicing workflow, automatic action or deletion command.
+
+Read the [dataset context](/research-lab/datasets), [benchmark interpretation](/research-lab/benchmarks) and [research library](/research-lab/library). Sources: [RP-2026-05](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) and [RP-2026-08](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).

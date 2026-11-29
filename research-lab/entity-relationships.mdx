@@ -1,0 +1,78 @@
+---
+title: "Identity and financial relationships"
+description: "Explore entity matching, indirect ownership and chronological money flows, with evidence rules, reported graph results and uncertainty limits."
+sidebarTitle: "Identity and relationships"
+keywords: ["AMLOK research", "entity resolution", "ownership", "circular flow", "financial graph"]
+---
+
+AMLOK's relationship research connects accounts, owners and counterparties so you can understand a business in context. You also need to know which connections are confirmed and which remain candidates. Two similar names do not establish that two records describe the same entity.
+
+[Research paper RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit) studies these relationships through entity matching, ownership paths and time-ordered money flows. It asks how graph analysis can expose concentration and inconsistencies without counting uncertain links as established facts. Its reported comparisons use constructed relationships and simulated fraud labels.
+
+## Resolve records with confidence
+
+The paper compares supported identifying attributes and produces a match score calibrated against its reference labels. Its research configuration automatically merges candidate records at a score of at least 0.92. Scores of at least 0.65 but below 0.92 remain candidate links awaiting stronger support. [Source: RP-2026-03, entity-resolution method and manifest](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+These are study thresholds, not a universal identity-verification policy. You still need to know the source, timing and quality of each compared fact. A missing attribute is not a mismatch. A plausible name match alone does not establish account ownership or a beneficial owner's identity.
+
+The paper's graph method filters evidence to the applicable assessment time and authorized institutional scope. A later default or ownership update belongs to its later observation period, so it cannot serve as an input to an earlier assessment. [Source: RP-2026-03, temporal graph method](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+## Follow ownership without losing meaning
+
+Ownership can pass through several companies. You multiply economic ownership shares along a supported path, then combine distinct eligible paths under rules that prevent overlap.
+
+<div className="lab-formula">
+
+**Economic interest along one ownership path**
+
+$$
+w(P)=\prod_{(a,b)\in P} e_{ab}
+$$
+
+`P` is a supported path from a person through one or more entities to the assessed business. `e_ab` is the economic ownership fraction on one edge. For a synthetic example, 60% ownership followed by 50% ownership produces a 30% indirect economic interest along that path. [Source for the path calculation: RP-2026-03, ownership method](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+</div>
+
+The path calculation does not establish that the entire ownership picture is complete. You must still account for missing entities, overlapping paths, cycles and unsupported shares. Voting rights and economic ownership can differ. Voting-only evidence must not silently become an economic ownership percentage or a successful ownership conclusion.
+
+```mermaid
+flowchart LR
+  P[Person] -->|Supported economic interest| H[Holding company]
+  H -->|Supported economic interest| B[Assessed business]
+  B --> A[Observed accounts]
+  B --> C[Evidence-linked counterparties]
+```
+
+## Track money through time
+
+A static graph can show that businesses pay each other. It cannot by itself tell you how much money circulated, whether transfers happened in a feasible order or whether the same money was counted repeatedly.
+
+RP-2026-03 constructs a graph of time-ordered transfers within a 30-day research window. Each transfer has a capacity equal to its observed amount. The method allocates flow across feasible paths while preventing the total assigned flow from exceeding any transfer's capacity. [Source: RP-2026-03, circular-flow method and manifest](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+<div className="lab-formula">
+
+**Capacity constraint on an observed transfer**
+
+$$
+\sum_{\gamma\ni e} f_{\gamma}\leq |a_e|
+$$
+
+`e` is an observed transfer. `a_e` is its amount. `f_gamma` is the flow assigned to a qualifying chronological path containing that transfer. The constraint prevents several overlapping paths from each claiming the full amount of the same transfer.
+
+</div>
+
+Circular movement is an investigation signal. Commercial groups can have legitimate related-party flows. You need the underlying transactions and business context before interpreting a detected pattern as deception.
+
+## What the study reports
+
+The paper reports 0.978 F1 for account-holder matching and 0.946 precision for detecting the circular-payment pattern it calls kiting. F1 balances precision and recall. Precision measures the share of flagged cases that match the study's positive labels. These concern different tasks and do not establish the completeness of a borrower's identity or ownership evidence. [Source: RP-2026-03, reproducibility manifest](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+Its fraud-diagnostic table covers 742 simulated cases across six labeled patterns. It reports 568 detected before the scenario funding date and 124 additional cases detected through later scenario monitoring, for 692 detections across both periods. That is the source's reported 93.3% lifecycle capture. You should preserve the timing distinction: a later monitoring detection is not a pre-funding prevention. [Source: RP-2026-03, lifecycle fraud diagnostics](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit).
+
+The paper describes an out-of-time comparison of relationship matching and lifecycle detection. These tasks evaluate different positive events from credit default. Use their own task definitions and denominators when reading the results. See [datasets and scope](/research-lab/datasets) and [benchmark interpretation](/research-lab/benchmarks).
+
+## Connect the findings to financial assessment
+
+Use this work to explain how relationship evidence supports related-party exposure, concentration and investigation. It does not authorize access to another institution's private graph or add servicing actions to the product API.
+
+Continue with [supplier networks](/research-lab/supplier-networks) to see why payment platforms can hide the actual trading relationships. [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit) defines eight related identity, ownership and network metrics. [Research supplement RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) and the [catalog](/research-lab/catalog) provide their formula context. Google Drive access may require permission.
