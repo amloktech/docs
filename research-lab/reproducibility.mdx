@@ -72,36 +72,22 @@ The [supplier-network study](/research-lab/supplier-networks) adds evidence in s
 
 Use the [source library](/research-lab/library) to read the assumptions and mathematical treatment in each paper, then inspect the supporting workbook values.
 
-## Recalculate the published table summaries
+## Check the published table summaries
 
-The [data supplements](/research-lab/library#research-supplements) publish the worksheet values as visible records, CSV tables, and JSON datasets. You can use these values to recreate the aggregate charts and check the spreadsheet totals. Each JSON table includes its column names, values, source row numbers, and total-cell expressions.
+The [data supplements](/research-lab/library#research-supplements) present the complete values, definitions, and total calculations directly on the page. Read each comparison with its population, measurement, and units.
 
-For example, the [credit supplement](/research-lab/resources/credit-results) contains ten calibration deciles. This Python example reads the public data and checks the deal count, default count, and weighted mean calibration gap using the published decile values:
+For example, the [credit supplement](/research-lab/resources/credit-results#calibration-deciles) shows all ten calibration deciles. Add their deal counts to obtain **40,508** and their observed defaults to obtain **2,558**.
 
-```python
-import json
-from urllib.request import urlopen
+<div className="lab-formula">
 
-url = "https://docs.amlok.io/downloads/research/supplements/credit-results.json"
-with urlopen(url) as response:
-    supplement = json.load(response)
+**Decile calibration calculation**
 
-sheet = next(s for s in supplement["sheets"] if "Risk_Decile" in s["columns"])
-rows = [
-    dict(zip(sheet["columns"], row["values"]))
-    for row in sheet["rows"]
-    if row["values"][0] != "TOTAL_CALIBRATION"
-]
-deals = sum(row["Deals_N"] for row in rows)
-defaults = sum(row["Observed_Defaults_N"] for row in rows)
-decile_ece = sum(
-    row["Deals_N"] * row["Absolute_Calib_Gap"] for row in rows
-) / deals
+$$
+\mathrm{ECE}_{\mathrm{decile}} = \frac{\sum_{b=1}^{10} n_b g_b}{\sum_{b=1}^{10} n_b} \approx 0.000763
+$$
 
-assert deals == 40508
-assert defaults == 2558
-assert round(decile_ece, 6) == 0.000763
-print(deals, defaults, round(decile_ece, 6))
-```
+Here, $n_b$ is the number of deals in a decile and $g_b$ is its published absolute calibration gap. Multiply each decile's deal count by its gap, sum those products, and divide by 40,508.
 
-The result is `40508 2558 0.000763`. This calculation uses the rounded decile gaps in the supplement. It checks that table's aggregation; the credit benchmark's overall ECE of `0.006` is a separately reported summary. Aggregate tables support aggregate recalculation. Model fitting and prediction-level metrics use the training inputs, model configuration, and prediction records specified by the relevant method.
+</div>
+
+This calculation uses the rounded decile gaps shown on the supplement page. It checks that table's aggregation; the credit benchmark's overall ECE of **0.006** is a separately reported summary. Aggregate tables support aggregate recalculation. Model fitting and prediction-level metrics use the inputs and configuration specified by the relevant method.

@@ -1,7 +1,7 @@
 ---
 title: "Document, loss, and agent evaluation results"
 sidebarTitle: "Lifecycle results"
-description: "RS-2026-06: complete data tables, definitions, formulas, and downloadable values."
+description: "RS-2026-06: complete data tables, definitions, and formulas on this page."
 ---
 
 import { SupplementRecords, SupplementLines } from '/snippets/research-supplement-data.jsx';
@@ -11,13 +11,13 @@ import { PaperBars } from '/snippets/whitepaper-figures.jsx';
 
 Inspect the complete document, applicant-selection, loss, and sixteen-agent comparison tables.
 
-[Download all tables as JSON](/downloads/research/supplements/lifecycle-results.json). Numeric values retain the workbook precision; the page removes spreadsheet floating-point display artifacts. Rates are fractions unless the field states another unit.
+All values are shown below. Rates are fractions unless the field states another unit.
 
 ## Document and loss comparisons
 
 The out-of-time all-applicant population contains 59,009 applications: 41,250 funded Cohort C deals and 17,759 rejected applications. The wider all-applicant corpus contains 393,419 applications. Primary and secondary metrics vary by row: document rows report F1 and false-positive rate; selection rows report AUROC and calibration bias; the evidence-refresh row reports precision and recall; the loss row reports LGD MAE and portfolio RAROC. Read the row notes before comparing values.
 
-**9 records.** [Download CSV](/downloads/research/supplements/lifecycle-results-table-1.csv).
+**9 records.**
 
 <SupplementRecords columns={["Module_and_Model","Primary_Metric","Secondary_Metric","Scientific_Audit_Notes"]} rows={[{"source_row":5,"values":["Doc Forensics: Raw OCR + Regex Checksums",0.512,0.068,"Misses vector-edited fonts & clone stamps"]},{"source_row":6,"values":["Doc Forensics: PDF Metadata Rules Only",0.638,0.041,"Bypassed by print-to-PDF flattening"]},{"source_row":7,"values":["Doc Forensics: Zero-Shot Vision LLM",0.741,0.054,"High latency (9.2s/page) & arithmetic errors"]},{"source_row":8,"values":["Doc Forensics: Commercial Proxy (Ocrolus/Inscribe)",0.842,0.019,"Strong metadata checks, lacks 5-hop ledger tie"]},{"source_row":9,"values":["SELECTED: Document-layout encoder (410M) + 4-Ch Forensics",0.948,0.004,"XRef + Sub-pixel Kerning + ELA + 2nd-Digit Benford"]},{"source_row":10,"values":["Reject Inference: Funded-Only Naive GAM",0.859,-0.0245,"Underestimates declined/borderline D9-D10 risk by -2.45%"]},{"source_row":11,"values":["SELECTED: DR-IPW + Heckman GAM-24",0.881,-0.0011,"Debiased across all 393,419 Through-the-Door applicants"]},{"source_row":12,"values":["Pre-Disbursement Gate: Beneficiary ATO + 11th-Hr Stack",0.894,0.862,"Precision=0.894, Recall=0.862 in [t_approve, t_disburse]"]},{"source_row":13,"values":["Expected Loss Pricing: Hurdle-Beta LGD + CCF + RAROC",0.054,0.195,"5.4% LGD MAE, -3.1% EAD bias, 19.5% Portfolio RAROC"]}]} />
 
@@ -25,7 +25,7 @@ The out-of-time all-applicant population contains 59,009 applications: 41,250 fu
 
 Tool precision, schema validity, and abstention accuracy are fractions. Prompt-injection breaches are counts. The source describes a 1,200-attack evaluation with zero unauthorized calls and 94.2% gross infrastructure margin under its cost assumptions. The aggregate row is the reported workflow summary, not a simple average of the sixteen agent rows. Cost figures describe the study scenario, not product pricing.
 
-**17 records.** [Download CSV](/downloads/research/supplements/lifecycle-results-table-2.csv).
+**17 records.**
 
 <PaperBars title="Agent reliability comparison" description="Source chart recreated from the values below." rows={[{"label":"01. Data Acquisition Agent (Role A)","values":{"value":0.994}},{"label":"02. Document Intelligence Agent (Role A)","values":{"value":0.989}},{"label":"03. Entity Resolution Agent (Role A)","values":{"value":0.991}},{"label":"04. Data Integrity Agent (Role A)","values":{"value":0.993}},{"label":"05. Financial Intelligence Agent (Role B)","values":{"value":0.995}},{"label":"06. Credit Risk Agent (Role C)","values":{"value":0.992}},{"label":"07. Fraud Intelligence Agent (Role C)","values":{"value":0.984}},{"label":"08. Debt & Exposure Agent (Role B)","values":{"value":0.993}},{"label":"09. Collateral Intelligence Agent (Role C)","values":{"value":0.988}},{"label":"10. Relationship Intelligence Agent (Role B)","values":{"value":0.994}},{"label":"11. Policy Evaluation Agent (Role D)","values":{"value":0.997}},{"label":"12. Credit Capacity Agent (Role D)","values":{"value":0.996}},{"label":"13. Continuous Monitoring Agent (Role E)","values":{"value":0.986}},{"label":"14. Investigation Agent (Role E)","values":{"value":0.976}},{"label":"15. Risk Intervention Agent (Role D)","values":{"value":0.994}},{"label":"16. Explainability Agent (Role F)","values":{"value":0.998}}]} series={[{"key":"value","label":"Tool Precision"}]} decimals={3} />
 
