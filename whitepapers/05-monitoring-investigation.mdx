@@ -1,0 +1,376 @@
+---
+title: "Comparable-scope monitoring and controlled investigation"
+sidebarTitle: "05 - Monitoring and investigation"
+description: "Streaming change detection, exact policy evaluation and calibrated evidence review, with five benchmark comparisons and all 14 metric definitions."
+---
+
+import { MonitoringResultsFigures } from '/snippets/whitepapers-methods-figures.jsx';
+import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
+
+**Research paper RP-2026-05** · [Supporting paper](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) · [Document and investigation workbook RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit)
+
+## Abstract
+
+Financial monitoring must distinguish a change in a business from a change in the evidence available about that business. A disconnected account can look like lost revenue. A language model can mistake an unusual name for risk or reverse the meaning of a policy threshold. This paper combines timing-based change detection, comparisons over the same account population, exact policy predicates and entity-redacted calibration.
+
+The study reports 98.40% suppression of routine ingestion batches, a 34.6-day median default-warning lead time and zero stale-feed false alerts in the tested configuration. In a separate 600-case investigation benchmark, the selected configuration records 86.8% case F1, 0.42 false positives per case, 0.2% hallucination and a 1.9% counterfactual name disparity. The paper defines 14 metrics covering fraud and consistency signals, data quality and monitoring changes. [Source: RP-2026-05, methods and benchmark results](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+## 1. Preserve evidence and policy meaning
+
+The research organizes 16 logical responsibilities into six assessment roles. Each role has a distinct purpose, so an explanation can refer to the evidence and calculation that supports it.
+
+| Role | Responsibility in the assessment |
+| --- | --- |
+| Data and evidence | Establish which sources, records and links support an observation. |
+| Financial intelligence | Calculate comparable financial measures and cash-flow relationships. |
+| Risk intelligence | Evaluate supported risk patterns and competing explanations. |
+| Decision intelligence | Evaluate the applicable assessment rules and thresholds. |
+| Monitoring and investigation | Assess changes and investigate triggered evidence. |
+| Explainability | Present the reasons, uncertainty and supporting evidence. |
+
+Source: [RP-2026-05, six-role assessment architecture](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit). These responsibilities identify risk and intervention signals; institution staff handle borrower outreach and intervention in their own systems.
+
+### Retrieve the rule, then evaluate its exact predicate
+
+Policy statements can share the same words while expressing opposite conditions. A rule requiring DSCR at least 1.25 differs fundamentally from a rule testing DSCR below 1.25. The paper reports a 6.8-point covenant-F1 reduction when dense semantic reranking confuses such inequalities. Its method first partitions rules by metadata and retrieves exact symbols with BM25, then evaluates a deterministic abstract syntax tree. [Source: RP-2026-05, policy retrieval comparison](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+An abstract syntax tree represents the comparison, operands, units and applicable rule version explicitly. Retrieval chooses the relevant rule; a language model does not reinterpret the inequality during execution. Evidence for the operand and the rule version travels with the assessment.
+
+<PaperFlow title="Assessment flow" description="A change becomes an explained risk signal only after scope, rule and evidence checks." steps={[
+  { title: 'Update observed state', body: 'Refresh supported financial and timing measurements.' },
+  { title: 'Check material change', body: 'Use cumulative timing residuals to identify a sustained deviation.' },
+  { title: 'Compare the same scope', body: 'Retain accounts observed at both the baseline and current assessment.' },
+  { title: 'Evaluate the exact rule', body: 'Retrieve the applicable version and execute its symbolic predicate.' },
+  { title: 'Calibrate the evidence', body: 'Compare benign and risk explanations after entity-name redaction.' },
+  { title: 'Explain the result', body: 'Return the supported signal, its inputs and evidence references.' }
+]} sources={[{ label: 'RP-2026-05', url: 'https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit', detail: 'Assessment architecture and equations 5.1-5.3' }]} />
+
+## 2. Detect sustained deviations in cash-flow timing
+
+The monitoring gate updates compact feature state as ingestion batches arrive. It compares observed flow with the event-timing forecast, standardizes that residual by expected variability, and accumulates adverse deviations. Small fluctuations can dissipate through the slack term; sustained shortfalls can cross the selected threshold.
+
+<div className="lab-formula">
+
+**Equation 5.1 - Timing residual and cumulative change gate**
+
+$$
+\begin{aligned}
+u_{i,s,t}&=\frac{y_{i,s,t}-\widehat\mu^{\mathrm{timing}}_{i,s,t}}
+{\max(\widehat\sigma_{i,s,t},\varepsilon)},\\
+S^-_{i,t}&=\max\left(0,S^-_{i,t-1}-u_{i,\mathrm{inflow},t}-k_{\mathrm{slack}}\right),\\
+\mathrm{Trigger}&\Longleftrightarrow S^-_{i,t}>h_{\mathrm{policy}}.
+\end{aligned}
+$$
+
+`y` is observed flow; `mu` and `sigma` are the timing model's expected value and variability. `epsilon` prevents division by a vanishing scale. `k_slack` allows ordinary variation; `h_policy` is the selected gate threshold. A negative inflow residual increases the adverse cumulative statistic. [Source: RP-2026-05, equation 5.1](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+| Monitoring result | Reported value | Interpretation |
+| --- | ---: | --- |
+| Routine batches suppressed | 98.40% | Batches that do not activate the deeper assessment path. |
+| Batches activating assessment | 1.60% | Complement of the suppressed share in the study. |
+| Median default-warning lead time | 34.6 days | Median interval from the qualifying signal to the study's default outcome. |
+
+Source: [RP-2026-05, streaming monitoring gate](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit). These results describe the evaluated monitoring setup; they do not specify a product delivery schedule.
+
+## 3. Compare the same account population
+
+Suppose a baseline includes three bank accounts and a later assessment can observe only two. Comparing the later two-account total with the earlier three-account total can create an artificial decline. The method recalculates both sides over their common active-account set.
+
+<div className="lab-formula">
+
+**Equation 5.2 - Comparable scope and DSCR change**
+
+$$
+\begin{aligned}
+S_{\mathrm{comp}}(t_0)&=\mathcal A_{\mathrm{active}}(t_0)
+\cap\mathcal A_{\mathrm{active}}(t_{\mathrm{base}}),\\
+\Delta\mathrm{DSCR}&=\mathrm{DSCR}(t_0;S_{\mathrm{comp}})
+-\mathrm{DSCR}(t_{\mathrm{base}};S_{\mathrm{comp}}).
+\end{aligned}
+$$
+
+Both assessments use the same account intersection. DSCR change is an absolute difference between ratios, rather than a percentage change. A connection disappearing changes coverage evidence; it does not establish that the underlying business revenue disappeared. [Source: RP-2026-05, equation 5.2](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+The tested comparable-scope configuration reduces stale-feed false alerts from 18.9% to 0.0%. This is an observed result for that test, with account coverage and source freshness retained as separate measures. A missing account remains relevant to completeness even when the comparison avoids a false deterioration signal. [Source: RP-2026-05, stale-feed benchmark](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+## 4. Calibrate evidence after removing name cues
+
+The first pass replaces borrower, director and counterparty proper nouns with consistent typed entity tokens. This preserves graph relationships, entity-resolution probabilities and financial calculations while removing name cues from the judgment. A reversible one-to-one token mapping keeps repeated references to the same entity consistent.
+
+The second pass weighs a benign explanation against a risk explanation. A logistic gate is calibrated on the validation cohort using Brier loss against adjudicated outcomes. The decision threshold expresses the relative costs assigned to false positives and false negatives.
+
+<div className="lab-formula">
+
+**Equation 5.3 - Calibrated evidence probability and threshold**
+
+$$
+\begin{aligned}
+c(f_m)&=\sigma\left(\psi^\top v_m^{\mathrm{redacted}}\right),\\
+\psi^*&=\arg\min_\psi\frac{1}{N_{\mathrm{val}}}
+\sum_{m=1}^{N_{\mathrm{val}}}\left(c(f_m)-y_{\mathrm{adj},m}\right)^2,\\
+\mathrm{Flag}(f_m)&\Longleftrightarrow
+c(f_m)\geq\frac{C_{\mathrm{FP}}}{C_{\mathrm{FP}}+C_{\mathrm{FN}}}.
+\end{aligned}
+$$
+
+`v_redacted` represents the evidence after entity-name replacement. `y_adj` is the adjudicated validation outcome. `C_FP` and `C_FN` are the stated decision costs. Raising the false-positive cost raises the probability required to flag a case. The output is an assessment signal. [Source: RP-2026-05, equation 5.3](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+## 5. Investigation benchmark results
+
+The paper reports 3,603 false-positive flags from raw language-model assessment in Cohort C. Its separate 600-case comparison evaluates five backbones before and after the assessment controls. The selected Gemini 3.1 Pro configuration improves case F1 from 81.5% to 86.8%, reduces false positives per case from 1.14 to 0.42, and reduces the reported hallucination rate from 1.6% to 0.2%. [Source: RP-2026-05, abstract and case benchmark](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+The figures preserve the backbone names and values used in the paper. Case F1, false-positive counts, unsupported claims and name disparity measure different behavior. The name test compares counterfactual substitutions of Quebec French and non-Anglo names; it does not establish fairness across every population or decision setting.
+
+<MonitoringResultsFigures />
+
+The effect varies by backbone. DeepSeek V4 Pro changes from 77.4% to 77.6% case F1, while its other error measures improve. Qwen3-72B changes from 71.2% to 80.4%. These differences reinforce the need to inspect each outcome instead of interpreting a single average as a universal improvement. [Source: RP-2026-05, full comparison table](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+## 6. Complete metric specification
+
+The following 14 metrics distinguish observed inconsistencies from confirmed outcomes and preserve data coverage alongside changes. `Div+(a,b)` requires a supported, strictly positive denominator. `t_0` is the assessment time, `t_base` is the saved baseline, and `W` is the aligned observation window. Missing evidence does not imply a mismatch, a match or a zero.
+
+Each definition links to [RP-2026-05](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit). The [metric definitions workbook RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) supplies the catalog context.
+
+### Fraud and consistency
+
+<div className="lab-formula paper-metric-formula">
+
+**`reconciliation_break_share`**
+
+Scope and unit: business, person (ratio).
+
+```text
+1.0 - reconciled_value_share
+```
+
+The portion of eligible source value that remains unmatched across the compared evidence.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`duplicate_transaction_share`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( |J_confirmed_duplicates_pre_dedup|, |J_raw_examined| )
+```
+
+The portion of examined transaction records confirmed as duplicates before deduplication.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`document_contradiction_count`**
+
+Scope and unit: business, person (count).
+
+```text
+|DistinctSupportedCrossDocumentContradictions|  [review signal, not proof of fraud]
+```
+
+Distinct supported inconsistencies between comparable document fields. A contradiction is a review signal, not proof of fraud.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`identity_mismatch_count`**
+
+Scope and unit: business, person (count).
+
+```text
+sum_{attr in PresentSupportedIDAttrs} I( Val_1(attr) != Val_2(attr) )  [absent != mismatch]
+```
+
+Distinct unresolved differences across supported borrower identity attributes. An absent attribute is not a mismatch.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`declared_income_gap_ratio`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( DeclaredIncomeOrRev - ComparableVerifiedIncomeOrRev, ComparableVerifiedIncomeOrRev )
+```
+
+How much declared income exceeds or falls below comparable verified income, expressed relative to verified income.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+### Data quality and coverage
+
+<div className="lab-formula paper-metric-formula">
+
+**`observed_account_coverage`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( |IncludedDeclaredRelevantAccounts|, |DeclaredRelevantAccounts| )
+```
+
+The portion of declared relevant accounts included in the assessment. It does not establish that every external account is known.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`covered_history_days`**
+
+Scope and unit: business, person (days).
+
+```text
+|{ d in Window : AllRequiredSourcesAndAccountsComplete(d) == 1 }|
+```
+
+Days with complete evidence across the required source and account set, accounting for known gaps.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`stale_source_share`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( |{ s in RequiredSources : (t_0 - t_last_sync(s)) > FreshnessTolerance(s) }|, |RequiredSources| )
+```
+
+The portion of required sources older than their configured freshness tolerances.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unclassified_transaction_share`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( |{ j in J_dedup(W) : c_j == unknown.unclassified }|, |J_dedup(W)| )
+```
+
+The portion of eligible posted, deduplicated transaction records without a supported classification.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`reconciled_value_share`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( CrossEvidenceReconciledValue(W), EligibleTransactionValue(W) )
+```
+
+The portion of eligible transaction value supported as reconciled across evidence.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+### Monitoring changes
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_change_from_baseline`**
+
+Scope and unit: business (ratio).
+
+```text
+Div+( Rev(t_0; S_comp) - Rev(t_base; S_comp), Rev(t_base; S_comp) )  where S_comp = A(t_0) cap A(t_base)
+```
+
+The relative increase or decrease in comparable revenue since the saved monitoring baseline.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`liquidity_change_from_baseline`**
+
+Scope and unit: business, person (currency).
+
+```text
+UnrestrictedCash(t_0; S_comp) - UnrestrictedCash(t_base; S_comp)
+```
+
+The money amount by which unrestricted cash has changed since the saved monitoring baseline.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`dscr_change_from_baseline`**
+
+Scope and unit: business (ratio).
+
+```text
+DSCR(t_0; S_comp) - DSCR(t_base; S_comp)  [exact absolute ratio difference]
+```
+
+The absolute change in the debt-service coverage ratio since the saved baseline, rather than a relative percentage change.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`obligation_growth_from_baseline`**
+
+Scope and unit: business, person (ratio).
+
+```text
+Div+( TotalDebt(t_0) - TotalDebt(t_base), TotalDebt(t_base) )
+```
+
+The relative increase or decrease in total debt since the saved monitoring baseline.
+
+[Source: RP-2026-05, metric specification](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+
+</div>
+
+## Supporting sources
+
+- [RP-2026-05 - supporting paper](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit): equations, definitions and reported comparisons.
+- [RS-2026-05 - metric definitions workbook](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit): metric keys, scopes and formula catalog.
+- [RS-2026-06 - document and investigation workbook](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit): supporting document and agent comparisons.
+- [Research Lab monitoring](/research-lab/monitoring): introductory explanation of change assessment.
+- [Financial evidence catalog](/whitepapers/06-financial-evidence-catalog): how these 14 metrics fit into the research catalog.

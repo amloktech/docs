@@ -1,0 +1,184 @@
+---
+title: "Adaptive fraud detection and constrained counterfactual analysis"
+sidebarTitle: "10 - Adaptive defense and recourse"
+description: "RP-2026-10: adaptive fraud evaluation, actionable counterfactuals, evidence value, and an embedded assessment path."
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
+import { ExtensionFigure, PortfolioWaterfall } from '/snippets/whitepapers-extensions-figures.jsx';
+
+**RP-2026-10** · [Supporting paper](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit) · [Results workbook RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit)
+
+## Abstract
+
+Fraud patterns can change in response to a detector. A fixed benchmark therefore does not fully describe resilience against an adapting adversary. Credit assessment has a different limitation: a decline explains the current evidence state but may not show which feasible changes would alter the result. Fast assessment also requires a distinct execution path from a multi-step investigation.
+
+This paper evaluates adversarially adapted fraud detection, constrained counterfactual analysis, value-of-information estimates, and an embedded assessment path. The source reports 74.5% fraud recall at a fixed 1% false-positive rate after the final attack round, compared with 48.2% for the static detector. Its recourse study reports 14.2% conversion among the evaluated declines with a 3.1% realized default rate in the converted population. The embedded path reports 66.1-millisecond p99 latency and credit AUROC of 0.879. [RP-2026-10](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit), [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+## Adaptive fraud as a changing distribution
+
+A static detector is evaluated against a fixed distribution. An adaptive evaluation allows an adversarial generator to change document, payment-flow, and timing patterns while the defender updates its model. The resulting distribution depends partly on the detector itself, a setting often described as performative prediction.
+
+The source uses a red-team generator and a defender in a minimax formulation. The generator seeks difficult fraudulent examples subject to an evasion-cost term. The defender reduces detection loss while maintaining a penalty for false alarms on clean examples. Its reinforcement-learning generator explores changing patterns; the reported comparison measures how much fraud recall survives that adaptation. [RP-2026-10, section 1](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+<div className="lab-formula">
+
+**Equation 10.1 - Adversarial detection objective**
+
+$$
+\begin{aligned}
+\min_{\theta_D}\max_{\pi_{\mathrm{adv}}}
+&\;\mathbb E_{z\sim\mathcal P_{\mathrm{fraud}},\,\widetilde X\sim\pi_{\mathrm{adv}}(\cdot\mid z)}
+\left[\mathcal L_{\mathrm{Det}}(D_{\theta_D}(\widetilde X),1)
+-\lambda_{\mathrm{cost}}C_{\mathrm{evade}}(z,\widetilde X)\right]\\
+&+\mathbb E_{X\sim\mathcal P_{\mathrm{clean}}}
+\left[\mathcal L_{\mathrm{FPR}}(D_{\theta_D}(X),0)\right].
+\end{aligned}
+$$
+
+$D_{\theta_D}$ is the detector and $\pi_{\mathrm{adv}}$ proposes changed fraud examples. The evasion-cost penalty constrains the adversary's changes. The clean-example loss discourages a detector that achieves recall merely by flagging everything.
+
+</div>
+
+<PaperFlow title="Adaptive defense evaluation" steps={[
+  {title:'Establish the reference distribution',body:'Measure both detectors on the initial fraud and clean examples at the stated false-positive setting.'},
+  {title:'Generate changed fraud patterns',body:'Vary document appearance, transaction relationships, and timing within the evaluation constraints.'},
+  {title:'Update the adaptive detector',body:'Use the changed examples and clean-data penalty to improve the defender.'},
+  {title:'Measure each reported round',body:'Compare the static and adapted detectors using the same recall definition and fixed 1% false-positive rate.'}
+]} sources={[{label:'RP-2026-10, section 1',url:'https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit'}]} />
+
+<LabChart chart="adversarial" />
+
+Both detectors start at 76.5% recall. At the final reported round, the adaptive detector retains 74.5% and the static detector falls to 48.2%, a difference of **26.3 percentage points**. The bars use the workbook's published round values. The final-round result describes this attack suite and false-positive setting; it is not a guaranteed minimum recall against every possible future strategy. [RS-2026-07, adversarial evaluation](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+## Constrained counterfactual analysis
+
+A counterfactual asks how an assessment would change under a different evidence or financial state. A useful counterfactual must be feasible, within the borrower's control, and consistent with the model's risk and capacity constraints. Changing an immutable characteristic is not an actionable recommendation.
+
+The paper combines GAM-24's piecewise monotone risk functions with credit-capacity and return constraints. It expresses a minimum-effort change as a mixed-integer linear program. Candidate changes can include adding verifiable evidence, resolving an obligation, or adding eligible collateral. Each change is conditional on the resulting facts being verified. AMLOK supplies the analysis; the institution retains its credit decision and any borrower-facing actions. [RP-2026-10, section 2.1](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+<div className="lab-formula">
+
+**Equation 10.2 - Minimum-effort feasible change**
+
+$$
+\begin{aligned}
+\Delta\mathbf x^*
+&=\arg\min_{\Delta\mathbf x\in\mathcal F_{\mathrm{act}}(\mathbf x_0)}
+\mathbf c_{\mathrm{effort}}^\top|\Delta\mathbf x|,\\
+\text{subject to}\quad
+\widehat{\mathrm{PD}}_{24D}(\mathbf x_0+\Delta\mathbf x)
+&\leq\tau_{\mathrm{PD}},\\
+A_{\mathrm{CBL}}^*(\mathbf x_0+\Delta\mathbf x)
+&\geq A_{\mathrm{req}},\\
+\mathrm{RAROC}&\geq\tau_{\mathrm{ROE}}.
+\end{aligned}
+$$
+
+$\mathcal F_{\mathrm{act}}$ contains permitted, feasible changes. The effort weights compare their costs. A solution must satisfy the configured default-risk threshold, requested capacity, and return constraint. The optimization establishes feasibility within those encoded assumptions, not that the action has occurred or that an institution has approved the request.
+
+</div>
+
+### Worked capacity and rate example
+
+The source example requests CAD 180,000. Initial bank-only evidence supports a conditional capacity estimate of CAD 112,000 at an illustrative 14.90% annual rate. Linking payment-processor and accounting evidence reduces concentration uncertainty and raises the estimate to CAD 168,500 at 13.95%. Resolving CAD 14,500 of verified tax arrears then produces a conditional estimate of CAD 196,500 at 13.55%. [RP-2026-10, Figure 10.1B](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit), [RS-2026-07, recourse steps](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+<ExtensionFigure figure="recourse-capacity" />
+
+<ExtensionFigure figure="recourse-rate" />
+
+The first evidence step adds CAD 56,500 of modeled capacity. The final step adds CAD 28,000, bringing the total above the example request. The rate change from 14.90% to 13.55% is 135 basis points. These outputs describe one conditional study example, not terms available to every borrower.
+
+The broader recourse evaluation reports a 14.2% conversion rate and a 3.1% realized default rate in the converted population. The conversion and default percentages use different denominators. A low average default rate in that evaluated group does not establish that each proposed action is risk-free. [RP-2026-10, abstract and benchmark table](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+## Value of additional evidence
+
+More data can narrow uncertainty, but it can also reveal adverse facts. A connector recommendation should therefore compare the expected information benefit with the cost or friction of obtaining it. The paper defines value of information using the expected positive change in feasible capacity after the additional observation.
+
+<div className="lab-formula">
+
+**Equation 10.3 - Expected value of a new evidence connection**
+
+$$
+\begin{aligned}
+\mathrm{VoI}(m_k:0\rightarrow1\mid\mathbf x_0)
+=&\;\mathbb E_{x_k\sim P(\cdot\mid\mathbf x_0)}
+\left[\max\left(0,
+A_{\mathrm{CBL}}^*(\mathbf x_0\cup\{x_k\})
+-A_{\mathrm{CBL}}^*(\mathbf x_0)\right)\right]\\
+&-C_{\mathrm{connect}}(k).
+\end{aligned}
+$$
+
+The model integrates over possible values of the missing evidence $x_k$. It compares the expected positive capacity gain with connection cost expressed on a compatible scale. A positive value supports requesting the evidence under this objective; it does not promise that the observed result will improve capacity.
+
+</div>
+
+<PaperFlow title="Evaluate a request for more evidence" steps={[
+  {title:'Identify the uncertainty',body:'Determine which missing observation materially affects concentration, cash flow, collateral, or another capacity input.'},
+  {title:'Evaluate possible observations',body:'Estimate the conditional range of evidence and its effect on feasible capacity.'},
+  {title:'Compare benefit with friction',body:'Calculate expected positive gain after the cost of obtaining the evidence.'},
+  {title:'Reassess after verification',body:'Use the evidence actually received, including adverse information, to update the assessment.'}
+]} sources={[{label:'RP-2026-10, section 2.2',url:'https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit'}]} />
+
+The source reports an 88.7% positive-gain calibration result for its connector recommendation evaluation. This is the reported benchmark measure; it is not an 88.7% chance that every connection improves an offer. Additional evidence can improve confidence without changing the estimated terms. [RP-2026-10, benchmark table](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+## Embedded assessment path
+
+The embedded path reuses a precomputed borrower state and evaluates the changed evidence needed for an immediate assessment. Its stages are a state delta, TE-327 delta encoding, GAM-24 and capacity calculation, and deterministic policy plus refresh checks. The source describes the anomalous 1.6% tail as routed to an asynchronous investigation path. [RP-2026-10, section 3](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+<div className="lab-formula">
+
+**Equation 10.4 - Embedded-path timing budget**
+
+$$
+\begin{aligned}
+T_{\mathrm{budget}}
+&=T_{\mathrm{state}}+T_{\mathrm{TE}}+T_{\mathrm{GAM+capacity}}+T_{\mathrm{policy+refresh}}\\
+&=5.1+28.0+19.0+14.0\;\mathrm{ms}\\
+&=66.1\;\mathrm{ms}<250\;\mathrm{ms}.
+\end{aligned}
+$$
+
+The source allocates the total across four stages and separately reports an end-to-end p99 of 66.1 milliseconds. The 250-millisecond value is the experimental target. Adding stage allocations explains the budget; adding independently measured stage percentiles would not establish an end-to-end percentile.
+
+</div>
+
+<ExtensionFigure figure="embedded-stages" />
+
+<ExtensionFigure figure="embedded-percentiles" />
+
+The same embedded configuration reports credit AUROC of 0.879. Its latency comparison is specific to the evaluated path and its available state. It should remain separate from the 11.40-second multi-step workflow in [RP-2026-08](/whitepapers/08-borrower-state-agents), which performs a different task. These are research measurements, not public API service-level commitments. [RP-2026-10, benchmark table and timing specification](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+
+## Portfolio economic scenario
+
+The paper combines fraud-loss avoidance, expected credit-loss reduction, renewal income, and recourse conversion into an annual portfolio scenario. For a CAD 100 million book, the modeled contributions sum to CAD 2.032 million before the CAD 164,000 operating assumption, leaving CAD 1.868 million net.
+
+<PortfolioWaterfall />
+
+The calculation is a scenario with additive contributions. Applying it to a particular book requires consistent populations, time horizons, baseline losses, and treatment of overlap between components. It is not a promise of realized savings, a product price, or a return guarantee.
+
+## Benchmark summary
+
+| Evaluation | Source comparison | Selected result | Interpretation |
+| --- | --- | --- | --- |
+| Adaptive fraud, final round | Static recall 48.2% after starting at 76.5% | Recall 74.5% at 1% FPR | 26.3 percentage-point final-round advantage |
+| Conditional recourse | Current-state decline explanation | Conversion 14.2%; converted-group default 3.1% | Conditional, verified-action population |
+| Evidence recommendation | Unconditional request for more connections | Positive-gain calibration 88.7% | Source-defined recommendation measure |
+| Embedded latency | Paper's 3-to-15-second asynchronous comparison path | p50 38.4 ms; p95 54.2 ms; p99 66.1 ms | Evaluated embedded path |
+| Embedded credit ranking | Same embedded configuration | AUROC 0.879 | Ranking metric, separate from latency |
+| Portfolio scenario | CAD 100 million reference book | CAD 1,868,000.00 annual net modeled benefit | Sum of stated scenario contributions |
+
+Sources: [RP-2026-10, Figures 10.1-10.2 and benchmark table](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit), [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+## Interpretation and connection to the research
+
+Adaptive detection measures robustness to the evaluated changes. Counterfactual analysis measures feasibility under explicit risk, capacity, and return constraints. Value of information measures whether another observation is worth obtaining. Embedded execution measures a particular latency path. The portfolio scenario combines assumptions about their economic contributions without turning those separate results into one universal performance claim.
+
+These methods build on [document and loss models](/whitepapers/07-document-loss-models), [incremental borrower state](/whitepapers/08-borrower-state-agents), and [private collaboration](/whitepapers/09-private-collaboration-transfer). You can also explore the [Research Lab adaptive-defense overview](/research-lab/adaptive-defense).
+
+## References
+
+- [RP-2026-10 - Adaptive fraud detection and constrained counterfactual analysis](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit): adversarial, recourse, information-value, timing, and portfolio-scenario equations and results.
+- [RS-2026-07 - Institutional, transfer, and robustness results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit): reported adversarial rounds, worked capacity and rate steps, and embedded benchmark.

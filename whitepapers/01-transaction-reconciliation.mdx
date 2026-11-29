@@ -1,0 +1,1101 @@
+---
+title: "Transaction classification and financial reconciliation"
+sidebarTitle: "01 - Transaction reconciliation"
+description: "Whitepaper 01: hierarchical bilingual classification, payment-event linking, cash-flow statistics, and five-hop reconciliation."
+---
+
+import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
+
+## Abstract
+
+Reliable financial analysis starts by distinguishing what a transaction means from the way a bank describes it. This paper combines **TE-327**, a Hierarchical Transaction Encoder with 327 categories, with payment-event linking, windowed cash-flow statistics, and reconciliation across commerce, payment, bank, and accounting records. The classification tree contains 14 macro groups, 45 groups, and 327 leaf categories. The statistical engine produces 12,805 windowed attributes, and the paper defines 79 financial metrics across six dimensions.
+
+The reported bilingual transaction benchmark contains 125,000 audited transactions. TE-327 reaches 0.964 macro-group F1, 0.891 leaf-category F1, and 0.988 F1 for linking failed payments to their fees and reversals. The combined reconciliation pipeline reports 1.9% revenue mean absolute percentage error on the study's non-fraud business subset. The sections below explain the method, reproduce every benchmark column, and provide all 79 metric expressions.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), abstract and sections 2-6.
+
+## The problem
+
+A short bank description can hide a supplier payment, a transfer between the borrower's own accounts, loan proceeds, or genuine sales. English and Quebec French abbreviations make those distinctions harder. A failed payment can also produce three ledger entries: the attempted principal, its reversal, and a fee. Counting all three as separate failures exaggerates payment stress.
+
+Calendar boundaries create another problem. Payments on January 31 and February 1 are close together, even though a linear calculation of the day-of-month numbers makes them look far apart. The method therefore keeps economic classification, event identity, calendar timing, and accounting corroboration as separate steps.
+
+<PaperFlow
+  title={"From a posted transaction to a supported metric"}
+  description={"Each stage preserves the evidence needed by the next stage."}
+  steps={[{"title": "Classify the financial event", "body": "TE-327 assigns a macro group, group, and leaf category on the bank-cash-flow or card-activity surface."}, {"title": "Link principal, reversal, and fee", "body": "The pointer head bundles entries belonging to one failed payment."}, {"title": "Build time-window statistics", "body": "Chronological prefix statistics produce balances, cash-flow summaries, cadence, and liquidity excursions."}, {"title": "Reconcile across systems", "body": "Five matching relationships connect orders, payments, payouts, bank entries, invoices, and journals."}, {"title": "Calculate supported metrics", "body": "Cash and accrual measures retain their distinct definitions and supporting evidence."}]}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "sections 2-5"}]}
+/>
+
+## Hierarchical bilingual classification
+
+TE-327 uses a ModernBERT-395M encoder. Instead of treating all 327 categories as unrelated labels, it predicts a path through the classification tree. A leaf probability is the product of the probabilities along that path. An uncertain macro-group prediction becomes `unknown.unclassified`; an uncertain leaf inside a supported group becomes that group's `.unspecified` category. This preserves uncertainty instead of forcing an unsupported detailed classification.
+
+<div className="lab-formula">
+
+**1.1 - Category probabilities and abstention**
+
+$$
+\begin{aligned}
+P(c_{L3}\mid x_j,s_j)&=P(g_{L1}\mid\mathbf h_j)P(g_{L2}\mid g_{L1},\mathbf h_j)P(c_{L3}\mid g_{L2},\mathbf h_j)\\
+\widehat c_j&=\begin{cases}
+\text{unknown.unclassified},&\max P(g_{L1})<\tau_1\\
+g_{L2}.\text{unspecified},&\max_{c\in g_{L2}}P(c\mid g_{L2})<\tau_3
+\end{cases}
+\end{aligned}
+$$
+
+`x_j` is a transaction, `s_j` its surface, and `h_j` its encoded representation. The thresholds control whether the model has enough confidence to publish the relevant level of detail. Otherwise the supported highest-probability leaf is used.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.1.
+
+</div>
+
+### Learning from bilingual and cross-system evidence
+
+The teacher-student objective combines classification at all three levels, payment-rail classification, teacher-logit matching, bilingual counterparty alignment, and payment-event linking. The source uses a Qwen2.5-72B teacher with journal and lender-schedule context. Counterparty contrastive learning brings English and French descriptions of the same entity closer together in representation space.
+
+<div className="lab-formula">
+
+**1.2 - Multi-task classification objective**
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{TE}}={}&\sum_{\ell=1}^{3}\mathcal L_{\mathrm{CE}}(y^{(\ell)},\widehat p^{(\ell)})
++\alpha_{\mathrm{rail}}\mathcal L_{\mathrm{CE}}(y_{\mathrm{rail}},\widehat p_{\mathrm{rail}})\\
+&+\beta_{\mathrm{KL}}\tau^2D_{\mathrm{KL}}\!\left(\sigma(z^{\mathrm{tch}}/\tau)\parallel\sigma(z^{\mathrm{stu}}/\tau)\right)
++\gamma_{\mathrm{con}}\mathcal L_{\mathrm{SupCon}}+\lambda_{\mathrm{ptr}}\mathcal L_{\mathrm{Ptr}}\\
+\mathcal L_{\mathrm{SupCon}}={}&-\sum_{j\in\mathcal B}\frac1{|\mathcal P(j)|}\sum_{p\in\mathcal P(j)}
+\ln\frac{\exp((\widetilde{\mathbf h}_j\cdot\widetilde{\mathbf h}_p)/\tau_c)}
+{\sum_{a\in\mathcal B,\,a\ne j}\exp((\widetilde{\mathbf h}_j\cdot\widetilde{\mathbf h}_a)/\tau_c)}
+\end{aligned}
+$$
+
+Cross-entropy rewards the correct category. KL divergence transfers the teacher distribution. The contrastive term uses positive counterparty pairs `P(j)` within a batch `B`; the pointer term learns which ledger entries belong to the same payment event. The Greek coefficients weight these objectives.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.2.
+
+</div>
+
+### One failed payment, one event
+
+The pointer searches for a failed principal within three Payments Canada business days before or after the associated fee. A null candidate allows the model to leave a fee unmatched. The principal, reversal, and fee form one tuple. Returned-payment amount sums the distinct principals, while fee outflows remain a separate cash-flow measure.
+
+<div className="lab-formula">
+
+**1.3 - Principal, fee, and reversal linking**
+
+$$
+\begin{aligned}
+P_{\mathrm{ptr}}(p\mid f)&=\operatorname{softmax}_{p\in\mathcal W_{\pm3d}(f)\cup\{\varnothing\}}
+\left(\mathbf h_f^\top\mathbf W_{\mathrm{ptr}}\mathbf h_p\right)\\
+\operatorname{nsf\_event\_count}(W)&=\left|\operatorname{BundledTuples}(p_{\mathrm{failed}},r_{\mathrm{rev}},f_{\mathrm{fee}})\right|
+\end{aligned}
+$$
+
+The bilinear score measures whether a principal and fee belong together. `W` is the observation window. The event count is the number of bundled failures, rather than the number of ledger lines.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.3.
+
+</div>
+
+## Cash-flow statistics and liquidity
+
+Events are sorted once in chronological order. Sparse category slices then use compressed-sparse-row indexing, prefix sums, and Welford second moments. Sorting costs `O(M log M)` for `M` events; the subsequent sketch pass is linear. The source reports 7,044 bank-cash-flow attributes and 5,761 card-activity attributes across seven windows and ten statistics, with a 4.8 ms sketch runtime per borrower under its benchmark conditions.
+
+<div className="lab-formula">
+
+**1.4 - Prefix sums and stable variance**
+
+$$
+\begin{aligned}
+S_{1,k}&=\sum_{m=1}^{k}x_m\\
+M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k)\\
+\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}
+\end{aligned}
+$$
+
+The prefix sum supports window totals without rescanning every event. Welford accumulation keeps variance numerically stable. The source uses `Delta_ab` for the correction needed when subtracting prefix second moments to recover a window variance.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.4.
+
+</div>
+
+### Consolidated cash and account-level overdrafts
+
+A business can have one overdrawn account while its total balance remains positive. `negative_balance_days` tests the sum across assessed accounts. `overdraft_days` tests whether any assessed account is negative, counting each calendar day once. Cash shocks compare the consolidated balance with a rolling 60-day median and median absolute deviation. Recovery requires five consecutive days at or above 90% of the reference balance.
+
+<div className="lab-formula">
+
+**1.5 - Negative balances, shocks, and recovery**
+
+$$
+\begin{aligned}
+\operatorname{negative\_balance\_days}(W)&=\sum_{d\in W}\mathbb I\!\left(\sum_{a\in\mathcal A}B_{a,d}<0\right)\\
+\operatorname{overdraft\_days}(W)&=\sum_{d\in W}\mathbb I\!\left(\min_{a\in\mathcal A}B_{a,d}<0\right)\\
+B_{\mathrm{shock}}(d)&=\max\!\left(B_{\mathrm{floor}},\operatorname{Med}_{60d}(B)-2.5\operatorname{MAD}_{60d}(B)\right)\\
+d_{\mathrm{rec},k}&=\min\{d>d_{\mathrm{start},k}:B_{d\ldots d+4}\ge0.9\operatorname{Med}_{60d}(B)\}
+\end{aligned}
+$$
+
+`B_a,d` is the closing balance for account `a` on day `d`. The floor is the declared balance threshold. The recovery condition applies throughout the five-day interval. An unrecovered excursion remains open at the assessment time.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.5.
+
+</div>
+
+### Receipt timing around a month boundary
+
+Circular statistics treat the end and start of a month as adjacent. The source example compares January 31 and February 1: linear day-of-month standard deviation is 15.0 days, while its circular calculation is 0.54 days. This measure describes timing regularity; it does not change receipt amounts.
+
+<div className="lab-formula">
+
+**1.6 - Circular receipt cadence**
+
+$$
+\begin{aligned}
+\theta_k&=2\pi\frac{\operatorname{DayOfMonth}(t_k)}{\operatorname{DaysInMonth}(t_k)}\\
+\bar R&=\sqrt{\left(\frac1N\sum_{k=1}^{N}\cos\theta_k\right)^2+
+\left(\frac1N\sum_{k=1}^{N}\sin\theta_k\right)^2}\\
+\operatorname{receipt\_day\_of\_month\_stddev}&=\frac{30.4375}{2\pi}\sqrt{-2\ln\bar R}
+\end{aligned}
+$$
+
+Each receipt date becomes an angle. `R-bar` measures how tightly those angles cluster. The last expression converts circular dispersion back to an equivalent number of days.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.6.
+
+</div>
+
+## Five-hop reconciliation and financial statements
+
+Gross card or marketplace sales do not equal the bank deposit. Refunds, merchant fees, reserve movements, and settlement delay explain the difference. The expected settlement applies a zero-to-five-business-day lag distribution, then matches candidate payouts to bank deposits by both date and amount. Jonker-Volgenant bipartite assignment supplies the pairwise matches.
+
+The five relationships are `order_payment`, `payment_payout`, `payout_bank`, `invoice_bank`, and `bank_journal`. They are related matching problems, rather than a requirement that every transaction passes through a single linear chain. The statistical catalog also identifies 43 cross-system attributes.
+
+<div className="lab-formula">
+
+**1.7 - Expected settlement and matching cost**
+
+$$
+\begin{aligned}
+\widehat D_t^{(P\to B)}&=\sum_{\delta=0}^{5}\kappa_\delta
+\left(S_{t-\delta}^{(P)}-R_{t-\delta}^{(P)}-f_{t-\delta}^{(P)}-\Delta H_{t-\delta}^{(P)}\right)\\
+\min_{X_{pb}\in\{0,1\}}\quad&\sum_{p=1}^{M_p}\sum_{b=1}^{M_b}X_{pb}
+\left[\lambda_t|\Delta d_{\mathrm{CA}}(t_p,t_b)-\widehat\delta|
++\lambda_a\frac{|D_b-\widehat D_p|}{\max(\widehat D_p,\varepsilon)}\right]\\
+&+\psi_{\mathrm{unm}}\sum_{p=1}^{M_p}\left(1-\sum_{b=1}^{M_b}X_{pb}\right)
+\end{aligned}
+$$
+
+`S`, `R`, `f`, and `Delta H` represent sales, refunds, fees, and reserve changes. `kappa` is the lag weight. The matching objective penalizes date mismatch, relative amount mismatch, and unmatched payouts; assignment constraints prevent duplicate matching.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.7.
+
+</div>
+
+GIFI/GAAP statement spreading keeps accrual measures distinct from cash movements. EBITDA adds stated depreciation and amortization to operating profit. The method does not automatically add back discretionary expenses. Free cash flow deducts cash capital expenditure, while the balance-sheet discrepancy tests whether assets equal liabilities plus equity.
+
+<div className="lab-formula">
+
+**1.8 - Accrual and cash-flow identities**
+
+$$
+\begin{aligned}
+\operatorname{ebitda}&=\operatorname{EBIT}_{\mathrm{GIFI}}+\operatorname{Depr}_{\mathrm{stmt}}+\operatorname{Amort}_{\mathrm{stmt}}\\
+\operatorname{free\_cash\_flow}&=\operatorname{operating\_net\_cash\_flow}-\operatorname{CapEx}_{\mathrm{cash}}\\
+\Delta_{\mathrm{BS}}&=|A-(L+E)|
+\end{aligned}
+$$
+
+`A`, `L`, and `E` are assets, liabilities, and equity. These identities keep supported statement entries and observed cash transactions traceable to their respective sources.
+
+Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.8.
+
+</div>
+
+## Reported benchmark results
+
+The classification results use the paper's 125,000 audited bilingual transactions from the out-of-time evaluation. F1 ranges from zero to one and combines precision and recall; higher is better. Revenue MAPE is a separate reconciliation result on the stated non-fraud business subset; lower is better. Throughput uses the benchmark's different API and GPU execution conditions and should be read with those conditions.
+
+<PaperBars
+  title={"Macro-group classification"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.514}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.892}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.931}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.964}}]}
+  series={[{"key": "value", "label": "L1 F1"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+/>
+
+<PaperBars
+  title={"Leaf-category classification"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.312}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.748}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.834}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.891}}]}
+  series={[{"key": "value", "label": "327-category F1"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+/>
+
+<PaperBars
+  title={"Quebec French classification"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.241}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.731}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.819}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.884}}]}
+  series={[{"key": "value", "label": "French leaf F1"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+/>
+
+<PaperBars
+  title={"Failed-payment event linking"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 0.584}}, {"label": "Zero-shot language-model baseline", "values": {"value": 0.812}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 0.885}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 0.988}}]}
+  series={[{"key": "value", "label": "NSF linking F1"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+/>
+
+<PaperBars
+  title={"Revenue reconciliation error"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 16.9}}, {"label": "Zero-shot language-model baseline", "values": {"value": 5.4}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 2.6}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 1.9}}]}
+  series={[{"key": "value", "label": "Revenue MAPE"}]}
+  unit={"%"}
+  decimals={1}
+  max={20}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+/>
+
+<PaperBars
+  title={"Classification throughput"}
+  description={"Reported comparison from the same benchmark table."}
+  rows={[{"label": "Aggregator / regex proxy", "values": {"value": 220}}, {"label": "Zero-shot language-model baseline", "values": {"value": 14}}, {"label": "Flat ModernBERT-395M classifier", "values": {"value": 635}}, {"label": "TE-327 + five-hop reconciliation", "values": {"value": 610}}]}
+  series={[{"key": "value", "label": "Transactions per second"}]}
+  unit={"transactions/s"}
+  decimals={0}
+  max={700}
+  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  note={"Source conditions: proxy uses API throughput; the zero-shot baseline uses language-model inference; ModernBERT uses GPU inference. The separate 4.8 ms figure is the attribute-sketch runtime, not total end-to-end latency."}
+/>
+
+The source additionally reports **91.2% recall for manual journal stuffing** in the reconciliation study and **51.4% category coverage** for the aggregator proxy. These describe the source study and its proxy configuration. [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), abstract, section 1, and Figure 1.1.
+
+## Metric definitions (79)
+
+These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), metric-definition table.
+
+### Cash flow
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{j in J(W) : a_j > 0} a_j"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`total_outflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{j in J(W) : a_j < 0} |a_j|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_cash_flow`**
+
+Scope and unit: business, person [currency].
+
+<code>{"(total_inflows - internal_transfer_inflows) - (total_outflows - internal_transfer_outflows)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_cash_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_cash_outflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.* union tax.* union financial.fee.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_net_cash_flow`**
+
+Scope and unit: business, person [currency].
+
+<code>{"operating_cash_inflows - operating_cash_outflows"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`internal_transfer_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`financing_inflows`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.* union financing.equity_in.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`positive_cashflow_month_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( |{m in M_full : net_cash_flow_m > 0}|, |M_full| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cashflow_volatility`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cashflow_change_90d`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( NCF_op(0..90d) - NCF_op(91..180d), |NCF_op(91..180d)| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`posted_transaction_count`**
+
+Scope and unit: business [count].
+
+<code>{"|J_dedup(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipt_count`**
+
+Scope and unit: business [count].
+
+<code>{"sum_{a_j > 0} I(c_j in revenue.* union transfer.processor_payout_matched)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`owner_contribution_inflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j == financing.equity_in.owner)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`owner_distribution_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financing.equity_out.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_proceeds_inflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`observed_debt_service`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financing.debt_service.* union financial.interest.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`bank_fee_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in financial.fee.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_withdrawal_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j == cash.withdrawal)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payroll_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.payroll.* union expense.benefits.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`inventory_purchase_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in expense.inventory.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`internal_transfer_outflows`**
+
+Scope and unit: business [currency].
+
+<code>{"sum_{a_j < 0} |a_j| * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`spending_to_receipts_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( operating_cash_outflows, operating_cash_inflows )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`spending_to_receipts_change_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"(O_op/I_op)_{0..90d} - (O_op/I_op)_{91..180d}"}</code>
+
+</div>
+
+### Liquidity
+
+<div className="lab-formula paper-metric-formula">
+
+**`unrestricted_cash`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{a in A_unrestricted} B_{a, t_0}"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`average_daily_balance`**
+
+Scope and unit: business, person [currency].
+
+<code>{"(1 / |D_cov|) * sum_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`minimum_daily_balance`**
+
+Scope and unit: business, person [currency].
+
+<code>{"min_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`negative_balance_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"sum_{d in D_cov} I( sum_{a in A_cons} B_{a,d} < 0 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_buffer_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"Div+( unrestricted_cash, O_essential(W) / |W|_days )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`current_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( CurrentAssets(t_0), CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`quick_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Cash + ShortTermInv + EligibleAR, CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( unrestricted_cash, CurrentLiabilities(t_0) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_stddev`**
+
+Scope and unit: business [currency].
+
+<code>{"sqrt( (1 / (|D_cov| - 1)) * sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_coefficient_of_variation`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( balance_stddev, |average_daily_balance| )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`maximum_daily_balance`**
+
+Scope and unit: business [currency].
+
+<code>{"max_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`median_daily_balance`**
+
+Scope and unit: business [currency].
+
+<code>{"median_{d in D_cov} B_cons(d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`low_balance_days`**
+
+Scope and unit: business [days].
+
+<code>{"sum_{d in D_cov} I( B_cons(d) < B_declared_floor )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_change_90d`**
+
+Scope and unit: business [currency].
+
+<code>{"B_cons(t_0) - B_cons(t_0 - 90d)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`cash_shock_count`**
+
+Scope and unit: business [count].
+
+<code>{"|{ k : B_cons(d_start_k) < max(B_floor, Med_60d(B) - 2.5*MAD_60d(B)) }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`balance_recovery_days`**
+
+Scope and unit: business [days].
+
+<code>{"(d_rec_K - d_start_K) where B_cons(d..d+4) >= 0.90*Med_60d(B_pre)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unrecovered_cash_shock_count`**
+
+Scope and unit: business [count].
+
+<code>{"|{ k : d_rec_k == infinity as of t_0 }|"}</code>
+
+</div>
+
+### Revenue quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_revenue`**
+
+Scope and unit: business [currency].
+
+<code>{"Rev_corroborated(W) - circular_flow_amount(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`recurring_revenue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev_recurring_supported(W), verified_revenue )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_growth_yoy`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev(W) - Rev(W - 365d), Rev(W - 365d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_growth_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev(0..90d) - Rev(91..180d), Rev(91..180d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_volatility`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( std_m(Rev_m), mean_m(Rev_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`refund_amount_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |a_j|*I(c_j == refund.customer), GrossEligibleSales(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`chargeback_amount_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |a_j|*I(c_j == dispute.chargeback_debit), ProcessedSalesValue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`revenue_cash_realization`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( MatchedCashCollections(W), RecognizedSales(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unverified_receipts_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( I_candidate_unresolved(W), operating_cash_inflows + I_candidate_unresolved(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`nonrecurring_revenue_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( Rev_one_off_supported(W), verified_revenue )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_gap_mean_days`**
+
+Scope and unit: business [days].
+
+<code>{"mean_{r=2..R} (t_op_r - t_op_{r-1})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_gap_stddev_days`**
+
+Scope and unit: business [days].
+
+<code>{"std_{r=2..R} (t_op_r - t_op_{r-1})"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`receipt_day_of_month_stddev`**
+
+Scope and unit: business [days].
+
+<code>{"(30.4375 / (2*pi)) * sqrt( -2 * ln(R_bar_vonMises) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`zero_revenue_month_count`**
+
+Scope and unit: business [count].
+
+<code>{"sum_{m in M_full} I( operating_cash_inflows_m == 0 )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipts_volatility`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( std_m(operating_cash_inflows_m), mean_m(operating_cash_inflows_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_receipts_change_90d`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( I_op(0..90d) - I_op(91..180d), I_op(91..180d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`days_since_last_operating_receipt`**
+
+Scope and unit: business [days].
+
+<code>{"floor( t_0 - max_{r in OpReceipts} t_r )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`unclassified_receipt_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{a_j>0, ext} a_j*I(c_j == unknown.unclassified), ExternalInflows(W) )"}</code>
+
+</div>
+
+### Profitability
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"RecognizedRevenue(W) - COGS(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`gross_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( gross_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ebitda`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_profit + Depr_stmt + Amort_stmt [zero automatic discretionary addbacks]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`ebitda_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( ebitda, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"gross_profit - OperatingExpenses_ex_Financing(W)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`operating_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( operating_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_profit`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_profit - InterestExpense - IncomeTax +/- NonOperatingItems"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`net_margin`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( net_profit, RecognizedRevenue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`free_cash_flow`**
+
+Scope and unit: business [currency].
+
+<code>{"operating_net_cash_flow - sum_{a_j<0} |a_j|*I(c_j in investing.acquisition.*)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`return_on_assets`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( net_profit, 0.5 * (TotalAssets_open + TotalAssets_close) )"}</code>
+
+</div>
+
+### Payment behavior
+
+<div className="lab-formula paper-metric-formula">
+
+**`nsf_event_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)| [excludes fee as separate event]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`overdraft_days`**
+
+Scope and unit: business, person [days].
+
+<code>{"sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 ) [deduplicated across accounts per day]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`returned_payment_amount`**
+
+Scope and unit: business, person [currency].
+
+<code>{"sum_{p in DistinctReturnedPaymentPrincipals} |a_p| [excludes duplicate fee rows]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`delinquent_obligation_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|{ o in SupportedObligations : DPD_o(t_0) > 0 }|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`maximum_days_past_due`**
+
+Scope and unit: business, person [days].
+
+<code>{"max_{o in ObligationsWithKnownDues} DPD_o(t_0)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`on_time_payment_share`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( PaidByContractualDueDateCount(W), ElapsedEligibleObligationDuesCount(W) )"}</code>
+
+</div>
+
+### Financial reporting quality
+
+<div className="lab-formula paper-metric-formula">
+
+**`bank_accounting_match_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( MatchedBankToJournalValue(W), EligibleBankTransactionValue(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`statement_balance_discrepancy`**
+
+Scope and unit: business [currency].
+
+<code>{"| TotalAssets(t_stmt) - (TotalLiabilities(t_stmt) + TotalEquity(t_stmt)) |"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`material_adjustment_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum |MaterialAccountingAdjustments(W)|, PreAdjustmentActivityMagnitude(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`books_closing_lag_days`**
+
+Scope and unit: business [days].
+
+<code>{"t_period_finalized_or_closed - t_accounting_period_end"}</code>
+
+</div>
+
+## Supporting material
+
+- [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit): original paper, equations 1.1-1.8, Figure 1.1, and the 79-metric table.
+- [RS-2026-01](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit): corpus and cohort definitions.
+- [Financial event representation and credit risk](/whitepapers/02-financial-event-credit): how these histories feed the next modeling stage.
+- [Entity and network risk](/whitepapers/03-entity-network-risk): counterparties, circular flows, and concentration.
