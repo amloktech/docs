@@ -1,0 +1,212 @@
+---
+title: "Financial and model benchmarks"
+sidebarTitle: "Benchmarks"
+description: "Explore AMLOK's research dimensions, compare financial task results, and read published frontier and open-weight model benchmarks with their sources and evaluation settings."
+keywords: ["financial benchmarks", "credit model comparison", "frontier models", "open-weight models"]
+---
+
+import { PaperBars } from "/snippets/whitepaper-figures.jsx";
+
+AMLOK combines specialized models, financial calculations, and controlled tool use. Its research evaluates transaction meaning, credit risk, cash-flow forecasts, and investigation quality. The comparisons below connect those results to their study populations and place them alongside public research on leading general-purpose models.
+
+**Read each result within its benchmark.** The AMLOK study compares methods on its financial tasks. External model reports measure different tasks, datasets, and tool configurations. A credit AUROC of 0.876 and a general-reasoning score of 94.2% describe different outcomes; neither is a universal accuracy score.
+
+The [research timeline](/research/index#research-timeline) runs from **August 2025 through November 2026**; historical assessment windows are listed in [study populations](/research/datasets). External sources were reviewed on **November 29, 2026**. Model names identify the versions evaluated in each source.
+
+## Financial dimensions
+
+The research catalog defines **24 dimensions and 184 metrics**. The six groups below organize those dimensions for reading; they do not add new catalog categories or imply a separate performance score for every dimension. See the complete [metric definitions](/research/resources/metric-taxonomy) and [catalog](/research/catalog).
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Research area\"", "--lab-col-2": "\"Dimensions\"", "--lab-col-3": "\"What you assess\""}}>
+
+| Research area | Dimensions | What you assess |
+| --- | --- | --- |
+| Identity and evidence | Identity and verification; Ownership and control; Financial reporting quality; Data quality and coverage | Who the evidence describes, who controls the business, and how well the records support a conclusion |
+| Cash and trading activity | Cash flow; Liquidity; Revenue quality; Commerce and subscriptions | How money moves, how much is available, and which receipts reflect operating activity |
+| Business finances | Profitability; Working capital; Debt and leverage; Tax and statutory obligations | Operating economics, cash tied up in trading, financing commitments, and statutory obligations |
+| Capacity and resilience | Repayment capacity; Collateral and security; Forecasting and stress; Operating resilience | Supported debt service, collateral coverage, and sensitivity to adverse conditions |
+| Guarantor and credit behavior | Income and affordability; Income stability; Payment behavior; Credit history | Income support, payment patterns, and historical credit evidence |
+| Relationships and change | Concentration; Fraud and consistency; Related-party and network exposure; Monitoring changes | Dependency, contradictory evidence, connected exposures, and material changes over time |
+
+</div>
+
+## Study performance at a glance
+
+The complete study contains **275,019 deal assessments**. Cohort C contains **41,250 assessments**, with **40,508** in its credit evaluation after the stated fraud exclusions. Transaction, forecasting, and investigation tests use the task-specific populations shown below. These are results reported in the linked research papers and supplements.
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Task\"", "--lab-col-2": "\"Reported result\"", "--lab-col-3": "\"Evaluation population\"", "--lab-col-4": "\"Supporting research\""}}>
+
+| Task | Reported result | Evaluation population | Supporting research |
+| --- | --- | --- | --- |
+| Transaction classification | TE-327: **0.891 leaf-category F1** across 327 categories | 125,000 audited bilingual transactions | [Transaction study, RP-2026-01](/whitepapers/01-transaction-reconciliation), section 6 and Figure 1.1 |
+| Credit ranking | CRA-Dual: **0.876 AUROC** | 40,508 non-fraud Cohort C assessments, including 2,558 defaults; 12-month outcome | [Credit results, RS-2026-03](/research/resources/credit-results), `01_Credit_PD_Benchmarks`, C5:C12 |
+| Lending-policy outcome | CRA-Dual: **83.6% approval at 4.5% loss** | The same 40,508-assessment credit population | [Credit results, RS-2026-03](/research/resources/credit-results), H5:H12 |
+| Cash-flow forecasting | Supplier-stressed configuration: **14.8% weighted WAPE**, versus **19.8%** for industry XGBoost | 39,930 active cases: 12,952 short-history and 26,978 established-history cases | [Capacity study, RP-2026-04](/whitepapers/04-lending-capacity), section 6 |
+| Investigation | Gemini 3.1 Pro with assessment controls: **86.8% case F1** | 600 investigation cases | [Monitoring study, RP-2026-05](/whitepapers/05-monitoring-investigation), section 5 |
+| Controlled tool use | **98.9% tool precision** and **99.7% schema/reference validity** | 2,400 multi-step workflows | [Agent study, RP-2026-08](/whitepapers/08-borrower-state-agents), workflow reliability |
+
+</div>
+
+F1 combines precision and recall. AUROC measures ranking across decision thresholds. WAPE measures aggregate absolute forecast error relative to aggregate observed magnitude. Higher F1 and AUROC are better; lower WAPE is better. Read the [study populations](/research/datasets) and [full results](/research/benchmarks) for the remaining outcomes and definitions.
+
+## Comparisons within the financial study
+
+### Credit ranking
+
+These eight methods use the same reported credit benchmark. The Llama entry is a ledger-specific QLoRA configuration, while the TabPFN entry is an ensemble with gradient-boosted trees. CRA-Dual combines business and guarantor evidence with the GAM-24 risk model. The comparison evaluates each complete configuration.
+
+<PaperBars
+  title="Credit discrimination on Cohort C"
+  description="AUROC on 40,508 credit-eligible assessments. Higher is better."
+  rows={[
+    {label: "Bureau logistic baseline", values: {score: 0.721}},
+    {label: "Llama-3.3-70B ledger QLoRA", values: {score: 0.714}},
+    {label: "Cash-flow LightGBM", values: {score: 0.798}},
+    {label: "Bureau + reconciled cash-flow GBDT", values: {score: 0.816}},
+    {label: "TabPFN-v2Sub + GBDT ensemble", values: {score: 0.819}},
+    {label: "CRA-Business", values: {score: 0.854}},
+    {label: "CRA-Network", values: {score: 0.866}},
+    {label: "CRA-Dual + GAM-24", values: {score: 0.876}}
+  ]}
+  series={[{key: "score", label: "Credit AUROC"}]}
+  decimals={3}
+  max={1}
+  note="The named Llama configuration is the study's evaluated baseline. Its score does not represent every Llama-based system or a current frontier-model service."
+  sources={[
+    {label: "RS-2026-03", url: "/research/resources/credit-results", detail: "01_Credit_PD_Benchmarks, C5:C12"},
+    {label: "RP-2026-02", url: "/whitepapers/02-financial-event-credit", detail: "credit evaluation"}
+  ]}
+/>
+
+### Transaction meaning
+
+This task assigns each transaction to one of 327 leaf categories. The flat ModernBERT classifier and TE-327 share an encoder family but use different classification structures. The paper does not name the zero-shot language model, so its label remains generic.
+
+<PaperBars
+  title="Transaction classification on the bilingual test set"
+  description="Leaf-category F1 on 125,000 audited out-of-time transactions. Higher is better."
+  rows={[
+    {label: "Aggregator / regex proxy", values: {score: 0.312}},
+    {label: "Zero-shot language-model baseline", values: {score: 0.748}},
+    {label: "Flat ModernBERT-395M classifier", values: {score: 0.834}},
+    {label: "TE-327 + five-hop reconciliation", values: {score: 0.891}}
+  ]}
+  series={[{key: "score", label: "327-category F1"}]}
+  decimals={3}
+  max={1}
+  sources={[{label: "RP-2026-01", url: "/whitepapers/01-transaction-reconciliation", detail: "section 6 and Figure 1.1"}]}
+/>
+
+### Investigation with the same model backbone
+
+This comparison measures each backbone before and after the study's assessment controls. It shows how evidence handling and deterministic checks affect a language-model workflow. The names identify the study configurations, rather than the newer releases in the external benchmarks below.
+
+<PaperBars
+  title="Investigation quality across five model backbones"
+  description="Case F1 on the same 600-case investigation benchmark. Higher is better."
+  rows={[
+    {label: "Claude Sonnet 4.6", values: {raw: 61.4, controlled: 69.8}},
+    {label: "Qwen3-72B", values: {raw: 71.2, controlled: 80.4}},
+    {label: "DeepSeek V4 Pro", values: {raw: 77.4, controlled: 77.6}},
+    {label: "GPT-5.5", values: {raw: 80.1, controlled: 84.3}},
+    {label: "Gemini 3.1 Pro", values: {raw: 81.5, controlled: 86.8}}
+  ]}
+  series={[{key: "raw", label: "Raw assessment"}, {key: "controlled", label: "With assessment controls"}]}
+  unit="%"
+  decimals={1}
+  max={100}
+  note="The effect depends on the backbone. The source also reports false positives, unsupported claims, and counterfactual name tests; case F1 alone does not summarize every outcome."
+  sources={[{label: "RP-2026-05", url: "/whitepapers/05-monitoring-investigation", detail: "section 5, full comparison table"}]}
+/>
+
+## Public frontier-model research
+
+The following published results provide context for general-purpose scientific agents. **AMLOK is not an entrant in these external evaluations.** Each score belongs to its named model and test setup; these results do not measure lending accuracy or establish a ranking against the financial study above.
+
+<PaperBars
+  title="Frontier models: Terminal-Bench-Science 0.1"
+  description="Published scientific terminal-task scores. Higher is better within this benchmark; the execution setups differ."
+  rows={[
+    {label: "GPT-6.2 Astra", values: {score: 77.1}},
+    {label: "Claude Fable 5.2", values: {score: 74.6}},
+    {label: "Gemini 4 Neon", values: {score: 70.5}}
+  ]}
+  series={[{key: "score", label: "Published score"}]}
+  unit="%"
+  decimals={1}
+  max={100}
+  note="OpenAI reports Astra at Max reasoning. Anthropic reports Fable at maximum reasoning in Claude Code. Google reports Neon at the highest thinking setting using mini-swe-agent vision, averaging reward over five attempts per task."
+  sources={[
+    {label: "OpenAI release", url: "https://openai.com/index/introducing-gpt-6-2-astra-sol/", detail: "Terminal-Bench-Science 0.1 chart"},
+    {label: "Anthropic release", url: "https://www.anthropic.com/claude-fable-and-mythos-5-2", detail: "scientific research benchmark"},
+    {label: "Google results", url: "https://deepmind.google/models/gemini/", detail: "Neon performance table"},
+    {label: "Google methodology", url: "https://deepmind.google/models/evals-methodology/gemini-4-neon/", detail: "science and math"}
+  ]}
+/>
+
+OpenAI's cited release does not identify Astra's execution harness. The benchmark measures scientific work in a terminal, where tools and execution budgets affect the outcome. Read these as publisher-reported results with their attached settings.
+
+## Public open-weight model research
+
+Moonshot publishes the following comparisons for **Kimi K3.1 Pro**, **DeepSeek-V4.1-Flash-1017**, and **GLM-5.3** at maximum reasoning effort. These are selected releases with downloadable weights. Their licenses differ: [Kimi](https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE), [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/LICENSE), and [GLM](https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE).
+
+### Financial research tasks
+
+[FrontierFinance](https://arxiv.org/html/2608.11683v1) contains 220 investment-research questions and 11,543 expert rubric criteria. Its headline metric averages the proportion of satisfied criteria per question. This evaluates financial research answers and evidence gathering; it does not measure borrower default prediction or lending losses.
+
+<PaperBars
+  title="Open-weight models: Moonshot-reported FrontierFinance results"
+  description="Published financial-research rubric scores using the Finance Agent v2 harness. Higher is better."
+  rows={[
+    {label: "Kimi K3.1 Pro", values: {score: 58.6}},
+    {label: "DeepSeek-V4.1-Flash-1017", values: {score: 54.5}},
+    {label: "GLM-5.3", values: {score: 57.5}}
+  ]}
+  series={[{key: "score", label: "FrontierFinance score"}]}
+  unit="%"
+  decimals={1}
+  max={100}
+  note="Source: Moonshot's comparison, not the separate Samaya leaderboard. Finance Agent v2 names the harness here; FrontierFinance names the dataset."
+  sources={[{label: "Moonshot model card", url: "https://huggingface.co/moonshotai/Kimi-K3.1-Pro#3-evaluation-results", detail: "Frontier Finance row and evaluation footnotes"}]}
+/>
+
+### General scientific reasoning
+
+GPQA Diamond measures scientific question answering. Its percentages use a different task and scoring rule from FrontierFinance.
+
+<PaperBars
+  title="Open-weight models: Moonshot-reported GPQA Diamond results"
+  description="Published general scientific-reasoning scores at maximum reasoning effort. Higher is better."
+  rows={[
+    {label: "Kimi K3.1 Pro", values: {score: 94.2}},
+    {label: "DeepSeek-V4.1-Flash-1017", values: {score: 92.2}},
+    {label: "GLM-5.3", values: {score: 91.7}}
+  ]}
+  series={[{key: "score", label: "GPQA Diamond"}]}
+  unit="%"
+  decimals={1}
+  max={100}
+  sources={[{label: "Moonshot model card", url: "https://huggingface.co/moonshotai/Kimi-K3.1-Pro#3-evaluation-results", detail: "GPQA-Diamond row"}]}
+/>
+
+Moonshot specifies temperature 1.0 and top-p 0.95 for Kimi. The card does not establish identical sampling settings or local weight execution for every comparator. These are attributed public measurements, not AMLOK reruns.
+
+## How to interpret the comparison
+
+Use the financial study to compare named methods on the same lending task. Use external benchmarks to understand general model capabilities on their own test sets. A model's published scientific or financial-research score does not supply a missing credit AUROC, transaction F1, or default-loss estimate.
+
+<div className="lab-formula">
+
+**Difference within a shared benchmark**
+
+$$
+\Delta M=M_{\mathrm{configuration\ A}}-M_{\mathrm{configuration\ B}}
+$$
+
+The metric $M$, test population, outcome horizon, and evaluation rules must match. In the reported credit table, $0.876-0.819=0.057$ AUROC points for CRA-Dual versus the TabPFN-v2Sub + GBDT ensemble. This is a difference between point estimates, not a 5.7% increase in accuracy or a statement of statistical significance.
+
+Source: [RS-2026-03, credit benchmark](/research/resources/credit-results).
+
+</div>
+
+For a controlled comparison, match the evidence cutoff, test examples, available tools, model versions, and scoring rules. Keep unsuccessful attempts in the evaluation and report uncertainty at the appropriate unit, such as borrower or case. See [study methods](/research/reproducibility) for the financial evaluation definitions and [the architecture](/research/architecture) for the roles of models and deterministic calculations.
