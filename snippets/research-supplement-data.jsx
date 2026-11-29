@@ -1,10 +1,10 @@
-export const SupplementRecords = ({ columns, rows, formulaColumn = -1, titleColumn = 0 }) => <div>
+export const SupplementRecords = ({ columns, rows, formulaColumn = -1, titleColumn = 0, compactMetadata = false }) => <div>
   {rows.map(row => <section className="lab-visual" key={row.source_row}>
     <h3 className="lab-chart-title">{row.values[titleColumn]}</h3>
-    <dl style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',gap:'14px 24px',margin:'20px 0 0'}}>
+    <dl style={{display:'grid',gridTemplateColumns:compactMetadata ? 'minmax(0, 1.4fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, .7fr)' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',gap:compactMetadata ? '12px' : '14px 24px',margin:'20px 0 0'}}>
       {columns.map((column, i) => i !== titleColumn && i !== formulaColumn && <div key={column} style={{minWidth:0,overflowWrap:'anywhere'}}>
-        <dt style={{fontSize:'12px',color:'var(--lab-muted)',marginBottom:'4px'}}>{column.replaceAll('_',' ')}</dt>
-        <dd style={{margin:0,fontSize:'14px'}}>{row.values[i] === null ? 'Not supplied' : typeof row.values[i] === 'number' ? Number(row.values[i].toPrecision(15)).toLocaleString('en-US',{maximumFractionDigits:15}) : row.values[i]}</dd>
+        <dt style={{fontSize:compactMetadata ? '11px' : '12px',color:'var(--lab-muted)',marginBottom:'4px'}}>{column.replaceAll('_',' ')}</dt>
+        <dd style={{margin:0,padding:compactMetadata ? 0 : undefined,fontSize:compactMetadata ? '12px' : '14px'}}>{row.values[i] === null ? 'Not supplied' : typeof row.values[i] === 'number' ? Number(row.values[i].toPrecision(15)).toLocaleString('en-US',{maximumFractionDigits:15}) : row.values[i]}</dd>
       </div>)}
     </dl>
     {formulaColumn >= 0 && <div className="lab-formula"><p><strong>Formula</strong></p><code style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.values[formulaColumn]}</code></div>}
