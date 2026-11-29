@@ -1,0 +1,122 @@
+---
+title: "Transferring methods across jurisdictions"
+description: "Explore how AMLOK research adapts payment-language representations across jurisdictions while keeping local policy rules and outcome validation separate."
+sidebarTitle: "International transfer"
+keywords: ["AMLOK research", "domain adaptation", "international transfer", "Rail-LoRA"]
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+
+A financial event can have similar economic meaning in different countries while arriving through different payment rails, descriptions and legal arrangements. AMLOK international-transfer research helps you distinguish representations that might be reused from the parts that need local adaptation and validation.
+
+[RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) studies geographic adaptation in a simulated setting. Its architecture retains a shared financial backbone, adds small jurisdiction-specific adapters, and evaluates local policy modules separately. The paper reports **5,000 local calibration deals per jurisdiction**. That is a calibration count, not a test-set size. See [data and study populations](/research-lab/datasets).
+
+## Separate economic meaning from local representation
+
+The research maps local payment descriptions into a shared financial taxonomy. This can make the meaning of a receipt, transfer or obligation more consistent across inputs without assuming that every country's records are interchangeable.
+
+RP-2026-09 describes adapters for US and European payment-rail evidence. The cited rail and regulatory labels are the paper's research scope, not a statement that every named scheme is supported by the product or available in every market. Actual integrations and entitlements remain governed by the documented integration catalog.
+
+The research representation has three parts:
+
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Part\"", "--lab-col-2": "\"What changes during transfer\""}}>
+
+| Part | What changes during transfer |
+| --- | --- |
+| Shared backbone | Retains the learned financial representation. |
+| Local adapter | Learns how local descriptions and formats map into that representation. |
+| Policy module | Represents jurisdiction-specific rules that require separate validation and maintenance. |
+
+</div>
+
+This separation helps avoid treating a familiar-looking transaction label as proof of identical legal or financial treatment.
+
+## Use a small adapter around frozen weights
+
+The paper calls its method **Rail-LoRA**. LoRA, or low-rank adaptation, changes a model through smaller trainable matrices while retaining its main weights. RP-2026-09 specifies rank-16 adapters around its frozen backbone. See [RP-2026-09, payment-rail adaptation](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+
+<div className="lab-formula">
+
+**Adapt a representation with a smaller update**
+
+$$
+W_J = W_0 + B_J A_J
+$$
+
+Here, $W_0$ represents frozen shared weights, $A_J$ and $B_J$ are the trainable matrices for jurisdiction $J$, and their product is a low-rank update. The paper specifies rank 16 for this update.
+
+In plain language, learn a focused adjustment around the existing model. This still involves local training or calibration; “zero retraining” of the backbone does not mean no local learning.
+
+</div>
+
+RP-2026-09 also describes **optimal transport** for aligning local descriptions with canonical categories. The intuition is to match two sets of representations while penalizing poor matches. A successful alignment must preserve distinctions that matter for financial interpretation, rather than merely make distributions look similar.
+
+## Keep policy rules explicit
+
+Payment-language transfer is different from legal-policy transfer. A model's ability to recognize a transaction does not establish lien priority, a valid adverse-action explanation or regulatory compliance.
+
+The research architecture separates deterministic local policy modules from financial representation learning. A policy module has a jurisdiction, source references, effective dates, and defined coverage. Research labels in RP-2026-09 describe those modules; current legal requirements depend on the applicable official sources.
+
+```mermaid
+flowchart LR
+  A[Local payment evidence] --> B[Jurisdiction adapter]
+  B --> C[Shared financial representation]
+  C --> D[Local outcome evaluation]
+  E[Versioned local policy rules] --> F[Separate policy checks]
+  C --> F
+  D --> G[Report scope and uncertainty]
+  F --> G
+```
+
+## Reported transfer measurements
+
+The paper reports a 12-month probability-of-default ranking task, with AUROC values of **0.871 for the US** and **0.865 for the EU**. Its Canadian solo baseline is 0.881, while its twelve-institution consortium configuration reports 0.889. These are different configurations. See [RP-2026-09, jurisdiction comparison table](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) and [RS-2026-07, transfer results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+<LabChart chart="transfer" />
+
+{/* BEGIN LAB CHART DATA transfer */}
+<Visibility for="agents">
+
+**Chart data: Reported US and EU transfer results**
+
+Inspect the reported results after adaptation to each jurisdiction.
+
+**Evidence:** Source-reported simulation results. **Evaluation conditions:** RP-2026-09 jurisdiction-transfer simulation uses 5,000 local calibration deals per jurisdiction. This is a calibration count, not a test-population count or a statement of market availability.
+
+The table preserves the source numeric values. Fractions use a 0-1 scale (for example, 0.542 means 54.2%). Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
+
+| Method or cohort | Credit AUROC (score, 0-1) | Duplicate-invoice recall (fraction, 0-1) | Same-day stacking recall (fraction, 0-1) | Shell-ring recall (fraction, 0-1) |
+| --- | ---: | ---: | ---: | ---: |
+| US adaptation | 0.871 | 0.969 | 0.961 | 0.972 |
+| EU adaptation | 0.865 | 0.964 | 0.955 | 0.968 |
+
+**Measure definitions**
+
+- **Credit AUROC:** Reported twelve-month default-risk ranking score after jurisdiction adaptation. The 5,000-deal count describes calibration, not a stated test-set size. Higher is better.
+  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `E10:E11`.
+- **Duplicate-invoice recall:** Share of duplicate-invoice cases detected in each reported jurisdiction study at K = 12 simulated institutions. Higher is better.
+  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `B10:B11`.
+- **Same-day stacking recall:** Share of same-day borrowing-stack cases detected in each reported jurisdiction study at K = 12 simulated institutions. Higher is better.
+  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `C10:C11`.
+- **Shell-ring recall:** Share of shell-ring cases detected in each reported jurisdiction study. Higher is better.
+  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `D10:D11`.
+
+**Sources**
+
+- [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `A10:G11`.
+- [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+
+</Visibility>
+{/* END LAB CHART DATA transfer */}
+
+AUROC measures how well a score ranks positives above negatives across thresholds. It does not establish that predicted probabilities are calibrated, that an approval threshold is suitable or that the same performance transfers to another lender.
+
+The supplied table also reports duplicate-invoice, same-day-stacking and shell-ring recall for the transfer settings. Those measurements build on the **simulated twelve-institution consortium**. Keep that detection task separate from local credit ranking. See [RS-2026-07, jurisdiction results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+
+## How to interpret the evidence
+
+Compare transfer results using the same outcome, horizon, inputs, and metric definition. The **5,000 local deals per jurisdiction** describe the calibration population; they are not the denominator of a separately identified test population. See [RP-2026-09, transfer experiment description](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+
+Differences between the reported US and EU scores cannot establish that one jurisdiction is easier. Outcome prevalence, sample selection, label maturity and source quality may differ. Interpret calibration, subgroup errors, and unsupported evidence states within each population.
+
+This research examines a reusable architecture for **Insights** and **Signal**. It creates no new product, market-availability commitment or compliance certification. See [datasets](/research-lab/datasets), [benchmarks](/research-lab/benchmarks) and the [library](/research-lab/library). Source: [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).

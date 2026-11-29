@@ -1,11 +1,11 @@
 ---
-title: "Benchmark and statistical evaluation protocol"
+title: "Benchmark and statistical evaluation methods"
 description: "Compare models on matched tasks, evidence, cohorts, costs, and uncertainty."
 keywords: ["AMLOK research", "evaluation"]
-sidebarTitle: "Benchmark protocol"
+sidebarTitle: "Benchmark methods"
 ---
 
-A credible benchmark fixes the task, available evidence, population, outcome, and operating conditions before comparing models. The [public-data results](/research/public-results) contain completed retrieval measurements. The [task catalogue](/research/document-benchmarks) defines document, transaction, entity and risk evaluations; the [frontier protocol](/research/frontier-benchmark) fixes comparison conditions. No AMLOK-versus-frontier or AMLOK-versus-vendor result is reported here.
+A benchmark defines the task, available evidence, population, outcome, and operating conditions before comparing models. The [public-data results](/research/public-results) report completed structured-loan and retrieval studies. The [task catalogue](/research/document-benchmarks) defines document, transaction, entity, and risk measurements; the [frontier comparison methods](/research/frontier-benchmark) explain matched comparison conditions.
 
 ## Benchmark tracks
 
@@ -19,20 +19,20 @@ A credible benchmark fixes the task, available evidence, population, outcome, an
 | Monitoring | Qualifying change and eventual event | Precision/recall, false alerts, lead time and review burden | Known-at timestamps, matched sensitivity, undetected events. |
 | Operations | Complete assessment workflow | Median/p95 latency, throughput, cost, analyst time and corrections | Equal scope, concurrency, hardware, tools, and failure accounting. |
 
-## Comparator matrix
+## Comparator families
 
-| Comparator | Role | Status in this release |
+The following families provide different comparison roles. Choose a family according to the task being measured; a method's inclusion in this reference is not a performance result.
+
+| Comparator family | Comparison role | What the comparison isolates |
 | --- | --- | --- |
-| Rules, exact matching, fuzzy retrieval | Transparent minimal baselines | TF-IDF and BM25 executed on 1,147 real financial-report questions; no borrower-outcome benchmark. |
-| Regularized regression and gradient boosting | Strong structured-data baselines | Specified for outcome-linked cohorts; not executed on borrowers in this release. |
-| Compact text encoder and FT-Transformer | Specialist neural baselines | Proposed. |
-| TabPFN permitted release | Tabular foundation-model baseline | Proposed; pin exact release and permitted use before execution. |
-| AMLOK event encoder, graph variant, and language adaptation | Candidate research system | Specified architecture; full system not trained in this public-record release. |
-| OpenAI GPT family | Frontier extraction, reasoning, and grounded explanations | Proposed. Official [GPT-6 Astra page](https://openai.com/index/gpt-6-astra/) and its GPT-6.1 Sol update identify candidate generations. |
-| Anthropic Claude family | Frontier counterpart with the same inputs and tools | Proposed. [Claude Fable 5.1](https://www.anthropic.com/claude/fable) is a documented candidate. |
-| Google Gemini family | Frontier counterpart with the same inputs and tools | Proposed. Select an accessible version from the [official model catalogue](https://deepmind.google/models/gemini/) at experiment freeze. |
+| Rules, exact matching, and lexical retrieval | Transparent baselines | How much the task can be solved from explicit rules or word overlap. |
+| Regularized regression and gradient boosting | Structured-data baselines | Predictive value of the defined tabular inputs. |
+| Compact text encoders and specialist transformers | Neural baselines | Learned representation of text or structured fields. |
+| Tabular foundation models | Transfer-based tabular methods | Adaptation from prior training to the target table. |
+| Financial event, graph, and language representations | Specialist research methods | Temporal context, supported relationships, and financial semantics. |
+| General-purpose language and vision models | Broad extraction and reasoning methods | Performance with matched documents, tools, and output requirements. |
 
-Record the exact model identifier/revision, access date, parameters, reasoning budget, context limit, tool access, retrieval settings, output schema, pricing basis, rate limits, and retry policy. A family name alone is insufficient to reproduce a result. Limited-access models are not treated as available simply because a vendor announced them.
+Model revision, input evidence, retrieval, calculator access, and operating conditions affect the comparison. A model-family name does not identify a single fixed system. The [completed results](/research/public-results) identify the evaluated methods and populations.
 
 ## Two fair comparisons
 
@@ -54,6 +54,6 @@ Determine sample size from the primary endpoint, event prevalence, clustering, d
 
 Pre-register one primary endpoint per study and identify exploratory comparisons. Control multiplicity where claims rely on many tests. Publish negative results and seed variability. Do not choose only the best seed, slice, prompt, or threshold after seeing the holdout.
 
-## Required ablations
+## Component comparisons
 
 Bank-only versus additional source families; graph versus no graph; pretraining versus scratch; text versus structured encoding; native French labels versus translation; public context versus none; missing-source robustness; temporal truncation; weak-label versus adjudicated supervision; and narrative-only versus calculator-backed output. Hold all other conditions constant or explicitly report the differences.
