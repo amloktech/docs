@@ -32,12 +32,12 @@ To repeat training, run scripts/research/run_synthetic_study.py. This overwrites
 experiment outputs. To refresh the public FX acquisition, run scripts/research/public_data.py
 (network access required). Preserve this original snapshot before regenerating.
 Run scripts/research/render_results.py to regenerate plots and the result page.
-The renderer creates research/synthetic-study.mdx and the chart directories as needed.
+The renderer creates research-old/synthetic-study.mdx and the chart directories as needed.
 
 MANIFEST.json contains hashes and sizes of the included original artifacts.
 Bank of Canada source: https://www.bankofcanada.ca/valet/docs
 Source terms: https://www.bankofcanada.ca/terms/
-Research documentation: https://docs.amlok.io/research
+Research documentation: https://docs.amlok.io/research-old
 No foundation-model, real-cohort, or frontier-comparison claim is established.
 '''
     dest=ROOT/'downloads/research/amlok-research-0.1.zip'

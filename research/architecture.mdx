@@ -1,0 +1,75 @@
+---
+title: "How the lending research fits together"
+sidebarTitle: "Architecture"
+description: "Follow the research flow from authorized financial evidence to deterministic calculations, risk assessment, monitoring, and institution-controlled decisions."
+keywords: ["research architecture", "financial intelligence", "evidence provenance"]
+---
+
+AMLOK's research architecture connects evidence processing, financial calculations, specialized models, and controlled investigation. You can understand it as a sequence of questions: what can you observe, what does it mean, what can you conclude, and what needs review?
+
+import { LabArchitecture } from "/snippets/research-lab-architecture.jsx";
+
+## Explore the flow
+
+Follow the six layers below to see each responsibility, output, and limit. This diagram is a conceptual reading guide to the product blueprint and whitepapers. The layers describe research responsibilities, not a deployment inventory.
+
+<LabArchitecture />
+
+<Visibility for="agents">
+
+| Layer | Responsibility | Output |
+| --- | --- | --- |
+| Authorized evidence | Establish subject, purpose, source access, history, and observation time | Evidence with provenance and coverage |
+| Financial meaning | Classify events, reconcile sources, resolve entities, and retain discrepancies | Normalized economic observations |
+| Deterministic measures | Apply versioned financial formulas to supported inputs | Values, units, windows, and missingness |
+| Risk and capacity | Evaluate separate credit and fraud questions under lender constraints | Assessments, uncertainty, and capacity scenarios |
+| Monitoring and investigation | Revisit affected findings when evidence changes | Explained changes and review signals |
+| Institutional decision | Apply the institution's authority and processes | Lending decisions and interventions in its systems |
+
+</Visibility>
+
+## Give each tool the right job
+
+The [architecture note, AN-2026-01](/research/resources/architecture-note) describes an orchestrator and **16 logical agent responsibilities**. Those responsibilities can be grouped into six operating roles. An agent can plan a permitted investigation, choose a tool, compare explanations, or summarize a supported result. Deterministic calculations establish the numerical result.
+
+Deterministic services handle calculations, permissions, approved rule execution, and durable records. Specialized models handle tasks such as transaction classification, document extraction, entity matching, or forecasting. Graph methods represent supported relationships. Institutions retain decision authority.
+
+You can follow the responsibilities in [controlled agents](/research/agents). The [architecture note](/research/resources/architecture-note) connects these research components; the [API reference](/api-reference/overview) defines the customer-facing product contract.
+
+## Preserve what was knowable at the time
+
+An assessment should use evidence that was both economically effective and available by its cutoff. A late-arriving record must not appear in an earlier model evaluation simply because it describes an earlier transaction.
+
+<div className="lab-formula">
+
+**Evidence available at the assessment cutoff**
+
+$$
+\mathcal{E}(t_0)=\{e: t_{\mathrm{event}}(e)\leq t_0\;\land\;t_{\mathrm{ingested}}(e)\leq t_0\}
+$$
+
+Here, $t_0$ is the assessment cutoff, $t_{\mathrm{event}}$ is the applicable event time, and $t_{\mathrm{ingested}}$ is the time the system received the evidence. The expression restates the time boundary in [TN-2026-02](/research/resources/mathematical-methods), equation M.1; settlement time is the event time for the settled financial events in that equation.
+
+**Meaning:** do not give a historical assessment access to information that arrived later.
+
+</div>
+
+## Keep observations separate from conclusions
+
+An observed deposit, a calculated cash-flow total, an inferred relationship, and a confirmed outcome carry different kinds of evidence. Store and explain them separately. Missing data remains unknown. A mismatch requires two comparable observed facts. A suspicious pattern can support review without proving fraud.
+
+Likewise, credit distress and intentional misrepresentation are distinct analytical questions. The study design separates its credit and confirmed-fraud labels. That experimental labeling convention is not a claim that distress and fraud cannot coexist in the real world.
+
+The [engineering appendix](/research/resources/metric-specifications) ties these principles to financial formulas. The [catalog guide](/research/catalog) explains how the definitions relate to the current product resources.
+
+## Update the evidence, then the assessment
+
+A persistent borrower profile is a versioned view of observed information. The monitoring studies investigate updating affected calculations and findings rather than rebuilding every conclusion after every event. The profile remains limited by the sources, history, and permissions available to it.
+
+When source access changes, report the coverage change. When financial activity changes, compare a consistent scope before drawing a conclusion. Read [continuous monitoring](/research/monitoring) for the comparable-scope rule and [study populations](/research/datasets) for evaluation boundaries.
+
+## Supporting research
+
+- [TN-2026-01: executive summary and paper map](/research/resources/research-overview)
+- [TN-2026-02: mathematical and graphical research synthesis](/research/resources/mathematical-methods)
+- [Product strategy and architecture blueprint](/research/resources/architecture-note)

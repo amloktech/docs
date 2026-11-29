@@ -1,0 +1,363 @@
+---
+title: "Metric definitions and transaction taxonomy"
+sidebarTitle: "Metric taxonomy"
+description: "RS-2026-05: complete data tables, definitions, and formulas on this page."
+---
+
+import { SupplementRecords, SupplementLines } from '/snippets/research-supplement-data.jsx';
+import { PaperBars } from '/snippets/whitepaper-figures.jsx';
+
+**RS-2026-05** · [Research library](/research/library)
+
+Read all 184 metric definitions and all 327 transaction categories. The formula dictionary specifies the research calculation, scope, and unit for each metric.
+
+All values are shown below. Rates are fractions unless the field states another unit.
+
+## Metric formula dictionary
+
+Each record contains its dimension, stable key, name, subject scope, unit, and complete source expression. Formula notation is preserved as mathematical pseudocode. The public API contract remains the authority for API field types and availability.
+
+**184 records.**
+
+<SupplementRecords columns={["Dimension / category","API_Key","Name","Scope","Unit","Exact_Closed_Form_Formula"]} rows={[{"source_row":5,"values":["Identity and verification","business_age_months","Business age","business","months","floor((Year(t_0) - Year(t_incorp))*12 + (Month(t_0) - Month(t_incorp)) - I(Day(t_0) < Day(t_incorp)))"]},{"source_row":6,"values":["Identity and verification","verified_account_owner_ratio","Verified account ownership share","business, person","ratio","Div+( sum_{a in A_disc} I(p_match(Holder(a), Subject) >= 0.92), |A_disc| )"]},{"source_row":7,"values":["Ownership and control","ownership_disclosed_ratio","Disclosed ownership share","business","ratio","min( 1.0, sum_{u in U_nat} sum_{P: u ~> b} prod_{(x,y) in P} e_{x->y} )"]},{"source_row":8,"values":["Ownership and control","related_party_balance_share","Related-party receivables share","business","ratio","Div+( sum_{r in AR(t_0)} Bal(r)*I(Debtor(r) in V_related(b)), sum_{r in AR(t_0)} Bal(r) )"]},{"source_row":9,"values":["Ownership and control","supported_guarantee_coverage","Supported guarantee coverage","business","ratio","min( 1.0, Div+( sum_{g in G_doc} max(0, kappa_liq*Cash_g + sum_{m=1..12} StressResid_{g,m}), E_assessed ) )"]},{"source_row":10,"values":["Cash flow","total_inflows","Posted inflows","business, person","currency","sum_{j in J(W) : a_j > 0} a_j"]},{"source_row":11,"values":["Cash flow","total_outflows","Posted outflows","business, person","currency","sum_{j in J(W) : a_j < 0} |a_j|"]},{"source_row":12,"values":["Cash flow","net_cash_flow","Net cash flow","business, person","currency","(total_inflows - internal_transfer_inflows) - (total_outflows - internal_transfer_outflows)"]},{"source_row":13,"values":["Cash flow","operating_cash_inflows","Operating receipts","business, person","currency","sum_{a_j > 0} a_j * I(c_j in revenue.* union transfer.processor_payout_matched)"]},{"source_row":14,"values":["Cash flow","operating_cash_outflows","Operating cash payments","business, person","currency","sum_{a_j < 0} |a_j| * I(c_j in expense.* union tax.* union financial.fee.*)"]},{"source_row":15,"values":["Cash flow","operating_net_cash_flow","Net operating cash flow","business, person","currency","operating_cash_inflows - operating_cash_outflows"]},{"source_row":16,"values":["Cash flow","internal_transfer_inflows","Internal transfer inflows","business, person","currency","sum_{a_j > 0} a_j * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"]},{"source_row":17,"values":["Cash flow","financing_inflows","Financing inflows","business, person","currency","sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.* union financing.equity_in.*)"]},{"source_row":18,"values":["Cash flow","positive_cashflow_month_share","Positive cash-flow months","business, person","ratio","Div+( |{m in M_full : net_cash_flow_m > 0}|, |M_full| )"]},{"source_row":19,"values":["Cash flow","cashflow_volatility","Operating cash-flow volatility","business, person","ratio","Div+( std_m(operating_net_cash_flow_m), median_m(|operating_net_cash_flow_m|) )"]},{"source_row":20,"values":["Cash flow","cashflow_change_90d","Operating cash-flow change","business, person","ratio","Div+( NCF_op(0..90d) - NCF_op(91..180d), |NCF_op(91..180d)| )"]},{"source_row":21,"values":["Liquidity","unrestricted_cash","Unrestricted cash","business, person","currency","sum_{a in A_unrestricted} B_{a, t_0}"]},{"source_row":22,"values":["Liquidity","average_daily_balance","Average daily cash balance","business, person","currency","(1 / |D_cov|) * sum_{d in D_cov} B_cons(d)"]},{"source_row":23,"values":["Liquidity","minimum_daily_balance","Minimum daily cash balance","business, person","currency","min_{d in D_cov} B_cons(d)"]},{"source_row":24,"values":["Liquidity","negative_balance_days","Days below zero","business, person","days","sum_{d in D_cov} I( sum_{a in A_cons} B_{a,d} < 0 )"]},{"source_row":25,"values":["Liquidity","cash_buffer_days","Cash buffer","business, person","days","Div+( unrestricted_cash, O_essential(W) / |W|_days )"]},{"source_row":26,"values":["Liquidity","current_ratio","Current ratio","business","ratio","Div+( CurrentAssets(t_0), CurrentLiabilities(t_0) )"]},{"source_row":27,"values":["Liquidity","quick_ratio","Quick ratio","business","ratio","Div+( Cash + ShortTermInv + EligibleAR, CurrentLiabilities(t_0) )"]},{"source_row":28,"values":["Liquidity","cash_ratio","Cash ratio","business","ratio","Div+( unrestricted_cash, CurrentLiabilities(t_0) )"]},{"source_row":29,"values":["Revenue quality","verified_revenue","Verified revenue","business","currency","Rev_corroborated(W) - circular_flow_amount(W)"]},{"source_row":30,"values":["Revenue quality","recurring_revenue_share","Recurring revenue share","business","ratio","Div+( Rev_recurring_supported(W), verified_revenue )"]},{"source_row":31,"values":["Revenue quality","revenue_growth_yoy","Revenue growth year over year","business","ratio","Div+( Rev(W) - Rev(W - 365d), Rev(W - 365d) )"]},{"source_row":32,"values":["Revenue quality","revenue_growth_90d","Revenue growth over 90 days","business","ratio","Div+( Rev(0..90d) - Rev(91..180d), Rev(91..180d) )"]},{"source_row":33,"values":["Revenue quality","revenue_volatility","Monthly revenue volatility","business","ratio","Div+( std_m(Rev_m), mean_m(Rev_m) )"]},{"source_row":34,"values":["Revenue quality","refund_amount_share","Refund amount share","business","ratio","Div+( sum |a_j|*I(c_j == refund.customer), GrossEligibleSales(W) )"]},{"source_row":35,"values":["Revenue quality","chargeback_amount_share","Chargeback amount share","business","ratio","Div+( sum |a_j|*I(c_j == dispute.chargeback_debit), ProcessedSalesValue(W) )"]},{"source_row":36,"values":["Revenue quality","revenue_cash_realization","Revenue cash realization","business","ratio","Div+( MatchedCashCollections(W), RecognizedSales(W) )"]},{"source_row":37,"values":["Revenue quality","unverified_receipts_share","Unverified receipts share","business","ratio","Div+( I_candidate_unresolved(W), operating_cash_inflows + I_candidate_unresolved(W) )"]},{"source_row":38,"values":["Revenue quality","nonrecurring_revenue_share","Nonrecurring revenue share","business","ratio","Div+( Rev_one_off_supported(W), verified_revenue )"]},{"source_row":39,"values":["Profitability","gross_profit","Gross profit","business","currency","RecognizedRevenue(W) - COGS(W)"]},{"source_row":40,"values":["Profitability","gross_margin","Gross margin","business","ratio","Div+( gross_profit, RecognizedRevenue(W) )"]},{"source_row":41,"values":["Profitability","ebitda","EBITDA","business","currency","operating_profit + Depr_stmt + Amort_stmt  [zero automatic discretionary addbacks]"]},{"source_row":42,"values":["Profitability","ebitda_margin","EBITDA margin","business","ratio","Div+( ebitda, RecognizedRevenue(W) )"]},{"source_row":43,"values":["Profitability","operating_profit","Operating profit","business","currency","gross_profit - OperatingExpenses_ex_Financing(W)"]},{"source_row":44,"values":["Profitability","operating_margin","Operating margin","business","ratio","Div+( operating_profit, RecognizedRevenue(W) )"]},{"source_row":45,"values":["Profitability","net_profit","Net profit","business","currency","operating_profit - InterestExpense - IncomeTax +/- NonOperatingItems"]},{"source_row":46,"values":["Profitability","net_margin","Net margin","business","ratio","Div+( net_profit, RecognizedRevenue(W) )"]},{"source_row":47,"values":["Profitability","free_cash_flow","Free cash flow","business","currency","operating_net_cash_flow - sum_{a_j<0} |a_j|*I(c_j in investing.acquisition.*)"]},{"source_row":48,"values":["Profitability","return_on_assets","Return on assets","business","ratio","Div+( net_profit, 0.5 * (TotalAssets_open + TotalAssets_close) )"]},{"source_row":49,"values":["Working capital","net_working_capital","Net working capital","business","currency","CurrentAssets(t_0) - CurrentLiabilities(t_0)"]},{"source_row":50,"values":["Working capital","receivables_days","Receivable days","business","days","Div+( TradeAR(t_0) * |W|_days, CreditSales(W) )"]},{"source_row":51,"values":["Working capital","payables_days","Payable days","business","days","Div+( TradeAP(t_0) * |W|_days, CreditPurchases(W) )"]},{"source_row":52,"values":["Working capital","inventory_days","Inventory days","business","days","Div+( Inventory(t_0) * |W|_days, COGS(W) )"]},{"source_row":53,"values":["Working capital","cash_conversion_cycle","Cash conversion cycle","business","days","receivables_days + inventory_days - payables_days"]},{"source_row":54,"values":["Working capital","ar_overdue_share","Overdue receivables share","business","ratio","Div+( sum_{b != current} cross_system.ar.aging.b.amount, AR_collectible_tot )"]},{"source_row":55,"values":["Working capital","ar_90_plus_share","Receivables over 90 days past due","business","ratio","Div+( AR_aging_91_120 + AR_aging_120_plus, AR_trade_tot )"]},{"source_row":56,"values":["Working capital","ap_overdue_share","Overdue payables share","business","ratio","Div+( sum_{b != current} cross_system.ap.aging.b.amount, AP_trade_tot )"]},{"source_row":57,"values":["Working capital","inventory_turnover","Inventory turnover","business","ratio","Div+( COGS(W), 0.5 * (Inventory_open + Inventory_close) )"]},{"source_row":58,"values":["Debt and leverage","total_debt","Total interest-bearing debt","business, person","currency","sum_{f in F_interest_bearing} Principal_f(t_0)"]},{"source_row":59,"values":["Debt and leverage","net_debt","Net debt","business, person","currency","total_debt - unrestricted_cash"]},{"source_row":60,"values":["Debt and leverage","debt_to_assets","Debt to assets","business","ratio","Div+( total_debt, TotalAssets(t_0) )"]},{"source_row":61,"values":["Debt and leverage","debt_to_equity","Debt to equity","business","ratio","Div+( total_debt, BookEquity(t_0) )  [strictly NULL when BookEquity <= 0]"]},{"source_row":62,"values":["Debt and leverage","net_debt_to_ebitda","Net debt to EBITDA","business","ratio","Div+( net_debt, EBITDA_TTM )"]},{"source_row":63,"values":["Debt and leverage","credit_utilization","Revolving credit utilization","business, person","ratio","Div+( UsedRevolvingBalance(t_0), CommittedRevolvingLimit(t_0) )"]},{"source_row":64,"values":["Debt and leverage","short_term_debt_share","Debt due within one year","business, person","ratio","Div+( PrincipalDue_365d(t_0), total_debt )"]},{"source_row":65,"values":["Debt and leverage","debt_maturing_90d","Debt maturing within 90 days","business, person","currency","cross_system.debt.maturing_90d.observed_principal"]},{"source_row":66,"values":["Repayment capacity","dscr","Cash-flow debt-service coverage","business","ratio","Div+( EligibleCashAvailable_DS(W), total_debt_service )"]},{"source_row":67,"values":["Repayment capacity","fixed_charge_coverage","Fixed-charge coverage","business","ratio","Div+( EligibleCashAvailable_DS(W) + LeasePayments(W), total_debt_service + FixedCharges(W) )"]},{"source_row":68,"values":["Repayment capacity","interest_coverage","Interest coverage","business","ratio","Div+( operating_profit, InterestExpense(W) )"]},{"source_row":69,"values":["Repayment capacity","existing_debt_service","Existing debt service","business","currency","sum_{f in F_existing} (ContractualPrincipal_f(W) + Interest_f(W) + MandatoryFees_f(W))"]},{"source_row":70,"values":["Repayment capacity","proposed_debt_service","Proposed debt service","business","currency","AmortizationSchedulePayment(A_proposed, r_proposed, Term, W) + MandatoryFees_prop(W)"]},{"source_row":71,"values":["Repayment capacity","total_debt_service","Total debt service","business","currency","DeduplicatedUnion( existing_debt_service, proposed_debt_service )"]},{"source_row":72,"values":["Repayment capacity","residual_cash_after_debt","Cash after debt service","business","currency","EligibleCashAvailable_DS(W) - total_debt_service"]},{"source_row":73,"values":["Repayment capacity","debt_service_headroom","Debt-service headroom","business","currency","max( 0.0, (EligibleCashAvailable_DS(W) / gamma_DSCR_req) - total_debt_service )"]},{"source_row":74,"values":["Repayment capacity","debt_payment_to_receipts","Debt payments to operating receipts","business","ratio","Div+( observed_debt_service, operating_cash_inflows )"]},{"source_row":75,"values":["Concentration","top_customer_share","Largest customer share","business","ratio","max_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )"]},{"source_row":76,"values":["Concentration","top_five_customer_share","Top five customer share","business","ratio","sum_{k=1..min(5, K_cust)} s_customer_(k)"]},{"source_row":77,"values":["Concentration","top_supplier_share","Largest supplier share","business","ratio","max_{v in ResolvedSuppliers} ( Spend_{u,v}(W) / Spend_supplier_covered(W) )"]},{"source_row":78,"values":["Concentration","top_channel_share","Largest sales channel share","business","ratio","max_{c in SalesChannels} ( Rev_channel_c(W) / Rev_channel_covered(W) )"]},{"source_row":79,"values":["Concentration","customer_hhi","Customer concentration index","business","ratio","sum_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )^2"]},{"source_row":80,"values":["Concentration","income_source_hhi","Income-source concentration index","person","ratio","sum_{s in ResolvedIncomeSources} ( VerifiedIncome_s(W) / VerifiedIncome_tot(W) )^2"]},{"source_row":81,"values":["Collateral and security","collateral_ltv","Loan to collateral value","business, person","ratio","Div+( Exposure_assessed, V_collateral_supported )"]},{"source_row":82,"values":["Collateral and security","combined_ltv","Combined loan to value","business, person","ratio","Div+( KnownPriorAndPariSecuredClaims + Exposure_assessed, V_collateral_supported )"]},{"source_row":83,"values":["Collateral and security","collateral_coverage","Collateral coverage","business, person","ratio","Div+( V_collateral_realizable_post_haircut, SecuredExposure )"]},{"source_row":84,"values":["Collateral and security","eligible_receivables","Eligible borrowing-base receivables","business","currency","AR_trade - AR_90_plus - AR_related_party - AR_contra - ConcentrationExcess - OpenDisputeExposure"]},{"source_row":85,"values":["Collateral and security","collateral_haircut_ratio","Collateral haircut","business, person","ratio","1.0 - Div+( V_collateral_realizable_post_haircut, V_gross_eligible_collateral )"]},{"source_row":86,"values":["Fraud and consistency","reconciliation_break_share","Unreconciled value share","business, person","ratio","1.0 - reconciled_value_share"]},{"source_row":87,"values":["Fraud and consistency","duplicate_transaction_share","Duplicate transaction share","business, person","ratio","Div+( |J_confirmed_duplicates_pre_dedup|, |J_raw_examined| )"]},{"source_row":88,"values":["Fraud and consistency","document_contradiction_count","Document contradictions","business, person","count","|DistinctSupportedCrossDocumentContradictions|  [review signal, not proof of fraud]"]},{"source_row":89,"values":["Fraud and consistency","identity_mismatch_count","Unresolved identity mismatches","business, person","count","sum_{attr in PresentSupportedIDAttrs} I( Val_1(attr) != Val_2(attr) )  [absent != mismatch]"]},{"source_row":90,"values":["Fraud and consistency","declared_income_gap_ratio","Declared-to-verified income gap","business, person","ratio","Div+( DeclaredIncomeOrRev - ComparableVerifiedIncomeOrRev, ComparableVerifiedIncomeOrRev )"]},{"source_row":91,"values":["Income and affordability","verified_gross_monthly_income","Verified gross monthly income","person","currency","GrossRecurringPretaxIncome_mo  [requires paystub/T4/NOA; NULL on net bank deposits alone]"]},{"source_row":92,"values":["Income and affordability","verified_net_monthly_income","Verified net monthly income","person","currency","NetRecurringPostDeductionIncome_mo  [excluding borrower-dependent owner draws under stress]"]},{"source_row":93,"values":["Income and affordability","debt_to_income","Debt to income","person","ratio","Div+( PersonalRequiredDebtService_mo + ProposedPayment_mo, verified_gross_monthly_income )"]},{"source_row":94,"values":["Income and affordability","housing_to_income","Housing cost to income","person","ratio","Div+( RequiredMonthlyHousingCost, verified_gross_monthly_income )"]},{"source_row":95,"values":["Income and affordability","essential_monthly_spend","Essential monthly expenditure","person","currency","SupportedNonDebtNonHousingEssentialLivingSpend_mo  [housing & debt counted once]"]},{"source_row":96,"values":["Income and affordability","residual_monthly_income","Residual monthly income","person","currency","verified_net_monthly_income - essential_monthly_spend - HousingCost_mo - TotalDebtPayments_mo"]},{"source_row":97,"values":["Income and affordability","payment_to_income","Proposed payment to income","person","ratio","Div+( ProposedRequiredMonthlyPayment, verified_gross_monthly_income )"]},{"source_row":98,"values":["Income and affordability","liquid_reserve_months","Liquid reserve months","person","months","Div+( UnrestrictedLiquidFunds_person, essential_monthly_spend + HousingCost_mo + TotalDebtPayments_mo )"]},{"source_row":99,"values":["Income stability","income_source_count","Verified income sources","person","count","|ResolvedRecurringIncomeStreams_person|"]},{"source_row":100,"values":["Income stability","income_volatility","Monthly income volatility","person","ratio","Div+( std_m(VerifiedMonthlyIncome_m), mean_m(VerifiedMonthlyIncome_m) )"]},{"source_row":101,"values":["Income stability","income_growth_yoy","Income growth year over year","person","ratio","Div+( VerifiedIncome(W) - VerifiedIncome(W - 365d), VerifiedIncome(W - 365d) )"]},{"source_row":102,"values":["Income stability","days_since_last_income","Days since last income","person","days","min_{s in IncomeStreams} floor( t_0 - t_{s,last} )"]},{"source_row":103,"values":["Income stability","income_interruption_days","Income interruption","person","days","max_{s in IncomeStreams} max( 0, floor(t_0 - t_hat_{s,next}^{Hawkes}) )"]},{"source_row":104,"values":["Income stability","income_continuity_share","Income continuity","person","ratio","Div+( MatchedExpectedIncomePeriods(W), ElapsedExpectedIncomePeriods(W) )"]},{"source_row":105,"values":["Payment behavior","nsf_event_count","Insufficient-funds events","business, person","count","|PointerBundledNSFTuples(p_failed, r_reversal, f_nsf_fee)|  [excludes fee as separate event]"]},{"source_row":106,"values":["Payment behavior","overdraft_days","Overdraft days","business, person","days","sum_{d in D_cov} I( min_{a in A_assessed} B_{a,d} < 0 )  [deduplicated across accounts per day]"]},{"source_row":107,"values":["Payment behavior","returned_payment_amount","Returned payment amount","business, person","currency","sum_{p in DistinctReturnedPaymentPrincipals} |a_p|  [excludes duplicate fee rows]"]},{"source_row":108,"values":["Payment behavior","delinquent_obligation_count","Delinquent obligations","business, person","count","|{ o in SupportedObligations : DPD_o(t_0) > 0 }|"]},{"source_row":109,"values":["Payment behavior","maximum_days_past_due","Maximum days past due","business, person","days","max_{o in ObligationsWithKnownDues} DPD_o(t_0)"]},{"source_row":110,"values":["Payment behavior","on_time_payment_share","On-time payment share","business, person","ratio","Div+( PaidByContractualDueDateCount(W), ElapsedEligibleObligationDuesCount(W) )"]},{"source_row":111,"values":["Credit history","open_credit_obligation_count","Open credit obligations","business, person","count","|DistinctOpenTradelines_BureauUnionLender(t_0)|"]},{"source_row":112,"values":["Credit history","bureau_utilization","Reported revolving utilization","business, person","ratio","Div+( ReportedRevolvingBalances_bureau, ReportedRevolvingLimits_bureau )"]},{"source_row":113,"values":["Credit history","recent_credit_inquiry_count","Recent credit inquiries","business, person","count","|SupportedHardCreditInquiries(W)|"]},{"source_row":114,"values":["Credit history","severe_delinquency_count","Severe delinquency events","business, person","count","|ReportedObligationsMeetingSevereDelinquencyPolicy(W)|"]},{"source_row":115,"values":["Credit history","public_record_event_count","Relevant public-record events","business, person","count","|MatchedInsolvencyBIAOrJudgmentEvents(W)|"]},{"source_row":116,"values":["Commerce and subscriptions","gross_sales","Gross sales","business","currency","sum_{o in EligibleOrders(W)} Subtotal_ex_Tax_pre_Discount_Refund(o)"]},{"source_row":117,"values":["Commerce and subscriptions","net_sales","Net sales","business","currency","gross_sales - Discounts(W) - CancelledOrderValue(W) - Refunds_ex_Tax(W)"]},{"source_row":118,"values":["Commerce and subscriptions","average_order_value","Average order value","business","currency","Div+( net_sales, |CompletedNonCancelledOrders(W)| )"]},{"source_row":119,"values":["Commerce and subscriptions","repeat_customer_share","Repeat customer share","business","ratio","Div+( |{ b in Customers(W) : CompletedOrders_b(W) >= 2 }|, |Customers(W)| )"]},{"source_row":120,"values":["Commerce and subscriptions","monthly_recurring_revenue","Monthly recurring revenue","business","currency","sum_{sub in ActiveContracts(t_0)} NormalizedMonthlyContractedValue(sub)"]},{"source_row":121,"values":["Commerce and subscriptions","gross_revenue_retention","Gross revenue retention","business","ratio","Div+( sum_{b in Cohort_0} min(MRR_{b,t}, MRR_{b,0}), sum_{b in Cohort_0} MRR_{b,0} )  [in [0,1]]"]},{"source_row":122,"values":["Commerce and subscriptions","net_revenue_retention","Net revenue retention","business","ratio","Div+( sum_{b in Cohort_0} MRR_{b,t}, sum_{b in Cohort_0} MRR_{b,0} )  [includes expansion]"]},{"source_row":123,"values":["Commerce and subscriptions","settlement_delay_days","Settlement delay","business","days","Div+( sum_{(sale_p, bank_b) in Matched} Amount_p * (t_b - t_capture_p), sum_p Amount_p )"]},{"source_row":124,"values":["Operating resilience","payroll_burden_share","Payroll burden","business","ratio","Div+( payroll_outflows, verified_revenue )"]},{"source_row":125,"values":["Operating resilience","payroll_growth_yoy","Payroll growth year over year","business","ratio","Div+( payroll_outflows(W) - payroll_outflows(W - 365d), payroll_outflows(W - 365d) )"]},{"source_row":126,"values":["Operating resilience","inventory_stockout_share","Inventory stockout share","business","ratio","Div+( sum_{sku, d} I(SellableQty_{sku,d} == 0), TotalEligibleItemDays(W) )"]},{"source_row":127,"values":["Operating resilience","fulfillment_on_time_share","On-time fulfillment share","business","ratio","Div+( |{ o in FulfilledOrders : t_ship(o) <= t_promised(o) }|, |FulfilledOrders(W)| )"]},{"source_row":128,"values":["Operating resilience","supplier_payment_delay_days","Supplier payment delay","business","days","Div+( sum_{bill_k} Amt_k * max(0, t_paid_k - t_due_k), sum_{bill_k} Amt_k )"]},{"source_row":129,"values":["Tax and statutory obligations","tax_liability","Reported tax liability","business","currency","sum_{auth in CRA_RQ_Prov} SupportedAssessedUnpaidTax(auth, t_0)"]},{"source_row":130,"values":["Tax and statutory obligations","tax_overdue_amount","Overdue tax amount","business","currency","sum_{auth : t_due < t_0} SupportedAssessedUnpaidTax(auth, t_0)"]},{"source_row":131,"values":["Tax and statutory obligations","tax_payment_coverage","Tax payment coverage","business","ratio","Div+( AllocatedTaxPayments(W), AssessedTaxesDue(W) )"]},{"source_row":132,"values":["Tax and statutory obligations","filing_coverage","Filing evidence coverage","business","ratio","Div+( |SupportedRequiredTaxFilings(W)|, |KnownRequiredTaxFilings(W)| )"]},{"source_row":133,"values":["Financial reporting quality","bank_accounting_match_share","Bank-to-books match share","business","ratio","Div+( MatchedBankToJournalValue(W), EligibleBankTransactionValue(W) )"]},{"source_row":134,"values":["Financial reporting quality","statement_balance_discrepancy","Balance-sheet discrepancy","business","currency","| TotalAssets(t_stmt) - (TotalLiabilities(t_stmt) + TotalEquity(t_stmt)) |"]},{"source_row":135,"values":["Financial reporting quality","material_adjustment_share","Material accounting adjustments","business","ratio","Div+( sum |MaterialAccountingAdjustments(W)|, PreAdjustmentActivityMagnitude(W) )"]},{"source_row":136,"values":["Financial reporting quality","books_closing_lag_days","Books closing lag","business","days","t_period_finalized_or_closed - t_accounting_period_end"]},{"source_row":137,"values":["Data quality and coverage","observed_account_coverage","Declared-account coverage","business, person","ratio","Div+( |IncludedDeclaredRelevantAccounts|, |DeclaredRelevantAccounts| )"]},{"source_row":138,"values":["Data quality and coverage","covered_history_days","Covered history","business, person","days","|{ d in Window : AllRequiredSourcesAndAccountsComplete(d) == 1 }|"]},{"source_row":139,"values":["Data quality and coverage","stale_source_share","Stale required sources","business, person","ratio","Div+( |{ s in RequiredSources : (t_0 - t_last_sync(s)) > FreshnessTolerance(s) }|, |RequiredSources| )"]},{"source_row":140,"values":["Data quality and coverage","unclassified_transaction_share","Unclassified transactions","business, person","ratio","Div+( |{ j in J_dedup(W) : c_j == unknown.unclassified }|, |J_dedup(W)| )"]},{"source_row":141,"values":["Data quality and coverage","reconciled_value_share","Reconciled financial value","business, person","ratio","Div+( CrossEvidenceReconciledValue(W), EligibleTransactionValue(W) )"]},{"source_row":142,"values":["Forecasting and stress","projected_minimum_cash","Projected minimum cash","business, person","currency","min_{w in 1..H_forecast} ModeledClosingCashBalance(w)"]},{"source_row":143,"values":["Forecasting and stress","stress_dscr","Stressed debt-service coverage","business","ratio","Div+( CashAvailable_UnderStressScenario, TotalDebtService_UnderStressScenario )"]},{"source_row":144,"values":["Forecasting and stress","stress_residual_income","Stressed residual income","person","currency","VerifiedNetIncome_pers_stress - EssentialSpend_stress - Housing_mo - PersonalDebtService_stress"]},{"source_row":145,"values":["Forecasting and stress","liquidity_shortfall","Projected liquidity shortfall","business, person","currency","max( 0.0, ExplicitRequiredLiquidityFloor - projected_minimum_cash )"]},{"source_row":146,"values":["Forecasting and stress","break_even_revenue_decline","Break-even revenue decline","business","ratio","min { delta in [0, 1] : DSCR_modeled( Rev_0 * (1 - delta) ) <= gamma_capacity_threshold }"]},{"source_row":147,"values":["Related-party and network exposure","related_party_receipts_share","Related-party receipts share","business","ratio","Div+( sum_{j in OpReceipts : Counterparty(j) in V_related} a_j, operating_cash_inflows )"]},{"source_row":148,"values":["Related-party and network exposure","circular_flow_amount","Potential circular-flow amount","business","currency","max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma)  s.t.  sum_{gamma ni e} f(gamma) <= |a_e|"]},{"source_row":149,"values":["Related-party and network exposure","connected_counterparty_share","Connected-counterparty exposure","business","ratio","Div+( ExposureToEvidenceLinkedCounterparties(t_0), TotalCoveredCounterpartyExposure(t_0) )"]},{"source_row":150,"values":["Monitoring changes","revenue_change_from_baseline","Revenue change from baseline","business","ratio","Div+( Rev(t_0; S_comp) - Rev(t_base; S_comp), Rev(t_base; S_comp) )  where S_comp = A(t_0) cap A(t_base)"]},{"source_row":151,"values":["Monitoring changes","liquidity_change_from_baseline","Liquidity change from baseline","business, person","currency","UnrestrictedCash(t_0; S_comp) - UnrestrictedCash(t_base; S_comp)"]},{"source_row":152,"values":["Monitoring changes","dscr_change_from_baseline","DSCR change from baseline","business","ratio","DSCR(t_0; S_comp) - DSCR(t_base; S_comp)  [exact absolute ratio difference]"]},{"source_row":153,"values":["Monitoring changes","obligation_growth_from_baseline","Debt change from baseline","business, person","ratio","Div+( TotalDebt(t_0) - TotalDebt(t_base), TotalDebt(t_base) )"]},{"source_row":154,"values":["Cash flow","posted_transaction_count","Posted transaction count","business","count","|J_dedup(W)|"]},{"source_row":155,"values":["Cash flow","operating_receipt_count","Operating receipt count","business","count","sum_{a_j > 0} I(c_j in revenue.* union transfer.processor_payout_matched)"]},{"source_row":156,"values":["Cash flow","owner_contribution_inflows","Owner capital contributions","business","currency","sum_{a_j > 0} a_j * I(c_j == financing.equity_in.owner)"]},{"source_row":157,"values":["Cash flow","owner_distribution_outflows","Owner distributions","business","currency","sum_{a_j < 0} |a_j| * I(c_j in financing.equity_out.*)"]},{"source_row":158,"values":["Cash flow","debt_proceeds_inflows","Debt proceeds","business","currency","sum_{a_j > 0} a_j * I(c_j in financing.loan_proceeds.*)"]},{"source_row":159,"values":["Cash flow","observed_debt_service","Observed debt-service payments","business","currency","sum_{a_j < 0} |a_j| * I(c_j in financing.debt_service.* union financial.interest.*)"]},{"source_row":160,"values":["Cash flow","bank_fee_outflows","Bank fees paid","business","currency","sum_{a_j < 0} |a_j| * I(c_j in financial.fee.*)"]},{"source_row":161,"values":["Cash flow","cash_withdrawal_outflows","Cash withdrawals","business","currency","sum_{a_j < 0} |a_j| * I(c_j == cash.withdrawal)"]},{"source_row":162,"values":["Cash flow","payroll_outflows","Payroll paid","business","currency","sum_{a_j < 0} |a_j| * I(c_j in expense.payroll.* union expense.benefits.*)"]},{"source_row":163,"values":["Cash flow","inventory_purchase_outflows","Inventory purchases paid","business","currency","sum_{a_j < 0} |a_j| * I(c_j in expense.inventory.*)"]},{"source_row":164,"values":["Cash flow","internal_transfer_outflows","Internal transfer outflows","business","currency","sum_{a_j < 0} |a_j| * I(c_j in {transfer.internal, transfer.sweep, transfer.fx})"]},{"source_row":165,"values":["Cash flow","spending_to_receipts_ratio","Operating spending to receipts","business","ratio","Div+( operating_cash_outflows, operating_cash_inflows )"]},{"source_row":166,"values":["Cash flow","spending_to_receipts_change_90d","Change in spending to receipts","business","ratio","(O_op/I_op)_{0..90d} - (O_op/I_op)_{91..180d}"]},{"source_row":167,"values":["Revenue quality","receipt_gap_mean_days","Mean interval between receipts","business","days","mean_{r=2..R} (t_op_r - t_op_{r-1})"]},{"source_row":168,"values":["Revenue quality","receipt_gap_stddev_days","Receipt interval variability","business","days","std_{r=2..R} (t_op_r - t_op_{r-1})"]},{"source_row":169,"values":["Revenue quality","receipt_day_of_month_stddev","Receipt calendar-day variability","business","days","(30.4375 / (2*pi)) * sqrt( -2 * ln(R_bar_vonMises) )"]},{"source_row":170,"values":["Revenue quality","zero_revenue_month_count","Months without recorded receipts","business","count","sum_{m in M_full} I( operating_cash_inflows_m == 0 )"]},{"source_row":171,"values":["Revenue quality","operating_receipts_volatility","Operating receipts volatility","business","ratio","Div+( std_m(operating_cash_inflows_m), mean_m(operating_cash_inflows_m) )"]},{"source_row":172,"values":["Revenue quality","operating_receipts_change_90d","Operating receipts change","business","ratio","Div+( I_op(0..90d) - I_op(91..180d), I_op(91..180d) )"]},{"source_row":173,"values":["Revenue quality","days_since_last_operating_receipt","Days since last observed receipt","business","days","floor( t_0 - max_{r in OpReceipts} t_r )"]},{"source_row":174,"values":["Operating resilience","operating_outflows_change_90d","Operating payments change","business","ratio","Div+( O_op(0..90d) - O_op(91..180d), O_op(91..180d) )"]},{"source_row":175,"values":["Liquidity","balance_stddev","Daily balance variability","business","currency","sqrt( (1 / (|D_cov| - 1)) * sum_{d in D_cov} (B_cons(d) - average_daily_balance)^2 )"]},{"source_row":176,"values":["Liquidity","balance_coefficient_of_variation","Relative daily balance variability","business","ratio","Div+( balance_stddev, |average_daily_balance| )"]},{"source_row":177,"values":["Liquidity","maximum_daily_balance","Maximum daily cash balance","business","currency","max_{d in D_cov} B_cons(d)"]},{"source_row":178,"values":["Liquidity","median_daily_balance","Median daily cash balance","business","currency","median_{d in D_cov} B_cons(d)"]},{"source_row":179,"values":["Liquidity","low_balance_days","Days below the declared cash floor","business","days","sum_{d in D_cov} I( B_cons(d) < B_declared_floor )"]},{"source_row":180,"values":["Liquidity","balance_change_90d","Cash balance change over 90 days","business","currency","B_cons(t_0) - B_cons(t_0 - 90d)"]},{"source_row":181,"values":["Liquidity","cash_shock_count","Observed cash-shock episodes","business","count","|{ k : B_cons(d_start_k) < max(B_floor, Med_60d(B) - 2.5*MAD_60d(B)) }|"]},{"source_row":182,"values":["Liquidity","balance_recovery_days","Most recent cash-shock recovery","business","days","(d_rec_K - d_start_K) where B_cons(d..d+4) >= 0.90*Med_60d(B_pre)"]},{"source_row":183,"values":["Liquidity","unrecovered_cash_shock_count","Unrecovered cash-shock episodes","business","count","|{ k : d_rec_k == infinity as of t_0 }|"]},{"source_row":184,"values":["Repayment capacity","debt_service_to_outflows","Debt-service share of outflows","business","ratio","Div+( observed_debt_service, total_outflows - internal_transfer_outflows )"]},{"source_row":185,"values":["Debt and leverage","concurrent_financing_count","Observed active financing facilities","business","count","|F_active_facilities(t_0)|"]},{"source_row":186,"values":["Debt and leverage","new_financing_count_90d","Recently funded active facilities","business","count","|{ f in F_active_facilities(t_0) : t_orig(f) >= t_0 - 90d }|"]},{"source_row":187,"values":["Debt and leverage","debt_to_operating_receipts","Debt to annual operating receipts","business","ratio","Div+( total_debt, AnnualizedOperatingReceipts )"]},{"source_row":188,"values":["Revenue quality","unclassified_receipt_share","Unclassified external receipts","business","ratio","Div+( sum_{a_j>0, ext} a_j*I(c_j == unknown.unclassified), ExternalInflows(W) )"]}]} formulaColumn={5} titleColumn={2} compactMetadata={true} />
+
+## Transaction categories
+
+The hierarchy contains 14 macro groups, 45 groups, and 327 leaf categories. Each record below retains the category group, stable category key, and description.
+
+**327 records.**
+
+| Category group | Category key | Meaning |
+| --- | --- | --- |
+| Sales and service receipts | revenue.sales.unspecified | Unspecified operating sales receipts |
+| Sales and service receipts | revenue.sales.goods | Goods sale receipts |
+| Sales and service receipts | revenue.sales.services | Service delivery receipts |
+| Sales and service receipts | revenue.sales.subscription | Subscription receipts |
+| Sales and service receipts | revenue.sales.usage | Usage-based service receipts |
+| Sales and service receipts | revenue.sales.licensing | Licensing receipts |
+| Sales and service receipts | revenue.sales.royalty | Royalty receipts |
+| Sales and service receipts | revenue.sales.commission | Commission receipts |
+| Sales and service receipts | revenue.sales.franchise | Franchise fee receipts |
+| Sales and service receipts | revenue.sales.rental | Operating rental receipts |
+| Sales and service receipts | revenue.sales.maintenance | Maintenance contract receipts |
+| Sales and service receipts | revenue.sales.project | Project and milestone receipts |
+| Sales and service receipts | revenue.sales.invoice_collection | Customer invoice collections |
+| Sales and service receipts | revenue.sales.customer_deposit | Customer deposits and retainers |
+| Sales and service receipts | revenue.sales.gift_card_redemption | Supported redeemed stored-value receipts |
+| Sales and service receipts | revenue.sales.reimbursement | Customer expense reimbursements |
+| Non-operating and other receipts | income.interest | Interest received |
+| Non-operating and other receipts | income.dividend | Dividends received |
+| Non-operating and other receipts | income.investment_distribution | Investment distributions |
+| Non-operating and other receipts | income.government_grant | Government grants received |
+| Non-operating and other receipts | income.operating_subsidy | Operating subsidies received |
+| Non-operating and other receipts | income.insurance_claim | Insurance claim proceeds |
+| Non-operating and other receipts | income.legal_settlement | Legal settlement receipts |
+| Non-operating and other receipts | income.damages_award | Damages awards received |
+| Non-operating and other receipts | income.donation | Donations received |
+| Non-operating and other receipts | income.other_supported | Other supported non-operating receipts |
+| Payroll | expense.payroll.salary | Salaries and wages |
+| Payroll | expense.payroll.overtime | Overtime wages |
+| Payroll | expense.payroll.bonus | Bonuses |
+| Payroll | expense.payroll.commission | Employee commissions |
+| Payroll | expense.payroll.severance | Severance payments |
+| Payroll | expense.payroll.payroll_processor | Payroll processor remittances |
+| Payroll | expense.payroll.employee_reimbursement | Employee expense reimbursements |
+| Payroll | expense.payroll.payroll_unspecified | Unspecified payroll payments |
+| Employee benefits | expense.benefits.health_plan | Employer health-plan premiums |
+| Employee benefits | expense.benefits.retirement | Employer retirement contributions |
+| Employee benefits | expense.benefits.workers_compensation | Workers compensation premiums |
+| Employee benefits | expense.benefits.life_disability | Employer life and disability cover |
+| Employee benefits | expense.benefits.benefits_administration | Benefits administration fees |
+| Employee benefits | expense.benefits.other | Other documented employee benefits |
+| Contract and outsourced labor | expense.contract_labor.subcontractor | Subcontractor services |
+| Contract and outsourced labor | expense.contract_labor.temporary_staff | Temporary staffing |
+| Contract and outsourced labor | expense.contract_labor.freelancer | Freelance services |
+| Contract and outsourced labor | expense.contract_labor.outsourced_operations | Outsourced operational services |
+| Contract and outsourced labor | expense.contract_labor.recruitment | Recruitment services |
+| Premises and facilities | expense.premises.rent | Commercial premises rent |
+| Premises and facilities | expense.premises.property_management | Property management |
+| Premises and facilities | expense.premises.common_area | Common-area charges |
+| Premises and facilities | expense.premises.cleaning | Cleaning services |
+| Premises and facilities | expense.premises.security | Premises security services |
+| Premises and facilities | expense.premises.landscaping | Landscaping and grounds |
+| Premises and facilities | expense.premises.waste | Waste removal |
+| Premises and facilities | expense.premises.storage | Storage rental |
+| Premises and facilities | expense.premises.parking | Business parking |
+| Premises and facilities | expense.premises.moving | Business relocation services |
+| Utilities and communications | expense.utilities.electricity | Electricity |
+| Utilities and communications | expense.utilities.natural_gas | Natural gas |
+| Utilities and communications | expense.utilities.water | Water and sewer |
+| Utilities and communications | expense.utilities.heating_fuel | Heating fuel |
+| Utilities and communications | expense.utilities.internet | Internet connectivity |
+| Utilities and communications | expense.utilities.telephone | Telephone services |
+| Utilities and communications | expense.utilities.mobile | Business mobile services |
+| Utilities and communications | expense.utilities.data_connectivity | Dedicated data connectivity |
+| Technology | expense.technology.software_subscription | Software subscriptions |
+| Technology | expense.technology.software_license | Software licenses |
+| Technology | expense.technology.cloud_compute | Cloud computing |
+| Technology | expense.technology.cloud_storage | Cloud data storage |
+| Technology | expense.technology.hosting | Web hosting |
+| Technology | expense.technology.domain | Domain registration |
+| Technology | expense.technology.cybersecurity | Cybersecurity services |
+| Technology | expense.technology.it_support | IT support |
+| Technology | expense.technology.data_services | Purchased business data |
+| Technology | expense.technology.payment_software | Payment software |
+| Technology | expense.technology.equipment_consumables | Technology consumables |
+| Professional services | expense.professional.accounting | Accounting services |
+| Professional services | expense.professional.bookkeeping | Bookkeeping |
+| Professional services | expense.professional.audit | Financial audit services |
+| Professional services | expense.professional.tax_advisory | Tax advisory |
+| Professional services | expense.professional.legal | Legal services |
+| Professional services | expense.professional.consulting | Business consulting |
+| Professional services | expense.professional.valuation | Valuation services |
+| Professional services | expense.professional.engineering | Engineering services |
+| Professional services | expense.professional.architecture | Architecture services |
+| Professional services | expense.professional.design | Design services |
+| Professional services | expense.professional.translation | Translation services |
+| Marketing and selling | expense.marketing.digital_advertising | Digital advertising |
+| Marketing and selling | expense.marketing.print_advertising | Print advertising |
+| Marketing and selling | expense.marketing.broadcast_advertising | Broadcast advertising |
+| Marketing and selling | expense.marketing.agency | Marketing agency services |
+| Marketing and selling | expense.marketing.market_research | Market research |
+| Marketing and selling | expense.marketing.trade_show | Trade shows and exhibitions |
+| Marketing and selling | expense.marketing.sponsorship | Business sponsorships |
+| Marketing and selling | expense.marketing.sales_commission | External sales commissions |
+| Marketing and selling | expense.marketing.promotional_material | Promotional materials |
+| Marketing and selling | expense.marketing.customer_acquisition | Documented customer acquisition services |
+| Logistics and distribution | expense.logistics.freight | Freight |
+| Logistics and distribution | expense.logistics.courier | Courier services |
+| Logistics and distribution | expense.logistics.postage | Postage |
+| Logistics and distribution | expense.logistics.warehouse | Warehouse services |
+| Logistics and distribution | expense.logistics.fulfillment | Third-party fulfillment |
+| Logistics and distribution | expense.logistics.packaging | Packaging supplies |
+| Logistics and distribution | expense.logistics.customs_broker | Customs brokerage |
+| Logistics and distribution | expense.logistics.freight_forwarder | Freight forwarding |
+| Logistics and distribution | expense.logistics.last_mile | Last-mile delivery |
+| Business vehicles | expense.vehicle.fuel | Vehicle fuel |
+| Business vehicles | expense.vehicle.charging | Vehicle charging |
+| Business vehicles | expense.vehicle.lease | Operating vehicle leases |
+| Business vehicles | expense.vehicle.maintenance | Vehicle maintenance |
+| Business vehicles | expense.vehicle.repair | Vehicle repairs |
+| Business vehicles | expense.vehicle.tolls | Business road tolls |
+| Business vehicles | expense.vehicle.fleet_management | Fleet management |
+| Business vehicles | expense.vehicle.registration | Vehicle registration |
+| Business vehicles | expense.vehicle.vehicle_inspection | Vehicle inspections |
+| Business travel | expense.travel.air | Business airfare |
+| Business travel | expense.travel.rail | Business rail travel |
+| Business travel | expense.travel.lodging | Business lodging |
+| Business travel | expense.travel.car_rental | Business vehicle hire |
+| Business travel | expense.travel.taxi | Business taxi and ride-hail |
+| Business travel | expense.travel.ground_transport | Other business ground transportation |
+| Business travel | expense.travel.travel_agency | Travel agency services |
+| Business travel | expense.travel.travel_visa | Business travel visa fees |
+| Business hospitality | expense.hospitality.meals | Supported business meals |
+| Business hospitality | expense.hospitality.catering | Business catering |
+| Business hospitality | expense.hospitality.client_event | Client events |
+| Business hospitality | expense.hospitality.staff_event | Staff events |
+| Business hospitality | expense.hospitality.meeting_venue | Meeting venue hire |
+| Administration | expense.administration.office_supplies | Office supplies |
+| Administration | expense.administration.printing | Printing and copying |
+| Administration | expense.administration.records_storage | Records storage |
+| Administration | expense.administration.document_services | Document handling services |
+| Administration | expense.administration.membership | Business memberships |
+| Administration | expense.administration.subscriptions | Business publications |
+| Administration | expense.administration.office_equipment_lease | Office equipment leases |
+| Administration | expense.administration.small_tools | Expensed small tools |
+| Administration | expense.administration.filing | Administrative filing fees |
+| Inventory and direct inputs | expense.inventory.resale_goods | Goods purchased for resale |
+| Inventory and direct inputs | expense.inventory.raw_material | Raw materials |
+| Inventory and direct inputs | expense.inventory.components | Production components |
+| Inventory and direct inputs | expense.inventory.work_in_process | Purchased work in process |
+| Inventory and direct inputs | expense.inventory.finished_goods | Finished goods |
+| Inventory and direct inputs | expense.inventory.spare_parts | Inventory spare parts |
+| Inventory and direct inputs | expense.inventory.consumables | Production consumables |
+| Production costs | expense.production.contract_manufacturing | Contract manufacturing |
+| Production costs | expense.production.quality_testing | Quality testing |
+| Production costs | expense.production.production_equipment_rent | Production equipment rental |
+| Production costs | expense.production.production_maintenance | Production maintenance |
+| Production costs | expense.production.tooling_service | Tooling services |
+| Production costs | expense.production.industrial_gases | Industrial gases |
+| Production costs | expense.production.production_supplies | Other production supplies |
+| Business insurance | expense.insurance.general_liability | General liability insurance |
+| Business insurance | expense.insurance.professional_liability | Professional liability insurance |
+| Business insurance | expense.insurance.property | Property insurance |
+| Business insurance | expense.insurance.business_interruption | Business interruption insurance |
+| Business insurance | expense.insurance.cyber | Cyber insurance |
+| Business insurance | expense.insurance.vehicle | Commercial vehicle insurance |
+| Business insurance | expense.insurance.cargo | Cargo insurance |
+| Business insurance | expense.insurance.trade_credit | Trade credit insurance |
+| Business insurance | expense.insurance.directors_officers | Directors and officers insurance |
+| Business insurance | expense.insurance.bonding | Surety and bonding premiums |
+| Compliance and licensing | expense.compliance.business_license | Business licenses |
+| Compliance and licensing | expense.compliance.regulatory_fee | Regulatory fees |
+| Compliance and licensing | expense.compliance.certification | Business certifications |
+| Compliance and licensing | expense.compliance.inspection | Regulatory inspections |
+| Compliance and licensing | expense.compliance.compliance_service | Compliance services |
+| Compliance and licensing | expense.compliance.environmental_service | Environmental compliance services |
+| Repairs and maintenance | expense.maintenance.building | Building repairs |
+| Repairs and maintenance | expense.maintenance.equipment | Equipment repairs |
+| Repairs and maintenance | expense.maintenance.furniture | Furniture repairs |
+| Repairs and maintenance | expense.maintenance.software | Software maintenance |
+| Repairs and maintenance | expense.maintenance.other | Other documented repairs |
+| Research and development | expense.research.research_service | Research services |
+| Research and development | expense.research.prototyping | Prototyping costs |
+| Research and development | expense.research.laboratory | Laboratory services |
+| Research and development | expense.research.product_testing | Product testing |
+| Research and development | expense.research.technical_content | Technical research content |
+| Training and development | expense.training.professional_training | Professional training |
+| Training and development | expense.training.employee_training | Employee training |
+| Training and development | expense.training.conference | Business conferences |
+| Training and development | expense.training.training_material | Training materials |
+| Franchise operating costs | expense.franchise.royalty | Franchise royalties |
+| Franchise operating costs | expense.franchise.marketing_levy | Franchise marketing levies |
+| Franchise operating costs | expense.franchise.support_fee | Franchise support fees |
+| Other operating payments | expense.other.unspecified | Unspecified supported operating payments |
+| Other operating payments | expense.other.reimbursement | Supported business cost reimbursements |
+| Banking, payment and financing fees | financial.fee.bank_account | Bank account fees |
+| Banking, payment and financing fees | financial.fee.overdraft | Overdraft fees |
+| Banking, payment and financing fees | financial.fee.insufficient_funds | Insufficient-funds fees |
+| Banking, payment and financing fees | financial.fee.returned_payment | Returned-payment fees |
+| Banking, payment and financing fees | financial.fee.wire | Wire-transfer fees |
+| Banking, payment and financing fees | financial.fee.ach | ACH and EFT fees |
+| Banking, payment and financing fees | financial.fee.interac | Interac transfer fees |
+| Banking, payment and financing fees | financial.fee.atm | ATM fees |
+| Banking, payment and financing fees | financial.fee.cash_handling | Cash-handling fees |
+| Banking, payment and financing fees | financial.fee.foreign_exchange | Foreign-exchange fees |
+| Banking, payment and financing fees | financial.fee.card_processing | Card-processing fees |
+| Banking, payment and financing fees | financial.fee.processor_platform | Processor platform fees |
+| Banking, payment and financing fees | financial.fee.chargeback | Chargeback administration fees |
+| Banking, payment and financing fees | financial.fee.payout | Payout fees |
+| Banking, payment and financing fees | financial.fee.card_annual | Card annual fees |
+| Banking, payment and financing fees | financial.fee.card_late | Card late-payment fees |
+| Banking, payment and financing fees | financial.fee.card_cash_advance | Card cash-advance fees |
+| Banking, payment and financing fees | financial.fee.loan_origination | Loan origination fees |
+| Banking, payment and financing fees | financial.fee.facility_commitment | Facility commitment fees |
+| Banking, payment and financing fees | financial.fee.guarantee | Financing guarantee fees |
+| Banking, payment and financing fees | financial.fee.factoring | Factoring fees |
+| Banking, payment and financing fees | financial.fee.merchant_advance | Merchant advance fees |
+| Banking, payment and financing fees | financial.fee.brokerage | Brokerage fees |
+| Banking, payment and financing fees | financial.fee.custody | Custody fees |
+| Banking, payment and financing fees | financial.fee.unspecified | Unspecified financial fees |
+| Interest and finance charges | financial.interest.term_loan | Term-loan interest |
+| Interest and finance charges | financial.interest.revolver | Revolving-facility interest |
+| Interest and finance charges | financial.interest.card | Card interest |
+| Interest and finance charges | financial.interest.mortgage | Mortgage interest |
+| Interest and finance charges | financial.interest.lease | Lease finance charges |
+| Interest and finance charges | financial.interest.overdraft | Overdraft interest |
+| Interest and finance charges | financial.interest.related_party | Related-party borrowing interest |
+| Interest and finance charges | financial.interest.unspecified | Unspecified interest paid |
+| Taxes and public remittances | tax.corporate_income | Corporate income tax |
+| Taxes and public remittances | tax.income_installment | Income-tax installments |
+| Taxes and public remittances | tax.gst_hst | GST and HST remittances |
+| Taxes and public remittances | tax.pst_qst | PST and QST remittances |
+| Taxes and public remittances | tax.sales_use | Sales and use taxes |
+| Taxes and public remittances | tax.vat | VAT remittances |
+| Taxes and public remittances | tax.payroll_withholding | Payroll tax withholding remittances |
+| Taxes and public remittances | tax.employer_payroll | Employer payroll taxes |
+| Taxes and public remittances | tax.social_contribution | Employer statutory social contributions |
+| Taxes and public remittances | tax.property | Property taxes |
+| Taxes and public remittances | tax.excise | Excise taxes |
+| Taxes and public remittances | tax.customs_duty | Customs duties |
+| Taxes and public remittances | tax.withholding | Other withholding-tax remittances |
+| Taxes and public remittances | tax.franchise | Franchise taxes |
+| Taxes and public remittances | tax.business_levy | Business levies |
+| Taxes and public remittances | tax.penalty | Tax penalties |
+| Taxes and public remittances | tax.interest | Tax interest |
+| Taxes and public remittances | tax.unspecified | Unspecified tax remittances |
+| Borrowing proceeds | financing.loan_proceeds.term | Term-loan proceeds |
+| Borrowing proceeds | financing.loan_proceeds.revolver | Revolving-facility draw |
+| Borrowing proceeds | financing.loan_proceeds.card_advance | Card cash-advance proceeds |
+| Borrowing proceeds | financing.loan_proceeds.mortgage | Mortgage proceeds |
+| Borrowing proceeds | financing.loan_proceeds.equipment | Equipment-finance proceeds |
+| Borrowing proceeds | financing.loan_proceeds.merchant_advance | Merchant cash-advance proceeds |
+| Borrowing proceeds | financing.loan_proceeds.invoice_finance | Invoice-finance proceeds |
+| Borrowing proceeds | financing.loan_proceeds.factoring | Factoring funding |
+| Borrowing proceeds | financing.loan_proceeds.bridge | Bridge-loan proceeds |
+| Borrowing proceeds | financing.loan_proceeds.government | Government-loan proceeds |
+| Borrowing proceeds | financing.loan_proceeds.related_party | Related-party loan proceeds |
+| Borrowing proceeds | financing.loan_proceeds.unspecified | Unspecified supported loan proceeds |
+| Debt and facility settlements | financing.debt_service.term | Term-loan payments |
+| Debt and facility settlements | financing.debt_service.revolver | Revolving-facility repayments |
+| Debt and facility settlements | financing.debt_service.card | Credit-card balance settlements |
+| Debt and facility settlements | financing.debt_service.mortgage | Mortgage payments |
+| Debt and facility settlements | financing.debt_service.equipment | Equipment-finance payments |
+| Debt and facility settlements | financing.debt_service.lease | Finance-lease payments |
+| Debt and facility settlements | financing.debt_service.merchant_advance | Merchant cash-advance remittances |
+| Debt and facility settlements | financing.debt_service.invoice_finance | Invoice-finance repayments |
+| Debt and facility settlements | financing.debt_service.factoring | Factoring settlements |
+| Debt and facility settlements | financing.debt_service.bridge | Bridge-loan repayments |
+| Debt and facility settlements | financing.debt_service.government | Government-loan repayments |
+| Debt and facility settlements | financing.debt_service.related_party | Related-party loan repayments |
+| Debt and facility settlements | financing.debt_service.principal | Supported principal-only repayments |
+| Debt and facility settlements | financing.debt_service.unspecified | Unspecified debt-service payments |
+| Equity contributions | financing.equity_in.owner | Owner capital contributions |
+| Equity contributions | financing.equity_in.share_issue | Share-issue proceeds |
+| Equity contributions | financing.equity_in.partner | Partner capital contributions |
+| Equity contributions | financing.equity_in.capital_call | Capital-call receipts |
+| Equity contributions | financing.equity_in.other | Other documented equity contributions |
+| Owner and equity distributions | financing.equity_out.draw | Owner draws |
+| Owner and equity distributions | financing.equity_out.dividend | Dividends paid |
+| Owner and equity distributions | financing.equity_out.partner | Partner distributions |
+| Owner and equity distributions | financing.equity_out.share_repurchase | Share repurchases |
+| Owner and equity distributions | financing.equity_out.return_of_capital | Capital returned to owners |
+| Asset acquisition payments | investing.acquisition.equipment | Equipment acquisition |
+| Asset acquisition payments | investing.acquisition.vehicle | Vehicle acquisition |
+| Asset acquisition payments | investing.acquisition.real_estate | Real-estate acquisition |
+| Asset acquisition payments | investing.acquisition.leasehold_improvement | Capitalized leasehold improvements |
+| Asset acquisition payments | investing.acquisition.hardware | Capitalized technology hardware |
+| Asset acquisition payments | investing.acquisition.software | Capitalized software |
+| Asset acquisition payments | investing.acquisition.intellectual_property | Intellectual-property acquisition |
+| Asset acquisition payments | investing.acquisition.business | Business acquisition |
+| Asset acquisition payments | investing.acquisition.security | Financial-security purchases |
+| Asset acquisition payments | investing.acquisition.deposit_investment | Term-deposit placements |
+| Asset acquisition payments | investing.acquisition.loan_advance | Loans advanced |
+| Asset acquisition payments | investing.acquisition.other | Other documented investment payments |
+| Asset disposal and recovery receipts | investing.disposal.equipment | Equipment-sale proceeds |
+| Asset disposal and recovery receipts | investing.disposal.vehicle | Vehicle-sale proceeds |
+| Asset disposal and recovery receipts | investing.disposal.real_estate | Real-estate-sale proceeds |
+| Asset disposal and recovery receipts | investing.disposal.intellectual_property | Intellectual-property-sale proceeds |
+| Asset disposal and recovery receipts | investing.disposal.business | Business-disposal proceeds |
+| Asset disposal and recovery receipts | investing.disposal.security | Financial-security sale proceeds |
+| Asset disposal and recovery receipts | investing.disposal.deposit_maturity | Term-deposit maturity proceeds |
+| Asset disposal and recovery receipts | investing.disposal.loan_repayment | Repayments of loans advanced |
+| Asset disposal and recovery receipts | investing.disposal.other | Other supported asset-disposal receipts |
+| Transfers and clearing | transfer.internal | Verified own-account transfers |
+| Transfers and clearing | transfer.sweep | Verified internal cash sweeps |
+| Transfers and clearing | transfer.fx | Verified internal currency conversions |
+| Transfers and clearing | transfer.escrow_in | Escrow funding received |
+| Transfers and clearing | transfer.escrow_out | Escrow funding paid |
+| Transfers and clearing | transfer.processor_payout | Processor settlement deposits |
+| Transfers and clearing | transfer.processor_reserve | Processor reserve movements |
+| Transfers and clearing | transfer.clearing | Unresolved clearing movements |
+| Transfers and clearing | transfer.external_unresolved | Unresolved external transfers |
+| Physical cash movements | cash.withdrawal | Cash withdrawals |
+| Physical cash movements | cash.deposit | Cash deposits |
+| Refunds and reimbursements | refund.purchase | Purchase refunds received |
+| Refunds and reimbursements | refund.customer | Customer refunds paid |
+| Refunds and reimbursements | refund.tax | Tax refunds received |
+| Refunds and reimbursements | refund.insurance_premium | Insurance premium refunds |
+| Refunds and reimbursements | refund.fee | Financial-fee refunds |
+| Refunds and reimbursements | refund.deposit_return | Security deposit returns |
+| Refunds and reimbursements | refund.employee_return | Employee advance returns |
+| Refunds and reimbursements | refund.supplier_return | Supplier credit returns |
+| Refunds and reimbursements | refund.unspecified | Unspecified supported refunds |
+| Payment disputes and reversals | dispute.chargeback_debit | Chargebacks debited |
+| Payment disputes and reversals | dispute.chargeback_recovery | Chargeback recoveries |
+| Payment disputes and reversals | dispute.provisional_credit | Provisional dispute credits |
+| Payment disputes and reversals | dispute.provisional_debit | Provisional dispute debits |
+| Payment disputes and reversals | dispute.arbitration | Dispute arbitration adjustments |
+| Adjustments and corrections | adjustment.reversal | Transaction reversals |
+| Adjustments and corrections | adjustment.correction | Posting corrections |
+| Adjustments and corrections | adjustment.opening_balance | Opening-balance postings |
+| Adjustments and corrections | adjustment.balance_adjustment | Balance adjustments |
+| Adjustments and corrections | adjustment.fx_revaluation | Noncash foreign-exchange revaluation |
+| Adjustments and corrections | adjustment.write_off | Supported write-offs |
+| Adjustments and corrections | adjustment.reward | Card rewards and rebates |
+| Non-business activity | personal.identified | Explicitly identified non-business activity |
+| Non-business activity | personal.mixed | Documented mixed-purpose activity |
+| Unclassified activity | unknown.unclassified | Unclassified activity |
+
+## Related methods
+
+- [Read 06 financial evidence catalog](/whitepapers/06-financial-evidence-catalog)
+- [Read metric specifications](/research/resources/metric-specifications)

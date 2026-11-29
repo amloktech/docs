@@ -1,0 +1,70 @@
+---
+title: "Frontier-model comparison methods"
+description: "Compare AMLOK with frontier language and vision models using frozen evidence, independent labels, matched tools, costs and statistical tests."
+sidebarTitle: "Frontier comparison"
+keywords: ["frontier models", "AMLOK benchmark", "financial LLM", "comparison protocol"]
+hidden: true
+noindex: true
+---
+
+This reference explains comparisons between specialist financial models and general-purpose language or vision models. The scientific question is whether financial structure, temporal evidence, and entity relationships improve task accuracy, reliability, or cost under matched conditions. The [completed study results](/research-old/public-results) identify the methods and populations actually measured.
+
+## Comparator roles
+
+| Method family | Comparison role | Scientific question |
+| --- | --- | --- |
+| Deterministic parsers, rules, and lexical retrieval | Transparent baselines | How much can explicit rules and direct evidence matching explain? |
+| Compact multilingual encoders and document models | Specialist neural methods | How does learned text or document representation affect the task? |
+| General-purpose language and vision models | Broad extraction and reasoning methods | How does a general model perform with the same evidence and tools? |
+| Financial-language representations | Transaction meaning and structured extraction | What does domain-specific representation add? |
+| Temporal and graph representations | Multi-source financial reasoning and monitoring | What do timing and supported relationships add? |
+
+Comparison conditions identify concrete model revisions and the same permitted evidence and tools. Model-family names describe a class of systems, not a fixed prediction function or a measured ranking.
+
+## Three experimental conditions
+
+**Matched evidence:** all entrants receive the same source documents, observation cutoff, entity candidates and output schema. This measures interpretation and reasoning conditional on equal information.
+
+**Matched tools:** all entrants receive the same retrieval index, calculator, table representation and tool-call allowance. The orchestration layer logs tool inputs and outputs. This tests tool-assisted models without awarding one entrant extra evidence.
+
+**Complete system:** compare each deployed pipeline, including OCR, retrieval, graph construction, reconciliation and explanation. Count all errors, latency and costs. Attribute the result to the system rather than solely to its language model.
+
+Keep text and page-image conditions separate. A model receiving a clean text layer is not competing on the same task as one reading a difficult PDF image. For mixed documents, publish both extraction quality and downstream answer quality.
+
+## Separate development from evaluation
+
+Development examples support prompt and model selection. Final-test answers measure the selected configuration. Optimizing against those answers changes the meaning of the evaluation; subsequent results belong to a separately identified exploratory comparison or another holdout.
+
+Public benchmarks may have appeared in general-model pretraining. A document's publication date, source provenance, and exposure history matter independently of its download date. Time-based comparisons use the evidence available at the stated assessment cutoff.
+
+## Shared inference contract
+
+Each task supplies source items with stable IDs. Require typed values, units, periods, evidence IDs and explicit unsupported/ambiguous states. Preserve the original response and validated normalized output separately. The evaluator receives no private chain of thought and does not need it; it scores observable answers, citations and tool results.
+
+Malformed JSON, missing required fields, invalid citations, refusal, timeout and tool failure remain in the denominator. Retry only according to the frozen policy. Report first-attempt success and eventual success separately, including the extra latency and cost. Do not give one model unlimited correction attempts while limiting another to one response.
+
+For an answer that is absent from the source, an unsupported assertion fails even if it sounds plausible. For a supported numeric answer, require compatible units and period before applying a numeric tolerance. Exact monetary extraction is normally a source-precision task; do not hide a thousand-fold scale error inside a broad relative tolerance.
+
+## Statistical comparisons
+
+Specify one primary endpoint per study. For extraction, use field macro-F1 or complete-record accuracy; for financial QA, use evidence-supported answer correctness; for transaction classification, use macro-F1 with coverage; for risk prediction, use a separately justified outcome metric.
+
+Use paired resampling at the document, entity or borrower level. Repeated questions from one filing are not independent institutions. Cluster by the actual sampling design and show subgroup uncertainty. Use an appropriate paired test for binary correctness and control multiplicity when testing many models or endpoints. Report effect sizes and confidence intervals, not only p-values.
+
+Define the smallest useful improvement before the final run. A superiority claim requires the paired interval and the practical criterion to support it. A lower-cost claim requires comparable quality and full pipeline costs. A non-inferiority claim requires a prespecified margin. If the evidence does not meet the criterion, report no demonstrated advantage.
+
+## Cost, speed and reliability
+
+Measure median and p95 end-to-end latency, accepted documents per minute at declared concurrency, invalid-output rate and timeouts. Record hardware for local models and provider region where available. Separate warm/cold starts, caching, batch discounts and retry overhead.
+
+Report input, output and reasoning-token charges where billed, OCR/retrieval compute, storage and required human review. Distinguish one-time development/training cost from marginal inference cost. Compare the same document volume and task scope. Do not extrapolate a local parser runtime into a hosted model SLA.
+
+## Canadian slices and ablations
+
+Report French and English, numbered corporations, co-borrowers, CAD/USD units, provincial source formats, conditional facilities, sparse disclosures and older scanned records. Include unavailable fields and unresolved identities. Report sample sizes so a very small slice does not look like national validation.
+
+The core ablations are bank-only versus additional sources, no graph versus graph, generic versus domain-adapted language model, raw text versus layout-aware extraction, rules versus learned representations, and narrative-only versus calculator-backed answers. Keep cohort, cutoff and available evidence fixed when isolating an architectural effect.
+
+## Read the completed studies
+
+The [public results](/research-old/public-results) report completed structured-loan training and financial-document retrieval measurements. Each result has its own task, population, and comparator. Use the methods on this page to interpret comparison scope, statistical uncertainty, and the effect of shared evidence and tools.

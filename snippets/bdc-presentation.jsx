@@ -375,7 +375,7 @@ const bdcAIProviders = [
       ["Workspace API", "Agreed workflows; the lender retains credit authority."]
     ],
     note: "AMLOK's documented product scope. Data coverage and processing depend on the agreed workflow and authorized sources.",
-    sources: [["Insights", "/pricing/insights"], ["Signal", "/pricing/signal"], ["Entity graph", "/research/entity-graph"]]
+    sources: [["Insights", "/pricing/insights"], ["Signal", "/pricing/signal"], ["Entity relationships", "/research/entity-relationships"]]
   },
   {
     name: "OpenAI", product: "GPT family", kind: "General-purpose models",
@@ -499,7 +499,7 @@ const BdcAIComparison = () => {
     </table>
   </div></details>
   <details className="bdc-ai-sources"><summary>Sources and comparison scope</summary><div>{bdcAIProviders.map(provider => <section key={provider.name}><h4>{provider.name}</h4><p>{provider.note}</p><ul>{provider.sources.map(([label, href]) => <li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{label}<BdcIcon name="arrow" size={12} /></a></li>)}</ul></section>)}</div></details>
-  <a className="bdc-ai-protocol" href="/research/frontier-benchmark" target="_blank" rel="noopener noreferrer">How a measured performance comparison is evaluated<BdcIcon name="arrow" size={14} /></a>
+  <a className="bdc-ai-protocol" href="/research/reproducibility" target="_blank" rel="noopener noreferrer">How a measured performance comparison is evaluated<BdcIcon name="arrow" size={14} /></a>
 </div>;
 };
 const BdcMetricCatalog = () => {
@@ -722,7 +722,7 @@ export const BdcPresentation = () => {
         <div className="bdc-industry-takeaway"><BdcIcon name="flow" size={22} /><p>Agentic workflows and partnerships with third-party providers are helping banks modernize lending.</p></div>
       </section>
 
-      <section className="bdc-slide bdc-research" hidden={current !== 3} aria-labelledby="bdc-title-3"><BdcHeading index={3} intro={<>Our Research Lab develops proprietary models, benchmarks and continuous-learning systems<br />for high-risk banking workflows - where general-purpose AI still falls short.</>} /><BdcResearch /></section>
+      <section className="bdc-slide bdc-research" hidden={current !== 3} aria-labelledby="bdc-title-3"><BdcHeading index={3} intro={<>Our Research develops proprietary models, benchmarks and continuous-learning systems<br />for high-risk banking workflows - where general-purpose AI still falls short.</>} /><BdcResearch /></section>
 
       <section className="bdc-slide bdc-product-pathways-slide" hidden={current !== 4} aria-labelledby="bdc-title-4">
         <p className="bdc-eyebrow bdc-product-slide-label" id="bdc-title-4">05 / Two products</p>

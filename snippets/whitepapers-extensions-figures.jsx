@@ -6,8 +6,8 @@ export const ExtensionFigure = ({ figure }) => {
     wp08: {label:'RP-2026-08',url:'/whitepapers/08-borrower-state-agents'},
     wp09: {label:'RP-2026-09',url:'/whitepapers/09-private-collaboration-transfer'},
     wp10: {label:'RP-2026-10',url:'/whitepapers/10-adaptive-defense-recourse'},
-    wb06: {label:'RS-2026-06',url:'/research-lab/resources/lifecycle-results'},
-    wb07: {label:'RS-2026-07',url:'/research-lab/resources/robustness-results'}
+    wb06: {label:'RS-2026-06',url:'/research/resources/lifecycle-results'},
+    wb07: {label:'RS-2026-07',url:'/research/resources/robustness-results'}
   };
   const one = (label,value) => ({label,values:{value}});
   const configs = {
@@ -47,6 +47,6 @@ export const PortfolioWaterfall = () => {
       <text x={left} y={315} fill="currentColor" fontSize="12">Annual contribution, CAD thousands</text>
     </svg></div>
     <table><caption>Exact scenario inputs, CAD</caption><thead><tr><th scope="col">Contribution</th><th scope="col">Annual amount</th></tr></thead><tbody>{bars.map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{row.value<0?'-':''}{(Math.abs(row.value)*1000).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>)}</tbody></table>
-    <p>Source: <a href="/whitepapers/10-adaptive-defense-recourse">RP-2026-10, Figure 10.2B</a>; <a href="/research-lab/resources/robustness-results">RS-2026-07</a>.</p>
+    <p>Source: <a href="/whitepapers/10-adaptive-defense-recourse">RP-2026-10, Figure 10.2B</a>; <a href="/research/resources/robustness-results">RS-2026-07</a>.</p>
   </figure>;
 };

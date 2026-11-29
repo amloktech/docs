@@ -47,6 +47,8 @@ mode: "wide"
 title: "Canadian public-source inventory"
 description: "A source-by-source inventory of financing records, registry evidence, fields, access conditions and verified acquisition scope."
 sidebarTitle: "Public-source inventory"
+hidden: true
+noindex: true
 ---
 
 The inventory starts with original records and documented schemas. It distinguishes record inspection, aggregate inspection, schema verification and access-gated acquisition. A source can be useful without exposing a complete borrower ledger or independently verified lending outcome.
@@ -64,7 +66,7 @@ Download the [source register](/downloads/research/public-records/source-registe
 
 A financing announcement may establish parties, facility terms and a signed event. A facility-position table establishes balances at its reporting date. A registration establishes a registered right or notice. None automatically supplies a private bank ledger, every drawdown, complete repayment history or a successful outcome.
 
-Repeated company names can represent separate interventions; co-borrower rows can describe one intervention. A facility amendment must remain linked to the original facility. Preserve published amount bands and conditions rather than replacing them with exact cash amounts. See the [verified examples](/research/public-record-findings) and [deal-corpus rules](/research/deal-corpus).
+Repeated company names can represent separate interventions; co-borrower rows can describe one intervention. A facility amendment must remain linked to the original facility. Preserve published amount bands and conditions rather than replacing them with exact cash amounts. See the [verified examples](/research-old/public-record-findings) and [deal-corpus rules](/research-old/deal-corpus).
 
 ## Rights and historical availability
 
@@ -76,9 +78,9 @@ Keep signing time, publication time, acquisition time and observation cutoff sep
 
 First expand disclosed financing records with explicit dates, parties and product types. Adjudicate document extraction and facility linkage across announcements, filings and amendments. Acquire registry evidence through permitted access. Link outcomes only when the source establishes both the event and sufficiently reliable entity identity.
 
-Public-document tasks and private-transaction tasks require different evidence. The inspected sources establish document fields and public financing relationships. They do not expose the connected Shopify, Stripe, accounting and bank histories needed to evaluate complete borrower cash flow. Those tasks use independently authorized evidence under the [data-foundation rules](/research/data-foundations).
+Public-document tasks and private-transaction tasks require different evidence. The inspected sources establish document fields and public financing relationships. They do not expose the connected Shopify, Stripe, accounting and bank histories needed to evaluate complete borrower cash flow. Those tasks use independently authorized evidence under the [data-foundation rules](/research-old/data-foundations).
 '''
-    (ROOT/'research/canadian-data.mdx').write_text(page)
+    (ROOT/'research-old/canadian-data.mdx').write_text(page)
     print(f'Wrote {len(entries)} source entries and inventory page')
 
 if __name__=='__main__':main()
