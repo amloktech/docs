@@ -1,9 +1,9 @@
 import { PaperBars, PaperFlow } from '/snippets/whitepaper-figures.jsx';
 
 const papers = {
-  capacity: [{ label: 'RP-2026-04', url: 'https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit', detail: 'Capacity benchmark table and Figure 4.1' }],
-  monitoring: [{ label: 'RP-2026-05', url: 'https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit', detail: '600-case comparison table and Figure 5.1' }],
-  catalog: [{ label: 'RP-2026-06', url: 'https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit', detail: 'Catalog factorization and Figure 6.1' }],
+  capacity: [{ label: 'RP-2026-04', url: '/whitepapers/04-lending-capacity', detail: 'Capacity benchmark table and Figure 4.1' }],
+  monitoring: [{ label: 'RP-2026-05', url: '/whitepapers/05-monitoring-investigation', detail: '600-case comparison table and Figure 5.1' }],
+  catalog: [{ label: 'RP-2026-06', url: '/whitepapers/06-financial-evidence-catalog', detail: 'Catalog factorization and Figure 6.1' }],
 };
 
 const capacityRows = [

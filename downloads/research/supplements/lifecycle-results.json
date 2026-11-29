@@ -1,0 +1,309 @@
+{
+  "reference": "RS-2026-06",
+  "title": "Document, loss, and agent evaluation results",
+  "snapshot": "2026-11-28",
+  "sheets": [
+    {
+      "columns": [
+        "Module_and_Model",
+        "Primary_Metric",
+        "Secondary_Metric",
+        "Scientific_Audit_Notes"
+      ],
+      "rows": [
+        {
+          "source_row": 5,
+          "values": [
+            "Doc Forensics: Raw OCR + Regex Checksums",
+            0.512,
+            0.068,
+            "Misses vector-edited fonts & clone stamps"
+          ]
+        },
+        {
+          "source_row": 6,
+          "values": [
+            "Doc Forensics: PDF Metadata Rules Only",
+            0.638,
+            0.041,
+            "Bypassed by print-to-PDF flattening"
+          ]
+        },
+        {
+          "source_row": 7,
+          "values": [
+            "Doc Forensics: Zero-Shot Vision LLM",
+            0.741,
+            0.054,
+            "High latency (9.2s/page) & arithmetic errors"
+          ]
+        },
+        {
+          "source_row": 8,
+          "values": [
+            "Doc Forensics: Commercial Proxy (Ocrolus/Inscribe)",
+            0.842,
+            0.019,
+            "Strong metadata checks, lacks 5-hop ledger tie"
+          ]
+        },
+        {
+          "source_row": 9,
+          "values": [
+            "SELECTED: Document-layout encoder (410M) + 4-Ch Forensics",
+            0.948,
+            0.004,
+            "XRef + Sub-pixel Kerning + ELA + 2nd-Digit Benford"
+          ]
+        },
+        {
+          "source_row": 10,
+          "values": [
+            "Reject Inference: Funded-Only Naive GAM",
+            0.859,
+            -0.0245,
+            "Underestimates declined/borderline D9-D10 risk by -2.45%"
+          ]
+        },
+        {
+          "source_row": 11,
+          "values": [
+            "SELECTED: DR-IPW + Heckman GAM-24",
+            0.881,
+            -0.0011,
+            "Debiased across all 393,419 Through-the-Door applicants"
+          ]
+        },
+        {
+          "source_row": 12,
+          "values": [
+            "Pre-Disbursement Gate: Beneficiary ATO + 11th-Hr Stack",
+            0.894,
+            0.862,
+            "Precision=0.894, Recall=0.862 in [t_approve, t_disburse]"
+          ]
+        },
+        {
+          "source_row": 13,
+          "values": [
+            "Expected Loss Pricing: Hurdle-Beta LGD + CCF + RAROC",
+            0.054,
+            0.195,
+            "5.4% LGD MAE, -3.1% EAD bias, 19.5% Portfolio RAROC"
+          ]
+        }
+      ],
+      "formulas": [],
+      "id": "table-1",
+      "title": "Document and loss comparisons",
+      "notes": [
+        "The out-of-time all-applicant population contains 59,009 applications: 41,250 funded Cohort C deals and 17,759 rejected applications. The wider all-applicant corpus contains 393,419 applications. Primary and secondary metrics vary by row: document rows report F1 and false-positive rate; selection rows report AUROC and calibration bias; the evidence-refresh row reports precision and recall; the loss row reports LGD MAE and portfolio RAROC. Read the row notes before comparing values."
+      ]
+    },
+    {
+      "columns": [
+        "Logical_Agent_and_Role",
+        "Tool_Precision",
+        "Schema_Validity",
+        "Abstention_Acc",
+        "Prompt_Inj_Breaches",
+        "Contract_Scope_and_Economics"
+      ],
+      "rows": [
+        {
+          "source_row": 5,
+          "values": [
+            "01. Data Acquisition Agent (Role A)",
+            0.994,
+            1,
+            0.998,
+            0,
+            "Connector selection, consent check & freshness"
+          ]
+        },
+        {
+          "source_row": 6,
+          "values": [
+            "02. Document Intelligence Agent (Role A)",
+            0.989,
+            0.998,
+            0.994,
+            0,
+            "OCR bounding boxes, 4-ch forensics & XML sandboxing"
+          ]
+        },
+        {
+          "source_row": 7,
+          "values": [
+            "03. Entity Resolution Agent (Role A)",
+            0.991,
+            0.999,
+            0.996,
+            0,
+            "4-view bilingual matcher; candidate review [0.65, 0.92)"
+          ]
+        },
+        {
+          "source_row": 8,
+          "values": [
+            "04. Data Integrity Agent (Role A)",
+            0.993,
+            0.999,
+            0.997,
+            0,
+            "5-hop reconciliation & verified-vs-inferred separation"
+          ]
+        },
+        {
+          "source_row": 9,
+          "values": [
+            "05. Financial Intelligence Agent (Role B)",
+            0.995,
+            0.999,
+            0.996,
+            0,
+            "TE-327, 4.8ms CSR sketch & FET-Dual invocation"
+          ]
+        },
+        {
+          "source_row": 10,
+          "values": [
+            "06. Credit Risk Agent (Role C)",
+            0.992,
+            0.998,
+            0.995,
+            0,
+            "GAM-24 + Hurdle-Beta LGD + CCF (zero invented PDs)"
+          ]
+        },
+        {
+          "source_row": 11,
+          "values": [
+            "07. Fraud Intelligence Agent (Role C)",
+            0.984,
+            0.996,
+            0.991,
+            0,
+            "ranking similarity + circular min-cut + benign H_0 counterfactuals"
+          ]
+        },
+        {
+          "source_row": 12,
+          "values": [
+            "08. Debt & Exposure Agent (Role B)",
+            0.993,
+            0.998,
+            0.994,
+            0,
+            "14-leaf stacking, 7d-90d maturity walls & EAD surge"
+          ]
+        },
+        {
+          "source_row": 13,
+          "values": [
+            "09. Collateral Intelligence Agent (Role C)",
+            0.988,
+            0.997,
+            0.993,
+            0,
+            "Consigned/expired inv & CRA/RQ deemed-trust haircuts"
+          ]
+        },
+        {
+          "source_row": 14,
+          "values": [
+            "10. Relationship Intelligence Agent (Role B)",
+            0.994,
+            0.997,
+            0.995,
+            0,
+            "PayFac unbundling, SVVI, TGN stretch & 3PL HyperGCN"
+          ]
+        },
+        {
+          "source_row": 15,
+          "values": [
+            "11. Policy Evaluation Agent (Role D)",
+            0.997,
+            1,
+            0.998,
+            0,
+            "Two-phase BM25 + signed deterministic AST execution"
+          ]
+        },
+        {
+          "source_row": 16,
+          "values": [
+            "12. Credit Capacity Agent (Role D)",
+            0.996,
+            0.999,
+            0.997,
+            0,
+            "3-tier cash-flow forecaster + CADENCE + RAROC multi-product sizing"
+          ]
+        },
+        {
+          "source_row": 17,
+          "values": [
+            "13. Continuous Monitoring Agent (Role E)",
+            0.986,
+            0.996,
+            0.993,
+            0,
+            "Zero-LLM-per-txn CUSUM + Scope-Intersection + Digital Twin"
+          ]
+        },
+        {
+          "source_row": 18,
+          "values": [
+            "14. Investigation Agent (Role E)",
+            0.976,
+            0.994,
+            0.989,
+            0,
+            "Multi-specialist hypothesis testing + controlled investigation Brier gate"
+          ]
+        },
+        {
+          "source_row": 19,
+          "values": [
+            "15. Risk Intervention Agent (Role D)",
+            0.994,
+            0.998,
+            0.996,
+            0,
+            "DML Causal Forest CATE (+11.4% recovery; +18.6% renewal NII)"
+          ]
+        },
+        {
+          "source_row": 20,
+          "values": [
+            "16. Explainability Agent (Role F)",
+            0.998,
+            0.998,
+            0.994,
+            0,
+            "Cent-exact grounding verifier (0.2% unsupported claim rate)"
+          ]
+        },
+        {
+          "source_row": 21,
+          "values": [
+            "ALL 16 LOGICAL AGENTS (6 ROLES)",
+            0.989,
+            0.997,
+            0.994,
+            0,
+            "Origination COGS = $0.31 CAD/deal | Signals = $0.04 CAD/SMB/mo"
+          ]
+        }
+      ],
+      "formulas": [],
+      "id": "table-2",
+      "title": "Agent reliability",
+      "notes": [
+        "Tool precision, schema validity, and abstention accuracy are fractions. Prompt-injection breaches are counts. The source describes a 1,200-attack evaluation with zero unauthorized calls and 94.2% gross infrastructure margin under its cost assumptions. The aggregate row is the reported workflow summary, not a simple average of the sixteen agent rows. Cost figures describe the study scenario, not product pricing."
+      ]
+    }
+  ]
+}

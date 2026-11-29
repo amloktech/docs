@@ -7,7 +7,7 @@ keywords: ["research benchmarks", "AUROC", "calibration", "financial model evalu
 
 Research Lab brings together results reported in its papers and supporting workbooks. You can compare methods within the same task and evaluation setup, but a credit-ranking score, a document-fraud F1 score, and a revenue error percentage measure different things.
 
-The complete study contains **275,019 deal assessments** across training, validation, held-out testing, and monitoring. **41,250** is the size of the held-out test cohort, not the total study. Its credit comparison uses **40,508 non-fraud deals** after excluding 742 fraud-labeled cases. The [population breakdown](/research-lab/datasets) explains each cohort. Sources: [RS-2026-01, `01_Cohort_Splits`](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit) and [RS-2026-03, `01_Credit_PD_Benchmarks`](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit).
+The complete study contains **275,019 deal assessments** across training, validation, held-out testing, and monitoring. **41,250** is the size of the held-out test cohort, not the total study. Its credit comparison uses **40,508 non-fraud deals** after excluding 742 fraud-labeled cases. The [population breakdown](/research-lab/datasets) explains each cohort. Sources: [RS-2026-01, `01_Cohort_Splits`](/research-lab/resources/study-cohorts) and [RS-2026-03, `01_Credit_PD_Benchmarks`](/research-lab/resources/credit-results).
 
 import { LabChart } from "/snippets/research-lab-charts.jsx";
 
@@ -17,12 +17,12 @@ import { LabChart } from "/snippets/research-lab-charts.jsx";
 
 | Question | Reported measure | Selected source result | Interpretation | Supporting source |
 | --- | --- | --- | --- | --- |
-| Can transactions be assigned to detailed categories? | F1 across 327 leaf categories | 0.891 | A joint summary of precision and recall, not a percent of correct records | [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit) |
-| Can operating revenue be reconstructed? | Mean absolute percentage error | 1.9% | Revenue-estimation error under the paper's evaluation setup | [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit) |
-| Can the credit model rank future defaults? | AUROC | 0.876 | Ranking discrimination, not accuracy or an individual default probability | [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit) |
-| How accurately is counterparty concentration estimated? | Concentration HHI MAPE | 5.8% | Error against the study's underlying concentration reference | [RS-2026-04](https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit) |
-| Can document tampering be identified? | F1 | 0.948 | Detection quality on the supplied document experiment | [RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) |
-| Can investigations produce the expected findings? | Case F1 | 86.8% | Agreement under the study's case evaluation, not fraud prevalence | [RP-2026-05](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit) |
+| Can transactions be assigned to detailed categories? | F1 across 327 leaf categories | 0.891 | A joint summary of precision and recall, not a percent of correct records | [RP-2026-01](/whitepapers/01-transaction-reconciliation) |
+| Can operating revenue be reconstructed? | Mean absolute percentage error | 1.9% | Revenue-estimation error under the paper's evaluation setup | [RP-2026-01](/whitepapers/01-transaction-reconciliation) |
+| Can the credit model rank future defaults? | AUROC | 0.876 | Ranking discrimination, not accuracy or an individual default probability | [RS-2026-03](/research-lab/resources/credit-results) |
+| How accurately is counterparty concentration estimated? | Concentration HHI MAPE | 5.8% | Error against the study's underlying concentration reference | [RS-2026-04](/research-lab/resources/graph-results) |
+| Can document tampering be identified? | F1 | 0.948 | Detection quality on the supplied document experiment | [RP-2026-07](/whitepapers/07-document-loss-models) |
+| Can investigations produce the expected findings? | Case F1 | 86.8% | Agreement under the study's case evaluation, not fraud prevalence | [RP-2026-05](/whitepapers/05-monitoring-investigation) |
 
 </div>
 
@@ -30,7 +30,7 @@ Each row evaluates a different task. Its population and error measure must stay 
 
 ## Compare the credit models
 
-[RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit) reports eight model configurations on its credit-only test population of 40,508 deals. The selected model's AUROC is 0.876, compared with 0.721 for the workbook's bureau logistic baseline. The later assessment dates define the test period. These names describe configurations in this research table; they do not establish a controlled comparison with a vendor's current commercial product.
+[RS-2026-03](/research-lab/resources/credit-results) reports eight model configurations on its credit-only test population of 40,508 deals. The selected model's AUROC is 0.876, compared with 0.721 for the workbook's bureau logistic baseline. The later assessment dates define the test period. These names describe configurations in this research table; they do not establish a controlled comparison with a vendor's current commercial product.
 
 <LabChart chart="credit-models" />
 
@@ -59,18 +59,18 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 **Measure definitions**
 
 - **Credit AUROC:** Measures how well a model ranks defaulting deals above non-defaulting deals. AUROC is a score from 0 to 1, not a success rate. Higher is better.
-  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `C5:C12`.
+  Source: [RS-2026-03](/research-lab/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `C5:C12`.
 - **Precision-recall area:** Source-reported PR-AUC for the default class. Preserve the workbook metric definition; average precision and trapezoidal precision-recall area are not interchangeable. Higher is better.
-  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `D5:D12`.
+  Source: [RS-2026-03](/research-lab/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `D5:D12`.
 - **Approval at 4.5% loss:** Reported approval share under the study’s 4.5% loss constraint. Higher is better.
-  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `H5:H12`.
+  Source: [RS-2026-03](/research-lab/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `H5:H12`.
 - **Loss at 70% approval:** Reported loss under a fixed 70% approval policy. Lower is better.
-  Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `I5:I12`.
+  Source: [RS-2026-03](/research-lab/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `I5:I12`.
 
 **Sources**
 
-- [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), worksheet `01_Credit_PD_Benchmarks`, cells `A5:I12`.
-- [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit).
+- [RS-2026-03](/research-lab/resources/credit-results), worksheet `01_Credit_PD_Benchmarks`, cells `A5:I12`.
+- [RP-2026-02](/whitepapers/02-financial-event-credit).
 
 </Visibility>
 {/* END LAB CHART DATA credit-models */}
@@ -95,7 +95,7 @@ Here, $B$ is the number of bins, $n_b$ is a bin's population, $N$ is the total p
 
 </div>
 
-Interpret calibration with its population, probability scale, and binning rule. Equal-width probability bins and equal-population deciles can give different ECE values for the same predictions. A ranking improvement does not by itself establish a calibration improvement. Sources: [RP-2026-02, calibration method](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit) and [RS-2026-03, calibration worksheet](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit).
+Interpret calibration with its population, probability scale, and binning rule. Equal-width probability bins and equal-population deciles can give different ECE values for the same predictions. A ranking improvement does not by itself establish a calibration improvement. Sources: [RP-2026-02, calibration method](/whitepapers/02-financial-event-credit) and [RS-2026-03, calibration worksheet](/research-lab/resources/credit-results).
 
 ## Read changes in the input evidence
 

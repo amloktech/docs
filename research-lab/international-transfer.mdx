@@ -9,7 +9,7 @@ import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 A financial event can have similar economic meaning in different countries while arriving through different payment rails, descriptions and legal arrangements. AMLOK international-transfer research helps you distinguish representations that might be reused from the parts that need local adaptation and validation.
 
-[RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) studies geographic adaptation. Its architecture retains a shared financial backbone, adds small jurisdiction-specific adapters, and evaluates local policy modules separately. The paper reports **5,000 local calibration deals per jurisdiction**. That is a calibration count, not a test-set size. See [data and study populations](/research-lab/datasets).
+[RP-2026-09](/whitepapers/09-private-collaboration-transfer) studies geographic adaptation. Its architecture retains a shared financial backbone, adds small jurisdiction-specific adapters, and evaluates local policy modules separately. The paper reports **5,000 local calibration deals per jurisdiction**. That is a calibration count, not a test-set size. See [data and study populations](/research-lab/datasets).
 
 ## Separate economic meaning from local representation
 
@@ -33,7 +33,7 @@ This separation helps avoid treating a familiar-looking transaction label as pro
 
 ## Use a small adapter around frozen weights
 
-The paper calls its method **Rail-LoRA**. LoRA, or low-rank adaptation, changes a model through smaller trainable matrices while retaining its main weights. RP-2026-09 specifies rank-16 adapters around its frozen backbone. See [RP-2026-09, payment-rail adaptation](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+The paper calls its method **Rail-LoRA**. LoRA, or low-rank adaptation, changes a model through smaller trainable matrices while retaining its main weights. RP-2026-09 specifies rank-16 adapters around its frozen backbone. See [RP-2026-09, payment-rail adaptation](/whitepapers/09-private-collaboration-transfer).
 
 <div className="lab-formula">
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Reported transfer measurements
 
-The paper reports a 12-month probability-of-default ranking task, with AUROC values of **0.871 for the US** and **0.865 for the EU**. Its Canadian solo baseline is 0.881, while its twelve-institution consortium configuration reports 0.889. These are different configurations. See [RP-2026-09, jurisdiction comparison table](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) and [RS-2026-07, transfer results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+The paper reports a 12-month probability-of-default ranking task, with AUROC values of **0.871 for the US** and **0.865 for the EU**. Its Canadian solo baseline is 0.881, while its twelve-institution consortium configuration reports 0.889. These are different configurations. See [RP-2026-09, jurisdiction comparison table](/whitepapers/09-private-collaboration-transfer) and [RS-2026-07, transfer results](/research-lab/resources/robustness-results).
 
 <LabChart chart="transfer" />
 
@@ -93,30 +93,30 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 **Measure definitions**
 
 - **Credit AUROC:** Reported twelve-month default-risk ranking score after jurisdiction adaptation. The 5,000-deal count describes calibration, not a stated test-set size. Higher is better.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `E10:E11`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `E10:E11`.
 - **Duplicate-invoice recall:** Share of duplicate-invoice cases detected in each reported jurisdiction study at K = 12 institutions. Higher is better.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `B10:B11`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `B10:B11`.
 - **Same-day stacking recall:** Share of same-day borrowing-stack cases detected in each reported jurisdiction study at K = 12 institutions. Higher is better.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `C10:C11`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `C10:C11`.
 - **Shell-ring recall:** Share of shell-ring cases detected in each reported jurisdiction study. Higher is better.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `D10:D11`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `D10:D11`.
 
 **Sources**
 
-- [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `01_ZK_Consortium_and_USEU`, cells `A10:G11`.
-- [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+- [RS-2026-07](/research-lab/resources/robustness-results), worksheet `01_ZK_Consortium_and_USEU`, cells `A10:G11`.
+- [RP-2026-09](/whitepapers/09-private-collaboration-transfer).
 
 </Visibility>
 {/* END LAB CHART DATA transfer */}
 
 AUROC measures how well a score ranks positives above negatives across thresholds. It does not establish that predicted probabilities are calibrated, that an approval threshold is suitable or that the same performance transfers to another lender.
 
-The supplied table also reports duplicate-invoice, same-day-stacking and shell-ring recall for the transfer settings. Those measurements build on the **twelve-institution consortium**. Keep that detection task separate from local credit ranking. See [RS-2026-07, jurisdiction results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+The supplied table also reports duplicate-invoice, same-day-stacking and shell-ring recall for the transfer settings. Those measurements build on the **twelve-institution consortium**. Keep that detection task separate from local credit ranking. See [RS-2026-07, jurisdiction results](/research-lab/resources/robustness-results).
 
 ## How to interpret the evidence
 
-Compare transfer results using the same outcome, horizon, inputs, and metric definition. The **5,000 local deals per jurisdiction** describe the calibration population; they are not the denominator of a separately identified test population. See [RP-2026-09, transfer experiment description](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+Compare transfer results using the same outcome, horizon, inputs, and metric definition. The **5,000 local deals per jurisdiction** describe the calibration population; they are not the denominator of a separately identified test population. See [RP-2026-09, transfer experiment description](/whitepapers/09-private-collaboration-transfer).
 
 Differences between the reported US and EU scores cannot establish that one jurisdiction is easier. Outcome prevalence, sample selection, label maturity and source quality may differ. Interpret calibration, subgroup errors, and unsupported evidence states within each population.
 
-This research examines a reusable architecture for **Insights** and **Signal**. It creates no new product, market-availability commitment or compliance certification. See [datasets](/research-lab/datasets), [benchmarks](/research-lab/benchmarks) and the [library](/research-lab/library). Source: [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+This research examines a reusable architecture for **Insights** and **Signal**. It creates no new product, market-availability commitment or compliance certification. See [datasets](/research-lab/datasets), [benchmarks](/research-lab/benchmarks) and the [library](/research-lab/library). Source: [RP-2026-09](/whitepapers/09-private-collaboration-transfer).

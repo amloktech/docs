@@ -11,13 +11,13 @@ import { PaperBars, PaperFlow } from '/snippets/whitepaper-figures.jsx';
   <img src="/images/whitepapers/09-private-collaboration-transfer.svg" alt="" width="1200" height="650" loading="eager" decoding="async" />
 </div>
 
-**RP-2026-09** · [Supporting paper](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit) · [Results workbook RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit)
+**RP-2026-09** · [Research library](/research-lab/library) · [Results workbook RS-2026-07](/research-lab/resources/robustness-results)
 
 ## Abstract
 
 An institution can observe a borrower's activity within its own evidence boundary while missing a duplicate claim or near-simultaneous application elsewhere. Sharing raw borrower records would create a different problem: a wider exposure of sensitive institutional data. Geographic adaptation adds another challenge because payment descriptions and legal priority rules vary by jurisdiction even when the accounting relationships are similar.
 
-This paper combines blinded claim matching and private structural learning with a frozen financial-model backbone and lightweight jurisdiction adapters. The twelve-institution study reports duplicate-invoice recall of 97.4%, same-day stacking recall of 96.8%, and membership-inference attack AUROC of 0.507. The geographic-adaptation study reports credit AUROC of 0.871 for the United States and 0.865 for the European Union, using 5,000 local calibration deals per jurisdiction. The calibration count is separate from a test-set count. [RP-2026-09](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit), [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+This paper combines blinded claim matching and private structural learning with a frozen financial-model backbone and lightweight jurisdiction adapters. The twelve-institution study reports duplicate-invoice recall of 97.4%, same-day stacking recall of 96.8%, and membership-inference attack AUROC of 0.507. The geographic-adaptation study reports credit AUROC of 0.871 for the United States and 0.865 for the European Union, using 5,000 local calibration deals per jurisdiction. The calibration count is separate from a test-set count. [RP-2026-09](/whitepapers/09-private-collaboration-transfer), [RS-2026-07](/research-lab/resources/robustness-results).
 
 ## Research design
 
@@ -29,7 +29,7 @@ These are two related evaluations. Institution count describes the network avail
 
 The protocol first converts a claim into a canonical representation, such as a normalized invoice tuple, an equipment identifier, or an ownership-graph commitment. Canonicalization matters: two equivalent claims cannot match if their representations differ, and two different claims should not collapse to the same representation.
 
-An institution blinds the claim representation before a threshold-key evaluation. It then removes its blinding factor locally to derive a deterministic matching token. Private set intersection compares these tokens to identify shared claims over a defined window. The paper describes Ristretto255-based blinding, threshold-separated key material, and matching of short-window activity, including 48-hour velocity patterns. [RP-2026-09, section 1](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+An institution blinds the claim representation before a threshold-key evaluation. It then removes its blinding factor locally to derive a deterministic matching token. Private set intersection compares these tokens to identify shared claims over a defined window. The paper describes Ristretto255-based blinding, threshold-separated key material, and matching of short-window activity, including 48-hour velocity patterns. [RP-2026-09, section 1](/whitepapers/09-private-collaboration-transfer).
 
 <PaperFlow title="From a local claim to a shared-match signal" steps={[
   {title:'Canonicalize locally',body:'Normalize the financial claim into a representation that preserves its identity across participants.'},
@@ -37,7 +37,7 @@ An institution blinds the claim representation before a threshold-key evaluation
   {title:'Unblind to a matching token',body:'Recover a deterministic token locally without exchanging the original document or borrower record.'},
   {title:'Compare authorized token sets',body:'Use private set intersection and a time window to identify claims appearing at multiple institutions.'},
   {title:'Assess the collision',body:'Treat a shared claim or velocity pattern as evidence for investigation, with appropriate participant access controls.'}
-]} sources={[{label:'RP-2026-09, equation 9.1',url:'https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit'}]} />
+]} sources={[{label:'RP-2026-09, equation 9.1',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 <div className="lab-formula">
 
@@ -63,7 +63,7 @@ The intended data boundary keeps cleartext claims local. Token access, key handl
 
 Claim matching detects overlaps. Structural learning asks whether patterns across institutions can improve fraud and credit assessment without pooling their raw graphs. Each participant computes a local gradient for the relevant graph representation. The protocol clips gradient magnitude and aggregates the results with Gaussian noise.
 
-Clipping limits the contribution represented in one update. Noise trades some statistical utility for privacy. Secure aggregation reduces exposure of individual participants' updates to the aggregation process. These mechanisms address different parts of the information boundary. [RP-2026-09, section 1.1](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+Clipping limits the contribution represented in one update. Noise trades some statistical utility for privacy. Secure aggregation reduces exposure of individual participants' updates to the aggregation process. These mechanisms address different parts of the information boundary. [RP-2026-09, section 1.1](/whitepapers/09-private-collaboration-transfer).
 
 <div className="lab-formula">
 
@@ -83,14 +83,14 @@ $C$ bounds gradient norm, $K$ counts participants, and the Gaussian term perturb
 
 </div>
 
-The source specifies $\varepsilon=1.0$ and $\delta=10^{-6}$ per training epoch for the selected configuration. A per-epoch value is not the privacy budget for an unlimited number of releases. The cumulative interpretation must compose the relevant steps and preserve the same adjacency and participation assumptions. [RP-2026-09, privacy specification](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+The source specifies $\varepsilon=1.0$ and $\delta=10^{-6}$ per training epoch for the selected configuration. A per-epoch value is not the privacy budget for an unlimited number of releases. The cumulative interpretation must compose the relevant steps and preserve the same adjacency and participation assumptions. [RP-2026-09, privacy specification](/whitepapers/09-private-collaboration-transfer).
 
 <PaperFlow title="Privacy and utility controls" steps={[
   {title:'Bound an update',body:'Clip local gradient contribution to the selected norm before aggregation.'},
   {title:'Aggregate without a raw-graph pool',body:'Combine authorized contributions while preserving the participant-level access boundary.'},
   {title:'Add calibrated noise',body:'Apply the selected noise mechanism and track its cumulative privacy accounting.'},
   {title:'Measure both outcomes',body:'Report detection and credit metrics alongside an explicit membership-inference attack evaluation.'}
-]} sources={[{label:'RP-2026-09, Figure 9.1',url:'https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit'}]} />
+]} sources={[{label:'RP-2026-09, Figure 9.1',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 ## Consortium-size results
 
@@ -98,7 +98,7 @@ All five workbook network sizes appear below. Each metric has its own graphic an
 
 <LabChart chart="consortium" />
 
-The twelve-institution configuration reports 97.4% duplicate-invoice recall, 96.8% same-day stacking recall, 98.1% shell-ring recall, and credit AUROC of 0.889. The solo baseline reports 41.2%, 38.5%, 76.5%, and 0.881 respectively. These compare the stated network configurations; the changes are not a causal claim that adding any institution produces the same increment. [RS-2026-07, consortium comparison](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit).
+The twelve-institution configuration reports 97.4% duplicate-invoice recall, 96.8% same-day stacking recall, 98.1% shell-ring recall, and credit AUROC of 0.889. The solo baseline reports 41.2%, 38.5%, 76.5%, and 0.881 respectively. These compare the stated network configurations; the changes are not a causal claim that adding any institution produces the same increment. [RS-2026-07, consortium comparison](/research-lab/resources/robustness-results).
 
 Membership-inference attack AUROC measures how well the evaluated attack distinguishes members from nonmembers. A score of 0.5 is chance ranking under that evaluation. The reported 0.507 for the selected network is near chance, but it is not proof of zero leakage, statistical equivalence, or protection against every attack. Formal privacy accounting and empirical attack testing answer related but different questions.
 
@@ -106,7 +106,7 @@ Membership-inference attack AUROC measures how well the evaluated attack disting
 
 The transfer architecture freezes the 118-million-parameter FET-Dual backbone and the 395-million-parameter TE-327 encoder. It adds rank-16 low-rank adapters for local payment-rail language. The goal is to retain shared accounting relationships while adapting descriptions, codes, and event representations to the jurisdiction.
 
-The paper uses entropic optimal transport to align local event representations with the Canadian reference representation. In plain terms, it finds a soft correspondence between the two distributions while penalizing a needlessly concentrated matching. The adapted representations retain the same 327 transaction leaves. [RP-2026-09, section 2.1](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+The paper uses entropic optimal transport to align local event representations with the Canadian reference representation. In plain terms, it finds a soft correspondence between the two distributions while penalizing a needlessly concentrated matching. The adapted representations retain the same 327 transaction leaves. [RP-2026-09, section 2.1](/whitepapers/09-private-collaboration-transfer).
 
 <div className="lab-formula">
 
@@ -131,17 +131,17 @@ The frozen base weights receive a low-rank update $\mathbf B_J\mathbf A_J$. The 
   {title:'Adapt local payment descriptions',body:'Fit rank-16 adapters and align the local event distribution to the reference representation.'},
   {title:'Populate the shared taxonomy',body:'Map the adapted events to the same canonical transaction categories and financial definitions.'},
   {title:'Apply jurisdiction-specific interpretation',body:'Evaluate local priority, eligibility, explanation, and evidence requirements in explicit policy modules.'}
-]} sources={[{label:'RP-2026-09, section 2',url:'https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit'}]} />
+]} sources={[{label:'RP-2026-09, section 2',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 <PaperBars title="Credit ranking across reference and adapted configurations" description="The source figure's Canadian reference and selected US/EU adapters. The Canadian reference here is 0.881; the separate twelve-institution Canadian consortium configuration reports 0.889." rows={[
   {label:'Canadian reference',values:{auroc:0.881}},
   {label:'US adapter',values:{auroc:0.871}},
   {label:'EU adapter',values:{auroc:0.865}}
-]} series={[{key:'auroc',label:'Credit AUROC'}]} decimals={3} max={1} sources={[{label:'RP-2026-09, Figure 9.2A',url:'https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit'}]} />
+]} series={[{key:'auroc',label:'Credit AUROC'}]} decimals={3} max={1} sources={[{label:'RP-2026-09, Figure 9.2A',url:'/whitepapers/09-private-collaboration-transfer'}]} />
 
 <LabChart chart="transfer" />
 
-The US configuration reports membership-inference attack AUROC of 0.506 and the EU configuration 0.505. These are separate from their credit AUROCs. The 5,000-deal local quantity is the calibration budget, not a claim that the complete geographic evaluation has only 5,000 observations. [RP-2026-09, benchmark table](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+The US configuration reports membership-inference attack AUROC of 0.506 and the EU configuration 0.505. These are separate from their credit AUROCs. The 5,000-deal local quantity is the calibration budget, not a claim that the complete geographic evaluation has only 5,000 observations. [RP-2026-09, benchmark table](/whitepapers/09-private-collaboration-transfer).
 
 ## Jurisdiction-specific policy interpretation
 
@@ -170,7 +170,7 @@ Eligible receivables and owned inventory contribute to the borrowing base after 
 | Decision lineage | The source, model, and policy references behind an assessment | Traceability of the evaluated output |
 | Human review boundary | Which results require institution review or judgment | Scope of the assessment workflow |
 
-These checks describe the technical tasks behind the paper's jurisdiction-readiness comparison. Their accuracy and traceability results do not by themselves certify compliance with every applicable law or authorize market deployment. Source: [RP-2026-09, section 2.2 and Figure 9.2B](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit).
+These checks describe the technical tasks behind the paper's jurisdiction-readiness comparison. Their accuracy and traceability results do not by themselves certify compliance with every applicable law or authorize market deployment. Source: [RP-2026-09, section 2.2 and Figure 9.2B](/whitepapers/09-private-collaboration-transfer).
 
 ## Interpretation and related work
 
@@ -180,5 +180,5 @@ The methods extend [entity and relationship evidence](/research-lab/entity-relat
 
 ## References
 
-- [RP-2026-09 - Private institutional collaboration and geographic adaptation](https://docs.google.com/document/d/1SEGqZYvF3JGqzAp1aXxMJrCBtDSXlXyI/edit): equations 9.1-9.4, consortium design, privacy and transfer methods, and Figures 9.1-9.2.
-- [RS-2026-07 - Institutional, transfer, and robustness results](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit): all five network sizes, US/EU detection and credit results, and membership-inference measurements.
+- [RP-2026-09 - Private institutional collaboration and geographic adaptation](/whitepapers/09-private-collaboration-transfer): equations 9.1-9.4, consortium design, privacy and transfer methods, and Figures 9.1-9.2.
+- [RS-2026-07 - Institutional, transfer, and robustness results](/research-lab/resources/robustness-results): all five network sizes, US/EU detection and credit results, and membership-inference measurements.

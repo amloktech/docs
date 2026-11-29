@@ -7,13 +7,13 @@ keywords: ["AMLOK research", "adversarial evaluation", "counterfactual explanati
 
 import { LabChart } from '/snippets/research-lab-charts.jsx';
 
-A detector can perform well on a fixed test and weaken when the behavior it observes changes. AMLOK's [RP-2026-10](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit) helps you examine that problem alongside two related questions: how to explain which feasible evidence changes could affect an assessment, and how to run a smaller assessment path quickly.
+A detector can perform well on a fixed test and weaken when the behavior it observes changes. AMLOK's [RP-2026-10](/whitepapers/10-adaptive-defense-recourse) helps you examine that problem alongside two related questions: how to explain which feasible evidence changes could affect an assessment, and how to run a smaller assessment path quickly.
 
 These are three separate research tasks with distinct evaluation settings. Read fraud recall, counterfactual feasibility, and runtime as distinct measurements. The [dataset guide](/research-lab/datasets) explains why each task needs its own population and outcome definition.
 
 ## Test against changing behavior
 
-The adaptive-defense study uses a two-sided training setup. One component generates challenging variations, while another tries to detect them. The paper describes five rounds of adaptation covering document manipulation, payment patterns and graph structure. See [RP-2026-10, adaptive-defense experiment](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+The adaptive-defense study uses a two-sided training setup. One component generates challenging variations, while another tries to detect them. The paper describes five rounds of adaptation covering document manipulation, payment patterns and graph structure. See [RP-2026-10, adaptive-defense experiment](/whitepapers/10-adaptive-defense-recourse).
 
 The purpose is to test whether the detector learns more durable evidence patterns rather than relying on one easily changed cue. A successful result on the generated challenges still needs separate evaluation against held-out changes that the generator did not create.
 
@@ -41,20 +41,20 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 **Measure definitions**
 
 - **Fraud recall:** Share of fraud cases detected after each stated attack stage. Only reported stages are shown. Higher is better.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `02_Stackelberg_MILP_Embedded`, cells `B5:B9`.
-  Source: [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `02_Stackelberg_MILP_Embedded`, cells `C5:C9`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `02_Stackelberg_MILP_Embedded`, cells `B5:B9`.
+  Source: [RS-2026-07](/research-lab/resources/robustness-results), worksheet `02_Stackelberg_MILP_Embedded`, cells `C5:C9`.
 
 **Sources**
 
-- [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit), worksheet `02_Stackelberg_MILP_Embedded`, cells `A5:D9`.
-- [RP-2026-10](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+- [RS-2026-07](/research-lab/resources/robustness-results), worksheet `02_Stackelberg_MILP_Embedded`, cells `A5:D9`.
+- [RP-2026-10](/whitepapers/10-adaptive-defense-recourse).
 
 </Visibility>
 {/* END LAB CHART DATA adversarial */}
 
-RP-2026-10 reports that a static detector moves from **76.5% recall initially to 48.2% after five rounds**, while its adaptive method reports **74.5% recall at round five**, at a stated **1.0% false-positive rate**. The adaptive result is 26.3 percentage points above the reported static round-five result. See [RP-2026-10, adaptive-defense comparison](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+RP-2026-10 reports that a static detector moves from **76.5% recall initially to 48.2% after five rounds**, while its adaptive method reports **74.5% recall at round five**, at a stated **1.0% false-positive rate**. The adaptive result is 26.3 percentage points above the reported static round-five result. See [RP-2026-10, adaptive-defense comparison](/whitepapers/10-adaptive-defense-recourse).
 
-The chart shows rounds 0, 1, 2, 3, and 5, as reported in [RS-2026-07](https://docs.google.com/spreadsheets/d/1Lr3WUcF6Yd7mZ3eq9zFsTrPdnEcITm3h/edit). It plots the supplied stages without estimating an intermediate result. Read the recall comparison at the stated false-positive rate and within the study's challenge setting.
+The chart shows rounds 0, 1, 2, 3, and 5, as reported in [RS-2026-07](/research-lab/resources/robustness-results). It plots the supplied stages without estimating an intermediate result. Read the recall comparison at the stated false-positive rate and within the study's challenge setting.
 
 ## Explain feasible changes without promising an outcome
 
@@ -79,7 +79,7 @@ In plain language, search only among feasible changes and explain the cheapest o
 
 Immutable attributes do not become action suggestions. A missing source can be requested only within the person's authorization, and the new evidence may improve, worsen or leave the assessment unchanged. Source verification and institutional judgment remain separate from mathematical feasibility.
 
-RP-2026-10 examines a **value-of-information** calculation: estimate whether resolving uncertainty is worth the effort of collecting more evidence. It reports **88.7% positive-gain calibration** for that task. The percentage describes the study's defined gain event and scoring procedure; it is not an individual applicant's probability of improvement. See [RP-2026-10, value-of-information comparison](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+RP-2026-10 examines a **value-of-information** calculation: estimate whether resolving uncertainty is worth the effort of collecting more evidence. It reports **88.7% positive-gain calibration** for that task. The percentage describes the study's defined gain event and scoring procedure; it is not an individual applicant's probability of improvement. See [RP-2026-10, value-of-information comparison](/whitepapers/10-adaptive-defense-recourse).
 
 ## Distill a smaller inference path
 
@@ -97,14 +97,14 @@ The embedded study combines a previously maintained state, incremental scoring a
 
 </div>
 
-Source: [RP-2026-10, embedded-inference results and reproducibility manifest](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+Source: [RP-2026-10, embedded-inference results and reproducibility manifest](/whitepapers/10-adaptive-defense-recourse).
 
 Component times do not add into an end-to-end latency percentile. Network time, warm state, failures, and fallback work affect the measured duration. Read runtime results within the workload and measurement boundary reported by the study.
 
 ## Bound the conclusions
 
-RP-2026-10 reports **14.2% conversion of declined cases** and a **3.1% default rate** within its recourse experiment. These results belong to the paper's stated evaluation setting. Conversion, default frequency, and causal effects of an intervention are different quantities. See [RP-2026-10, constrained-recourse results](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+RP-2026-10 reports **14.2% conversion of declined cases** and a **3.1% default rate** within its recourse experiment. These results belong to the paper's stated evaluation setting. Conversion, default frequency, and causal effects of an intervention are different quantities. See [RP-2026-10, constrained-recourse results](/whitepapers/10-adaptive-defense-recourse).
 
 The three studies answer separate questions: adaptation measures detection under changing challenges, recourse measures feasibility under defined constraints, and embedded inference measures runtime under a stated workload. A result from one task does not establish performance on the other two.
 
-**Insights** and **Signal** remain assessment products. Institutions make decisions and act in their own systems. See [datasets](/research-lab/datasets), [benchmark interpretation](/research-lab/benchmarks) and the [library](/research-lab/library). Source: [RP-2026-10](https://docs.google.com/document/d/1uXWMkB1PEb7dlGolxca6sYo0phSg_OFW/edit).
+**Insights** and **Signal** remain assessment products. Institutions make decisions and act in their own systems. See [datasets](/research-lab/datasets), [benchmark interpretation](/research-lab/benchmarks) and the [library](/research-lab/library). Source: [RP-2026-10](/whitepapers/10-adaptive-defense-recourse).
