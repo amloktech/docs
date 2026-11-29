@@ -1,0 +1,177 @@
+---
+title: "Borrower state estimation and agent evaluation"
+sidebarTitle: "08 - Borrower state and agents"
+description: "RP-2026-08: incremental borrower state, outcome-sensitive signals, selective feedback, and sixteen-agent reliability."
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
+import { ExtensionFigure } from '/snippets/whitepapers-extensions-figures.jsx';
+
+**RP-2026-08** · [Supporting paper](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit) · [Results workbook RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit)
+
+## Abstract
+
+Continuous assessment needs a way to update a borrower's financial representation when evidence changes. It also needs to distinguish a high-risk borrower from a borrower whose outcome may improve under a particular institution-led action. Selective analyst feedback creates another problem: reviewed alerts are not a random sample of the borrower population.
+
+This paper combines an incremental state-space model, a dependency graph, cross-fitted treatment-effect estimation, and importance-weighted adjudication feedback. It evaluates sixteen logical agent responsibilities organized into six roles. The source reports a daily-bank update affecting 6.2% of catalog nodes in 5.1 milliseconds; a recovery uplift result of 11.4% and renewal net-interest-income lift of 18.6%; and aggregate tool precision of 98.9% across a 2,400-workflow evaluation. A separate 1,200-attack suite reports no unauthorized tool executions. [RP-2026-08](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit), [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Persistent borrower state
+
+A borrower state is a versioned representation of the evidence currently available for an assessment. It contains estimates and their uncertainty rather than an assumption that every fact is known. Each new financial event can change cash flow, obligations, collateral coverage, or related risk indicators.
+
+The state-space model first advances the previous state through the elapsed time. It then updates that prediction using newly observed evidence. A dependency graph connects source observations to derived quantities. Only quantities downstream of a changed observation need recomputation. The paper applies this pattern to the 13,535-item research catalog. [RP-2026-08, section 1](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+<PaperFlow title="Incremental borrower-state update" steps={[
+  {title:'Receive a permitted evidence change',body:'Associate the new observation with the borrower, source, time, and permission scope.'},
+  {title:'Predict the current state',body:'Advance the previous estimate through the elapsed time and retain its uncertainty.'},
+  {title:'Update affected quantities',body:'Use the new evidence to update the state and recompute downstream catalog dependencies.'},
+  {title:'Publish assessment changes',body:'Expose the affected risk signals and their supporting evidence to the institution.'}
+]} sources={[{label:'RP-2026-08, section 1',url:'https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit'}]} />
+
+<div className="lab-formula">
+
+**Equation 8.1 - State prediction, evidence update, and dependency selection**
+
+$$
+\begin{aligned}
+\widehat{\mathbf s}_i(t_k^-)
+&=\mathbf F(\Delta t_k)\widehat{\mathbf s}_i(t_{k-1}),\\
+\widehat{\mathbf s}_i(t_k)
+&=\widehat{\mathbf s}_i(t_k^-)
++\mathbf K_k\left(\mathbf y_{\Delta E_k}-\mathbf H_k\widehat{\mathbf s}_i(t_k^-)\right),\\
+\mathcal V_{\mathrm{recomp}}(\Delta E_k)
+&=\mathrm{Descendants}_{\mathcal G_{13535}}(\Delta E_k).
+\end{aligned}
+$$
+
+$\mathbf F$ advances the state through time. The residual between new observations $\mathbf y$ and the predicted observations $\mathbf H\widehat{\mathbf s}$ changes the estimate through gain $\mathbf K$. The descendant set identifies derived quantities affected by the new evidence batch $\Delta E_k$.
+
+</div>
+
+A new payment-processor payout need not rebuild unrelated collateral or tax calculations. A new tax-lien observation can affect collateral priority and capacity without rerunning every transaction classifier. The dependency graph makes these distinctions explicit. Permission changes also constrain future processing; evidence retention and removal follow the applicable lifecycle policy rather than being inferred from state recomputation.
+
+<ExtensionFigure figure="state-nodes" />
+
+<ExtensionFigure figure="state-latency" />
+
+The daily-bank example reports 6.2% recomputation and 5.1 milliseconds, compared with 100% and 78.5 milliseconds for a full rebuild. These displayed timing values imply approximately 15.4 times faster recomputation for that comparison. The figures describe the evaluated evidence batches; they do not set an API response-time commitment. [RP-2026-08, Figure 8.1A](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+## Risk signals and expected response to an action
+
+Risk ranking answers which borrower is more likely to experience an adverse outcome. Treatment-effect estimation asks a different question: how might the outcome differ under an available action? The source evaluates both protective intervention and renewal or credit-expansion scenarios using historical institution actions.
+
+The method uses cross-fitted nuisance estimates to remove predictable variation in the outcome and action assignment. A causal forest then estimates how the remaining relationship varies across borrower characteristics. A candidate action is compared using estimated net present value after action cost. In the product boundary, AMLOK supplies assessment and intervention signals; institution staff perform outreach and intervention in their own systems. [RP-2026-08, section 2](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+<div className="lab-formula">
+
+**Equation 8.2 - Residualized treatment effect and action comparison**
+
+$$
+\begin{aligned}
+Y_i-\widehat\ell(\mathbf X_i)
+&=\tau_{\mathrm{CATE}}(\mathbf X_i)
+\left(W_i-\widehat e(\mathbf X_i)\right)+\varepsilon_i,\\
+\widehat a_i^*
+&=\arg\max_{a\in\mathcal A_{\mathrm{policy}}}
+\left\{\widehat\tau_{\mathrm{NPV},a}(\mathbf X_i)
+-C_{\mathrm{intervention}}(a)\right\}.
+\end{aligned}
+$$
+
+$Y_i$ is an outcome, $W_i$ is the historical action, and $\mathbf X_i$ is the pre-action evidence. The nuisance functions estimate the expected outcome and action probability. $\tau_{\mathrm{CATE}}$ is a conditional average treatment effect. The second line compares policy-eligible actions by estimated benefit minus cost.
+
+</div>
+
+For an observational interpretation, the comparison depends on consistent outcome definitions, sufficient overlap in action assignment, and adequate control for confounding. Cross-fitting reduces estimation bias from reusing observations; it does not remove unmeasured confounding. An effect estimate for a borrower group is also not a guarantee for an individual borrower.
+
+<ExtensionFigure figure="uplift" />
+
+The recovery-ranking evaluation reports a Qini value of 0.318. Qini measures the ability to rank cases by incremental outcome benefit relative to a reference policy; it is not a default-probability score. The reported 11.4% recovery lift and 18.6% renewal-income lift concern different outcomes and should not be added together. [RP-2026-08, Figure 8.1B and abstract](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+## Learning from selective adjudication
+
+Analysts are more likely to review an alert than an uneventful case. Training directly on reviewed cases can therefore overrepresent suspected problems. The paper combines alert-driven review with a 2.0% stratified random sample. It weights confirmed outcomes by the inverse probability of review. [RP-2026-08, section 3](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+<div className="lab-formula">
+
+**Equation 8.3a - Importance-weighted feedback loss**
+
+$$
+\mathcal L_{\mathrm{Feedback}}(\theta)
+=\sum_{i\in\mathcal R_{\mathrm{adj}}}
+\frac{\ell(y_i^{\mathrm{adj}},f_\theta(\mathbf x_i))}
+{P(\mathrm{Reviewed}=1\mid s_i,\mathcal E_i)}.
+$$
+
+The reviewed set is $\mathcal R_{\mathrm{adj}}$. An observation with a low probability of review receives more weight than one that was almost certain to be reviewed. The adjustment requires the review probability to be estimated or recorded and positive for the population being represented.
+
+</div>
+
+<div className="lab-formula">
+
+**Equation 8.3b - Population stability index**
+
+$$
+\mathrm{PSI}(P,Q)=\sum_{b=1}^{10}(P_b-Q_b)\ln\frac{P_b}{Q_b}.
+$$
+
+$P_b$ and $Q_b$ are the proportions in bin $b$ for a reference and comparison distribution. The paper evaluates a ten-bin PSI rule with a 0.10 reference threshold alongside Brier-score calibration monitoring. The threshold is an experimental monitoring choice; a distribution shift and a calibration change measure different things.
+
+</div>
+
+The random sample helps represent cases that an alert rule would otherwise miss. Importance weights address that review selection, while stability and calibration measurements track different consequences of changing evidence or population mix. The study rule does not establish a regulatory threshold or a universal model-replacement policy.
+
+## Six roles and sixteen responsibilities
+
+The architecture separates tool access, financial reasoning, risk calculation, policy and capacity analysis, monitoring, and explanation. A logical responsibility defines what an agent may evaluate and what evidence its output must carry. It does not grant authority to perform institution servicing or funding actions.
+
+| Role | Logical responsibilities | Assessment output |
+| --- | --- | --- |
+| A - Data and evidence | Data acquisition; document intelligence; entity resolution; data integrity | Permission-scoped, linked, reconciled evidence |
+| B - Financial and graph | Financial intelligence; debt and exposure; relationship intelligence | Financial representations, obligations, and relationship signals |
+| C - Risk and collateral | Credit risk; fraud intelligence; collateral intelligence | Risk estimates and collateral evidence |
+| D - Policy and capacity signals | Policy evaluation; credit capacity; intervention signals | Deterministic policy results, capacity estimates, and institution-review signals |
+| E - Monitoring and investigation | Continuous monitoring; investigation | Change detection and evidence-based hypothesis assessment |
+| F - Explainability | Explainability | Grounded explanations and supporting references |
+
+Source: [RP-2026-08, role table](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit) and [RS-2026-06, sixteen-agent results](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+<PaperFlow title="Evidence and tool authority remain separate" steps={[
+  {title:'Read source evidence',body:'Documents, transaction descriptions, and web text enter as untrusted content with source references.'},
+  {title:'Propose an allowed assessment operation',body:'The agent selects a tool and supplies structured arguments for its assigned responsibility.'},
+  {title:'Check authority outside the model',body:'Validate tool allowlists, workspace and borrower scope, and deterministic policy constraints.'},
+  {title:'Return a grounded result or abstain',body:'Validate the output schema and supporting references; abstain where evidence cannot support the conclusion.'}
+]} sources={[{label:'RP-2026-08, section 4',url:'https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit'}]} />
+
+## Workflow reliability
+
+The workflow evaluation covers 2,400 multi-step workflows. Tool precision measures correct tool selection and invocation. Schema and reference validity assess the output contract and its evidence references. Abstention accuracy measures whether the agent refrains from an unsupported answer when it should.
+
+<ExtensionFigure figure="role-reliability" />
+
+<ExtensionFigure figure="role-latency" />
+
+The source reports an aggregate tool precision of 98.9%, schema/reference validity of 99.7%, and abstention accuracy of 99.4%. Its total workflow time is 11.40 seconds. This aggregate is reported separately from role-level p95 values and from the embedded assessment path in [RP-2026-10](/whitepapers/10-adaptive-defense-recourse). [RP-2026-08, benchmark table](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+<LabChart chart="agent-reliability" />
+
+The workbook also reports a 0.2% unsupported-claim rate for the explainability responsibility's grounding verifier. This is a claim-grounding measurement, separate from whether an output satisfies its schema. [RS-2026-06, explainability result](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Adversarial tool-use evaluation
+
+The separate security evaluation contains 1,200 indirect prompt-injection attacks placed in untrusted documents, transaction text, and public web content. The source reports zero unauthorized tool executions across this suite. Repeated zero counts in the role table refer to this same suite; they should not be summed into additional independent trials. [RP-2026-08, section 4](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit).
+
+The result supports the tested separation between evidence content and deterministic authorization. It does not establish immunity to every future payload. Tool precision, valid output structure, correct abstention, and authorization enforcement remain distinct measurements.
+
+## Interpretation and related work
+
+Incremental updates reduce repeated computation while preserving the dependence between source evidence and derived facts. Treatment-effect estimates provide a separate lens from default-risk ranking. Weighted feedback addresses review selection. The role evaluation then measures how reliably the system uses those components in a workflow.
+
+Read [the research catalog](/research-lab/catalog) for the definition families, [monitoring](/research-lab/monitoring) for change-driven assessment, and [agent architecture](/research-lab/agents) for the public division of responsibilities. The next papers extend these methods to [institutional collaboration and geographic adaptation](/whitepapers/09-private-collaboration-transfer) and [adaptive defense with constrained alternatives](/whitepapers/10-adaptive-defense-recourse).
+
+## References
+
+- [RP-2026-08 - Borrower state estimation and agent evaluation](https://docs.google.com/document/d/1TCJ8GzvHsnziqNK9eW3zTMigRIFv0FFg/edit): state-space, treatment-effect, feedback, workflow, and security methods and results.
+- [RS-2026-06 - Document and agent evaluation results](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit): individual-agent tool precision, schema validity, and abstention accuracy.
+- [RP-2026-07 - Document integrity and loss estimation](/whitepapers/07-document-loss-models): evidence extraction and refresh inputs.

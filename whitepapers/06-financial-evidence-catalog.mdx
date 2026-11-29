@@ -1,0 +1,277 @@
+---
+title: "Financial evidence taxonomy and metric catalog"
+sidebarTitle: "06 - Financial evidence catalog"
+description: "The 13,535-definition research catalog, its 150 cross-system attributes, incremental time windows and transparent portfolio economics."
+---
+
+import { CatalogCountFigures, CatalogEconomicFigure } from '/snippets/whitepapers-methods-figures.jsx';
+import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
+
+**Research paper RP-2026-06** · [Supporting paper](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit) · [Metric definitions workbook RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit)
+
+## Abstract
+
+The research catalog organizes financial evidence into 24 assessment dimensions, 184 metrics, 45 groups, 327 categories and 12,955 attributes. These layers contain 13,535 definitions in total. Attributes combine 12,805 windowed bank and card measurements with 150 cross-system measurements from receivables, payables, inventory, settlements, debt and other financial records.
+
+This paper specifies the catalog's factorization, explains how overlapping windows become distinct time intervals, and connects the resulting evidence to GAM-24 dimension scores. It also presents a portfolio scenario that keeps fraud and credit benefits separate: CAD 1,336,000.00 in gross avoided losses, less CAD 151,400.00 of assumed annual costs, yields CAD 1,184,600.00 net annual benefit per CAD 100,000,000.00 originated. [Source: RP-2026-06, catalog identity and portfolio equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+## 1. Define the layers before combining them
+
+A dimension describes a broad financial question, such as liquidity or repayment capacity. A metric answers a specific question within that dimension. Categories and groups classify transactions. Attributes record the measurements that feed those calculations. A definition count describes this vocabulary; it is not a count of borrowers, training examples or independently predictive features.
+
+<div className="lab-formula">
+
+**Equation 6.1 - Research catalog identity**
+
+$$
+\begin{aligned}
+13{,}535={}&24_{\mathrm{dimensions}}
++(117_{\mathrm{business}}+51_{\mathrm{dual}}+16_{\mathrm{person}})_{\mathrm{metrics}}\\
+&+45_{\mathrm{groups}}+327_{\mathrm{categories}}\\
+&+(7{,}044_{\mathrm{bank}}+5{,}761_{\mathrm{card}}+150_{\mathrm{cross\text{-}system}})_{\mathrm{attributes}}.
+\end{aligned}
+$$
+
+The metric scopes sum to 184. The attribute families sum to 12,955. Adding all five layers yields 13,535. These counts describe the study catalog specified by this paper. [Source: RP-2026-06, catalog factorization equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+| Catalog layer | Definitions | What each definition represents |
+| --- | ---: | --- |
+| Dimensions | 24 | A financial or evidence-quality assessment family. |
+| Metrics | 184 | A named financial calculation with a scope and unit. |
+| Groups | 45 | A transaction grouping in the paper's research taxonomy. |
+| Leaf categories | 327 | A detailed transaction classification. |
+| Bank cash-flow attributes | 7,044 | Windowed measurements on the bank rail. |
+| Card-activity attributes | 5,761 | Windowed measurements on the card rail. |
+| Cross-system attributes | 150 | Measurements connecting financial records across systems. |
+| **Total** | **13,535** | Definitions across the five catalog layers. |
+
+Source: [RP-2026-06, catalog identity and Figure 6.1](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit). Product resource keys and current API representations are defined by the [Data Model](/data-model/start-here); the research catalog describes the study's mathematical organization.
+
+<CatalogCountFigures />
+
+### How the metric papers fit together
+
+| Method family | Metrics | Supporting paper |
+| --- | ---: | --- |
+| Transaction classification, reconciliation and foundational financial measurements | 79 | [RP-2026-01](/whitepapers/01-transaction-reconciliation) |
+| Business and guarantor credit representation | 19 | [RP-2026-02](/whitepapers/02-financial-event-credit) |
+| Entity and network graph evidence | 8 | [RP-2026-03](/whitepapers/03-entity-network-risk) |
+| Payment intermediaries and supplier network extension | 6 | [RP-2026-03B - graph extension](/whitepapers/03-entity-network-risk) |
+| Lending capacity, collateral and stress | 58 | [Lending capacity paper](/whitepapers/04-lending-capacity) |
+| Monitoring, consistency and data quality | 14 | [Monitoring and investigation paper](/whitepapers/05-monitoring-investigation) |
+| **Total** | **184** | **79 + 19 + 8 + 6 + 58 + 14** |
+
+Source: [RP-2026-06, metric allocation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit). The allocation assigns each metric to its mathematical treatment rather than counting a shared metric repeatedly.
+
+## 2. Factor the 12,805 windowed attributes
+
+The bank and card measurements cover 736 directional series. The series families use different combinations of windows and statistics, because a detailed leaf series does not need every statistic used for an aggregate series.
+
+<div className="lab-formula">
+
+**Equation 6.2 - Windowed attribute count**
+
+$$
+\begin{aligned}
+736&=97+4+4+631,\\
+12{,}805&=(97\times7\times10)+(4\times7\times9)\\
+&\quad +(4\times7\times3)+(631\times3\times3)\\
+&=6{,}790+252+84+5{,}679.
+\end{aligned}
+$$
+
+Each term is a series count multiplied by the windows and statistics assigned to that family. Posted-total series omit the trivial unit-share statistic. Leaf categories use amount, amount share and count over 30-, 90- and 365-day rolling windows. [Source: RP-2026-06, dual-rail attribute factorization](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+| Series family | Directional series | Windows | Statistics | Attributes |
+| --- | ---: | ---: | ---: | ---: |
+| Group and aggregate series | 97 | 7 | 10 | 6,790 |
+| Posted totals | 4 | 7 | 9 | 252 |
+| Unclassified series | 4 | 7 | 3 | 84 |
+| Leaf categories | 631 | 3 | 3 | 5,679 |
+| **Total** | **736** | | | **12,805** |
+
+Source: [RP-2026-06, attribute specification](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit). Window counts describe the source configuration; they do not imply that every series is populated for every borrower.
+
+### Maintain stable incremental statistics
+
+The method maintains prefix sums and centered second moments. A window can then be obtained from two prefix states without repeatedly scanning all historical observations. Centered moments also avoid the numerical instability of subtracting two large squared sums directly.
+
+<div className="lab-formula">
+
+**Equation 6.3 - Prefix sums and centered moments**
+
+$$
+\begin{aligned}
+S_{1,k}&=\sum_{m=1}^{k}x_m,\\
+M_{2,k}&=M_{2,k-1}+(x_k-\bar x_{k-1})(x_k-\bar x_k),\\
+\sigma_{(a,b]}&=\sqrt{\frac{M_{2,b}-M_{2,a}-\Delta_{ab}}{b-a-1}}.
+\end{aligned}
+$$
+
+`M_2` is the centered sum of squared deviations. `Delta_ab` is the mean-shift correction when removing the prefix ending at `a` from the prefix ending at `b`. The sample standard deviation requires at least two observations in the remaining window. [Source: RP-2026-06, incremental statistics equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+## 3. Connect the 150 cross-system attributes
+
+Transaction statements alone cannot establish every financial fact. Receivables require invoice and aging evidence; ownership affects inventory eligibility; payouts connect orders to bank deposits; debt schedules identify principal and installments that become due. The cross-system families preserve those distinctions.
+
+| Namespace | Attributes | Definition families and financial role |
+| --- | ---: | --- |
+| `cross_system.ar` | 30 | Open-document counts and outstanding amounts; six aging buckets; amount, count and share by bucket; unapplied and write-off measurements. Supports receivables age and collectibility assessment. |
+| `cross_system.ap` | 30 | The corresponding six-bucket payable-aging measurements. Supports payable days, overdue obligations and near-term operating pressure. |
+| `cross_system.inventory` | 20 | Carrying value by owned, consigned and third-party status; expiry-horizon carrying values, position counts and value shares. Keeps ownership separate from physical possession. |
+| `cross_system.reconciliation` | 15 | Observed links, matched-link shares and conflicting-link counts across five reconciliation hops. Tests whether records agree across systems. |
+| `cross_system.settlements` | 13 | Count and net amount for five payout states; payout-failure share; median and 90th-percentile payout delay. Distinguishes pending proceeds from received cash. |
+| `cross_system.payments` | 12 | Processing-fee and refund shares; capture-to-settlement timing; dispute-state measurements; resolved-dispute win share and open-dispute exposure. |
+| `cross_system.debt` | 12 | Principal maturing and installments due over four forward horizons; overdue installment amount and count; variable-rate and largest-creditor shares. |
+| `cross_system.commerce` | 9 | Cancelled and discounted order shares; discount share; paid-unfulfilled order count and value; oldest unfulfilled age; channel, customer and location concentration. |
+| `cross_system.subscriptions` | 6 | Active-customer count, past-due subscription share and contracted next-invoice amounts over four forward horizons. |
+| `cross_system.accounting` | 3 | Reversal-journal share, source-document-link share and manual-origin-journal share. Supports traceability and review of accounting adjustments. |
+| **Total** | **150** | **Measurements across ten financial evidence namespaces.** |
+
+Source: [RP-2026-06, cross-system specification](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit). The table summarizes each namespace's definition families. The [supporting metric workbook](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) provides the catalog context.
+
+### Aging and forward-horizon definitions
+
+Receivables and payables use `current`, `1_30`, `31_60`, `61_90`, `91_120` and `120_plus` aging buckets. Inventory expiry uses `expired`, `0_30`, `31_60`, `61_90` and `90_plus`. Debt and subscription schedules use 7-, 30-, 60- and 90-day forward horizons. A historical aging bucket and a future due-date horizon answer different questions and remain distinct. [Source: RP-2026-06, cross-system definition table](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+### Five reconciliation hops
+
+The reconciliation tensor evaluates order-to-payment, payment-to-payout, payout-to-bank, invoice-to-bank and bank-to-journal links. Each hop has three measurements: observed-link count, matched-link share and conflict-link count. Their Cartesian product produces 15 attributes.
+
+<div className="lab-formula">
+
+**Equation 6.4 - Reconciliation tensor**
+
+$$
+\left|\mathcal H_{\mathrm{reconciliation}}\right|
+\times\left|\mathcal S_{\mathrm{link}}\right|=5\times3=15
+$$
+
+The five hops identify which financial records are being compared. The three statistics distinguish available evidence, agreement and conflict. An absent link is not automatically a contradictory link. [Source: RP-2026-06, `cross_system.reconciliation`](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+## 4. Convert overlapping windows into distinct intervals
+
+The most recent seven days are also inside the most recent 30, 90, 180 and 365 days. Feeding every cumulative total into an explanation can spread the effect of the same transaction over several apparent causes. The method subtracts adjacent cumulative windows to form disjoint time intervals before dimension scoring.
+
+<div className="lab-formula">
+
+**Equation 6.5 - Incremental time rings**
+
+$$
+\Delta x_{(w_{r-1},w_r]}=
+x_{\mathrm{rolling}}(w_r)-x_{\mathrm{rolling}}(w_{r-1})
+$$
+
+The intervals are `[0, 7]`, `(7, 30]`, `(30, 90]`, `(90, 180]` and `(180, 365]` days. An additive transaction amount contributes to exactly one interval. When comparing daily densities, divide each interval's total by its own duration. Differencing totals removes shared observations; it does not make the underlying economic processes statistically independent. [Source: RP-2026-06, incremental window equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+<PaperFlow title="Figure 6.4 - From financial evidence to an explained dimension" description="Each layer preserves the scope and meaning of the preceding calculation." steps={[
+  { title: 'Source evidence', body: 'Keep bank, card and cross-system records linked to their financial meaning.' },
+  { title: 'Windowed measurements', body: 'Calculate the appropriate series, windows and statistics.' },
+  { title: 'Distinct time intervals', body: 'Subtract adjacent additive windows and normalize durations where needed.' },
+  { title: 'Dimension functions', body: 'Combine risk-oriented measurements within the 24 assessment dimensions.' },
+  { title: 'Risk synthesis', body: 'Combine dimension contributions and the selected pairwise interactions.' }
+]} sources={[{ label: 'RP-2026-06', url: 'https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit', detail: 'Incremental windows and model synthesis' }]} />
+
+## 5. Synthesize the 24 dimensions
+
+GAM-24 is a monotonic generalized additive model. Within each dimension, it sums shape functions of risk-oriented features. The resulting dimension signal maps to a 0-100 score. With the direction used here, higher modeled risk lowers the score.
+
+<div className="lab-formula">
+
+**Equation 6.6 - Dimension contribution and score**
+
+$$
+\begin{aligned}
+\psi_d(x)&=\sum_{k\in\mathcal D_d}g_{d,k}\left(\widetilde\phi_{d,k}(x)\right),\\
+S_d(x)&=100\left[1-\sigma\left(\psi_d(x)\right)\right],\\
+\frac{\partial g_{d,k}}{\partial\widetilde\phi_{d,k}}&\geq0,
+\qquad d\in\{1,\ldots,24\}.
+\end{aligned}
+$$
+
+`phi` is a feature transformed to a consistent risk direction. `g` is its constrained shape function. `sigma` is the logistic function. The derivative constraint applies to these oriented features, rather than requiring every raw financial measurement to increase risk. [Source: RP-2026-06, dimension synthesis equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+<div className="lab-formula">
+
+**Equation 6.7 - Credit-risk synthesis**
+
+$$
+\operatorname{logit}\widehat{PD}_{12m}(x)
+=\beta_0+\sum_{d=1}^{24}w_d\psi_d(x)
++\sum_{(d_1,d_2)\in\mathcal L_{10}}
+g_{d_1,d_2}\left(\psi_{d_1},\psi_{d_2}\right),
+\qquad w_d\geq0.
+$$
+
+The first sum combines dimension contributions with non-negative weights. The second adds the ten selected dimension-pair interactions. This separates a dimension's individual effect from a modeled interaction between dimensions. [Source: RP-2026-06, global synthesis equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+## 6. Evaluate portfolio economics with explicit assumptions
+
+The portfolio calculation assumes CAD 100,000,000.00 in annual originations. It applies a 1.45% baseline fraud-loss rate and a 52.8% reduction to the fraud component. Separately, it applies a 3.10% baseline credit-loss rate and an 18.4% reduction to the credit component. The components must represent disjoint losses for their sum to avoid double counting. [Source: RP-2026-06, portfolio economic equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+<div className="lab-formula">
+
+**Equation 6.8 - Net annual portfolio benefit**
+
+$$
+\begin{aligned}
+B_{\mathrm{net}}={}&100{,}000{,}000\left[(0.0145\times0.528)+(0.0310\times0.184)\right]\\
+&-115{,}000-36{,}400\\
+={}&1{,}184{,}600\ \mathrm{CAD}.
+\end{aligned}
+$$
+
+The two products represent avoided fraud and credit losses. The deductions are the source's platform and review/API cost assumptions. They are scenario inputs, not current product prices or contractual savings. [Source: RP-2026-06, portfolio equation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+<CatalogEconomicFigure />
+
+| Scenario input | Value | Role |
+| --- | ---: | --- |
+| Annual originations | CAD 100,000,000.00 | Common portfolio scale. |
+| Baseline fraud loss | 1.45% | Loss base for the fraud component. |
+| Fraud-loss reduction | 52.8% | Applied only to the fraud-loss base. |
+| Baseline credit loss | 3.10% | Loss base for the credit component. |
+| Credit-loss reduction | 18.4% | Applied only to the credit-loss base. |
+| Assumed platform cost | CAD 115,000.00 | Annual scenario cost. |
+| Assumed review and API operations | CAD 36,400.00 | Additional annual scenario cost. |
+
+Source: [RP-2026-06, portfolio assumptions and Figure 6.1](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+The source's 1,030.1% net-return figure divides CAD 1,184,600.00 net benefit by the CAD 115,000.00 platform-cost assumption. The denominator is the platform cost, not total origination value or all scenario costs. A different loss base, reduction, adoption level or cost assumption changes the outcome.
+
+<div className="lab-formula">
+
+**Equation 6.9 - Source return denominator**
+
+$$
+\mathrm{Return}_{\mathrm{platform}}=
+\frac{1{,}184{,}600}{115{,}000}\times100\%\approx1{,}030.1\%.
+$$
+
+This reproduces the return convention shown in the source figure. [Source: RP-2026-06, Figure 6.1](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+
+</div>
+
+## Supporting sources
+
+- [RP-2026-06 - supporting paper](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit): catalog counts, mathematical factorization, cross-system families and portfolio scenario.
+- [RS-2026-05 - metric definitions workbook](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit): supporting metric scopes, units and definitions.
+- [Lending capacity paper](/whitepapers/04-lending-capacity): 58 capacity, collateral and stress metrics.
+- [Monitoring and investigation paper](/whitepapers/05-monitoring-investigation): 14 consistency, data-quality and monitoring metrics.
+- [Research Lab catalog](/research-lab/catalog): an introductory guide to the research vocabulary.

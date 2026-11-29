@@ -1,0 +1,571 @@
+---
+title: "Entity resolution, ownership, and network risk"
+sidebarTitle: "03 - Entity and network risk"
+description: "Whitepaper 03 with its network extension: entity matching, ownership, circular flows, payment intermediaries, and supplier vulnerability."
+---
+
+import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
+
+## Abstract
+
+A financial relationship is useful only when the parties, timing, and underlying economic flow are understood. This paper connects bilingual entity resolution, ownership paths, graph representations, and time-ordered flow analysis. Its companion network study extends the method to payment intermediaries, supplier substitutability, payment-term changes, and fulfillment evidence.
+
+The entity study reports **0.978 account-holder matching F1** and **0.946 circular-payment detection precision**. Its lifecycle analysis captures **692 of 742 confirmed fraud cases (93.3%)**, combining pre-funding and post-funding observations. The network extension reduces reported counterparty concentration error from **46.8% to 5.8%** and raises wash-payment and kiting recall from **48.1% to 85.1%** in its stated evaluation.
+
+The two parts share one page because the intermediary and supplier methods build directly on the entity and ownership graph. They retain separate source identities, populations, metric definitions, and result tables.
+
+Sources: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), sections 2-4; [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), sections 1-4.
+
+## Part I - Entity, ownership, and circular flows
+
+### Point-in-time relationships
+
+The graph combines public corporate and lien evidence, borrower-authorized feeds, and exposures within the assessed institution's scope. Each operator uses the assessment-time graph: an edge must exist by `t_0`, and a neighboring outcome can be used only when it was available by `t_0`. This separates a relationship known at assessment from information learned later.
+
+Three types of relationships serve different purposes. Identity links join records referring to the same subject. Ownership links describe economic interests. Cash-flow links describe money moving between counterparties. Sharing a name, address, or supplier is evidence to evaluate, rather than an automatic conclusion that two businesses are the same entity.
+
+<PaperFlow
+  title={"Build the assessment-time graph"}
+  description={"Separate identity, ownership, and cash movements before calculating network measures."}
+  steps={[{"title": "Resolve candidate entities", "body": "Compare bilingual names, registry evidence, account holders, and supported identifiers."}, {"title": "Preserve ownership paths", "body": "Multiply equity interests through documented paths and avoid overlapping ownership allocations."}, {"title": "Represent governance and cash flows", "body": "Use a structural graph layer for relationships and an edge-aware attention layer for payments."}, {"title": "Enforce chronological flow capacity", "body": "Expand the graph through time and constrain every transaction by its amount."}, {"title": "Produce supported network metrics", "body": "Calculate ownership coverage, related-party exposure, and circular-flow amounts."}]}
+  sources={[{"label": "RP-2026-03", "url": "https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit", "detail": "sections 1-3"}]}
+/>
+
+### Calibrated entity resolution
+
+The matching method combines Fellegi-Sunter log-likelihood evidence with monotonic LightGBM and Venn-Abers calibration. Candidate pairs can come from corporate registries, Quebec registry records, lien registrations, and bank account holders. A match probability of at least 0.92 supports an automatic merge in this research configuration. Probabilities from 0.65 up to, but not including, 0.92 remain soft candidate relationships.
+
+Ownership paths multiply the equity interest at every step. Distinct, non-overlapping allocations are then summed and capped at one. The cap does not replace path deduplication: the same economic interest must not be counted through overlapping representations of the same holding.
+
+<div className="lab-formula">
+
+**3.1 - Account ownership, equity paths, and guarantees**
+
+$$
+\begin{aligned}
+\operatorname{verified\_account\_owner\_ratio}
+&=\frac1{|\mathcal A_{\mathrm{disc}}|}\sum_{a\in\mathcal A_{\mathrm{disc}}}
+\mathbb I\!\left(p_{\mathrm{match}}(\operatorname{Holder}(a),b)\ge0.92\right)\\
+\operatorname{ownership\_disclosed\_ratio}
+&=\min\!\left(1,\sum_{u\in\mathcal U_{\mathrm{nat}}}\sum_{P:u\rightsquigarrow b}\prod_{(x,y)\in P}e_{x\to y}\right)\\
+\operatorname{supported\_guarantee\_coverage}
+&=\min\!\left(1,\frac{\sum_g\operatorname{CollectGuar}_g}{E_{\mathrm{assessed}}}\right)
+\end{aligned}
+$$
+
+The first ratio measures supported account-holder matches among disclosed accounts. The second follows documented equity paths from natural persons to the business. The third compares supported collectible guarantee resources with assessed exposure. A missing ownership record or unsupported guarantee is not counted as verified coverage.
+
+Source: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), equation 3.1.
+
+</div>
+
+### Two complementary graph layers
+
+Layer one uses a Graph Isomorphism Network (GIN) over governance and shared-identifier relationships. Entity-match probability weights the messages, so an uncertain match is not treated as certain. Layer two uses multi-head GATv2 attention over directed, attributed cash flows. Its attention depends on both counterparties and the payment edge.
+
+<div className="lab-formula">
+
+**3.2 - Structural messages and cash-flow attention**
+
+$$
+\begin{aligned}
+\mathbf h_u^{(1,\ell)}={}&\operatorname{MLP}^{(\ell)}\!\left(
+(1+\varepsilon^{(\ell)})\mathbf h_u^{(1,\ell-1)}
++\sum_{v\in\mathcal N_1(u;t_0)}p_{\mathrm{match}}(u,v)
+\operatorname{ReLU}\!\left(\mathbf h_v^{(1,\ell-1)}+\mathbf W_r\mathbf r_{uv}\right)\right)\\
+\alpha_{uv}^{(k)}={}&\operatorname{softmax}_v\!\left(
+\mathbf a_k^\top\operatorname{LeakyReLU}\!\left(
+\mathbf W_L^{(k)}\mathbf h_u^{(2)}+
+\mathbf W_R^{(k)}\mathbf h_v^{(2)}+
+\mathbf W_e^{(k)}\mathbf e_{uv}(t_0)\right)\right)
+\end{aligned}
+$$
+
+The GIN aggregates supported neighbor evidence and relationship attributes. The GATv2 coefficient `alpha` determines the contribution of each cash-flow neighbor for attention head `k`. Every neighborhood and edge representation is evaluated at the assessment time.
+
+Source: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), equation 3.2.
+
+</div>
+
+### Circular flows without repeated-dollar inflation
+
+A static cycle diagram can count the same amount repeatedly as it travels around a loop. It can also combine payments that occurred in an impossible order. The method instead builds a time-expanded directed acyclic graph over a 30-day window. Transactions become chronological arcs whose capacities equal their absolute amounts.
+
+The flow program maximizes supported chronological circulation subject to each transaction's capacity. Dinic's blocking-flow algorithm solves the associated flow problem. The conservation constraint is the key property: an edge cannot supply more circular-flow value than the transaction actually carried.
+
+<div className="lab-formula">
+
+**3.3 - Capacity-constrained chronological circulation**
+
+$$
+\begin{aligned}
+\operatorname{circular\_flow\_amount}(b,W)
+&=\max_{f\ge0}\sum_{\gamma\in\mathcal C_{\mathrm{chrono}}(b,W)}f(\gamma)\\
+\text{subject to}\qquad\sum_{\gamma\ni e}f(\gamma)
+&\le|a_e|,\qquad e\in\mathcal E_{\mathrm{TE}}(W)
+\end{aligned}
+$$
+
+`C_chrono` contains chronologically feasible return paths involving the business. `f(gamma)` is the flow attributed to a path. The sum over all paths using an edge cannot exceed that edge's observed payment amount.
+
+Source: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), equation 3.3.
+
+</div>
+
+### Fraud review workload at a fixed recall
+
+Figure 3.1 compares false positives while holding fraud recall at 65%, corresponding to 482 true positives in the source figure. Fewer false positives mean fewer non-fraud deals sent for review at that operating point. The precision values express the fraction of flagged cases that are confirmed fraud.
+
+<PaperBars
+  title={"False-positive review workload"}
+  description={"Same reported 65% recall operating point, with 482 true positives."}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "CRA-Dual fraud configuration", "values": {"fp": 254}}]}
+  series={[{"key": "fp", "label": "False positives"}]}
+  unit={"cases"}
+  decimals={0}
+  max={4000}
+  sources={[{"label": "RP-2026-03", "url": "https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit", "detail": "Figure 3.1A"}]}
+/>
+
+<PaperBars
+  title={"Precision at 65% fraud recall"}
+  description={"Higher precision means a greater share of flagged deals are confirmed fraud."}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "CRA-Dual fraud configuration", "values": {"precision": 65.5}}]}
+  series={[{"key": "precision", "label": "Precision"}]}
+  unit={"%"}
+  decimals={1}
+  max={100}
+  sources={[{"label": "RP-2026-03", "url": "https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit", "detail": "Figure 3.1A"}]}
+/>
+
+### Capture before and after funding
+
+The lifecycle analysis uses a different operating point: its pre-funding analysis has a 409-false-positive budget and captures 568 cases. Subsequent observations add 124 cases, producing 692 captured cases out of 742. The largest post-funding addition comes from diversion after a deal has funded. The table preserves the distinction between an additional post-funding capture and a case already found before funding.
+
+<PaperBars
+  title={"Lifecycle capture by fraud archetype"}
+  description={"Pre-funding and additional post-funding capture are distinct stages."}
+  rows={[{"label": "Bust-out / post-funding diversion", "values": {"pre": 31.3, "post": 52.5, "total": 83.8}}, {"label": "Edited documents / manual journal stuffing", "values": {"pre": 94.5, "post": 1.8, "total": 96.3}}, {"label": "Undisclosed pre-funding stacking", "values": {"pre": 93.7, "post": 4.9, "total": 98.6}}, {"label": "Collusive circular payments", "values": {"pre": 88.4, "post": 6.3, "total": 94.6}}, {"label": "Fabricated-identity corporate rings", "values": {"pre": 96.4, "post": 1.2, "total": 97.6}}, {"label": "Wash sales / unfulfilled e-commerce", "values": {"pre": 90.5, "post": 4.8, "total": 95.2}}]}
+  series={[{"key": "pre", "label": "Pre-funding capture"}, {"key": "post", "label": "Additional post-funding capture"}, {"key": "total", "label": "Lifecycle total"}]}
+  unit={"%"}
+  decimals={1}
+  max={100}
+  sources={[{"label": "RP-2026-03", "url": "https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit", "detail": "Figure 3.1B and section 4"}]}
+  note={"These lifecycle rates use the source's 409-false-positive budget before funding; they are separate from the fixed-65%-recall comparison above."}
+/>
+
+| Fraud archetype | Confirmed cases | Pre-funding | Additional post-funding | Lifecycle total |
+| --- | ---: | ---: | ---: | ---: |
+| Bust-out / post-funding diversion | 198 | 62 | 104 | 166 |
+| Edited documents / manual journal stuffing | 164 | 155 | 3 | 158 |
+| Undisclosed pre-funding stacking | 142 | 133 | 7 | 140 |
+| Collusive circular payments | 112 | 99 | 7 | 106 |
+| Fabricated-identity corporate rings | 84 | 81 | 1 | 82 |
+| Wash sales / unfulfilled e-commerce | 42 | 38 | 2 | 40 |
+| **All six archetypes** | **742** | **568 (76.5%)** | **124 (+16.7 percentage points)** | **692 (93.3%)** |
+
+Source: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), section 4. The remaining 50 cases are outside the reported lifecycle capture.
+
+## Metric definitions (8)
+
+These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit), metric-definition table.
+
+### Identity and verification
+
+<div className="lab-formula paper-metric-formula">
+
+**`business_age_months`**
+
+Scope and unit: business [months].
+
+<code>{"floor((Year(t_0) - Year(t_incorp))*12 + (Month(t_0) - Month(t_incorp)) - I(Day(t_0) < Day(t_incorp)))"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_account_owner_ratio`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( sum_{a in A_disc} I(p_match(Holder(a), Subject) >= 0.92), |A_disc| )"}</code>
+
+</div>
+
+### Ownership and control
+
+<div className="lab-formula paper-metric-formula">
+
+**`ownership_disclosed_ratio`**
+
+Scope and unit: business [ratio].
+
+<code>{"min( 1.0, sum_{u in U_nat} sum_{P: u ~> b} prod_{(x,y) in P} e_{x->y} )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`related_party_balance_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{r in AR(t_0)} Bal(r)*I(Debtor(r) in V_related(b)), sum_{r in AR(t_0)} Bal(r) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`supported_guarantee_coverage`**
+
+Scope and unit: business [ratio].
+
+<code>{"min( 1.0, Div+( sum_{g in G_doc} max(0, kappa_liq*Cash_g + sum_{m=1..12} StressResid_{g,m}), E_assessed ) )"}</code>
+
+</div>
+
+### Related-party and network exposure
+
+<div className="lab-formula paper-metric-formula">
+
+**`related_party_receipts_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( sum_{j in OpReceipts : Counterparty(j) in V_related} a_j, operating_cash_inflows )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`circular_flow_amount`**
+
+Scope and unit: business [currency].
+
+<code>{"max_{f >= 0} sum_{gamma in C_chrono(b,W)} f(gamma) s.t. sum_{gamma ni e} f(gamma) <= |a_e|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`connected_counterparty_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"Div+( ExposureToEvidenceLinkedCounterparties(t_0), TotalCoveredCounterpartyExposure(t_0) )"}</code>
+
+</div>
+
+## Part II - Payment intermediaries and supplier vulnerability
+
+The companion paper addresses an ambiguity in bank counterparty data. A payment processor, payment facilitator, or marketplace can appear as one large counterparty while representing many customers or suppliers. The source identifies intermediated flows in 93,506 deals, 34.0% of the 275,019-deal study corpus. Its intermediary-specific out-of-time evaluation contains 14,025 deals.
+
+Concentration and vulnerability are also different concepts. Two suppliers with the same spending share can have different consequences if one is easy to replace and the other is a sole-source manufacturer. The extension retains channel exposure while estimating the underlying economic counterparties and the cost of replacing them.
+
+Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), abstract and sections 1-2.
+
+### Why a processor is not the supplier
+
+The paper's example sends $65,000 of a $100,000 monthly supplier budget through one intermediary, with seven direct suppliers receiving $5,000 each. Treating the intermediary as the supplier produces an HHI of 0.4400. The same bank-level appearance can conceal a source example with an underlying manufacturer concentration of 0.3639 or 26 diversified contractors with an HHI of approximately 0.0338.
+
+HHI, the Herfindahl-Hirschman Index, sums squared counterparty shares. It rises when more activity is concentrated in fewer counterparties. The 26-contractor example divides the intermediary's 65% share into 26 shares of 2.5% each. The resulting exact sum is 0.03375, displayed as 0.0338 in the paper; the bank-level 0.4400 is approximately 13.04 times the unrounded value.
+
+<div className="lab-formula">
+
+**3B.1 - The intermediary concentration example**
+
+$$
+\begin{aligned}
+\operatorname{HHI}_{\mathrm{bank}}&=0.65^2+7(0.05^2)=0.4400\\
+\operatorname{HHI}_{\mathrm{OEM}}&=0.3639\\
+\operatorname{HHI}_{\mathrm{26\ contractors}}&=26(0.025^2)+7(0.05^2)\approx0.0338
+\end{aligned}
+$$
+
+The first expression uses visible bank counterparties. The last uses resolved economic suppliers. The manufacturer value is the separate underlying allocation reported in the source example; it is not inferred solely from the bank-level split.
+
+Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), equation 3B.1.
+
+</div>
+
+<PaperBars
+  title={"One bank view, different economic concentrations"}
+  description={"Illustrative monthly supplier allocations from the companion paper."}
+  rows={[{"label": "Bank-level intermediary view", "values": {"hhi": 0.44}}, {"label": "Underlying manufacturer example", "values": {"hhi": 0.3639}}, {"label": "Underlying 26-contractor example", "values": {"hhi": 0.0338}}]}
+  series={[{"key": "hhi", "label": "HHI"}]}
+  unit={""}
+  decimals={4}
+  max={0.5}
+  sources={[{"label": "RP-2026-03B", "url": "https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit", "detail": "section 1 and equation 3B.1"}]}
+/>
+
+### Flow conservation and partial visibility
+
+Connected sub-ledgers split the intermediary flow into supported end-counterparty edges. Fees and reserve changes remain explicit so that the split reconciles to the bank amount. The original platform relationship remains as a separate channel edge: diversifying suppliers does not eliminate reliance on the payment channel.
+
+When some intermediary detail is unavailable, the method publishes a concentration interval. The lower expression contains the squared shares of observed suppliers. The upper expression additionally concentrates each opaque channel share into one possible supplier. These bounds describe the source's stated allocation model; they do not turn an unobserved counterparty into a verified one.
+
+<div className="lab-formula">
+
+**3B.2 - Conduit conservation and concentration bounds**
+
+$$
+\begin{aligned}
+F_{u,c}^{\mathrm{bank}}(W)&=\sum_{k=1}^{K}\widetilde f_{u,v_k}(W)+\operatorname{Fees}_c(W)+\Delta\operatorname{Reserve}_c(W)\\
+\operatorname{HHI}_{\mathrm{vendor}}(u)&\in\left[
+\sum_{v\notin\mathcal C}w_{uv}^2,\quad
+\sum_{v\notin\mathcal C}w_{uv}^2+\sum_{c:m_c=0}\theta_{\mathrm{opaque},c}^{2}
+\right]
+\end{aligned}
+$$
+
+`F_bank` is the amount observed through channel `c`; `f-tilde` is the resolved supplier flow. `w_uv` is a supplier share and `theta_opaque,c` an unresolved channel share. The visibility marker `m_c=0` denotes an opaque channel.
+
+Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), equation 3B.2.
+
+</div>
+
+<PaperFlow
+  title={"Unbundle economic exposure without losing channel exposure"}
+  description={"The same funds are conserved across the bank and sub-ledger views."}
+  steps={[{"title": "Observe the bank channel", "body": "Identify the settlement or payment-intermediary flow."}, {"title": "Match supported sub-ledger detail", "body": "Resolve invoices, supplier payments, marketplace transactions, fees, and reserves."}, {"title": "Allocate to economic counterparties", "body": "Create end-customer or end-supplier edges for the supported amounts."}, {"title": "Retain channel dependence", "body": "Keep the platform edge as a separate channel concentration measure."}, {"title": "Bound unresolved concentration", "body": "Report the interval implied by the remaining opaque share."}]}
+  sources={[{"label": "RP-2026-03B", "url": "https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit", "detail": "section 2.1"}]}
+/>
+
+### Supplier vulnerability and stressed repayment capacity
+
+The Substitutability-Adjusted Vendor Vulnerability Index (SVVI) weights each squared supplier share by replaceability, switching time, and vendor default risk. The resulting index reduces the lower-tail operating cash-flow estimate used by the capacity model. A concentrated but easily replaced utility can therefore produce a much smaller adjustment than a custom manufacturer with a long replacement lead time.
+
+<div className="lab-formula">
+
+**3B.3 - Supplier vulnerability and lower-tail cash flow**
+
+$$
+\begin{aligned}
+\operatorname{SVVI}_u(t_0)&=\sum_{v\in\mathcal N_{\mathrm{vendor}}(u,t_0)}
+w_{uv}^{2}\left(1-\sigma_{\mathrm{sub}}(v,\nu_u,\nu_v)\right)
+\left(1+\frac{\tau_{\mathrm{switch}}(v)}6\right)
+\left(1+\gamma_c\widehat{\mathrm{PD}}_v(t_0)\right)\\
+Q_{0.10}^{\mathrm{stressed}}(\operatorname{NCF}_m^{\mathrm{op}})
+&=Q_{0.10}^{\mathrm{conformal}}(\operatorname{NCF}_m^{\mathrm{op}})
+\exp\!\left(-\lambda_{\mathrm{sc}}\operatorname{SVVI}_u^{\mathrm{upper}}(t_0)\right)
+\end{aligned}
+$$
+
+`sigma_sub` measures substitutability, `tau_switch` measures switching time, and vendor PD contributes counterparty stress. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. The upper vulnerability estimate applies a protective adjustment to the tenth-percentile operating cash-flow estimate.
+
+Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), equation 3B.3.
+
+</div>
+
+Figure 3B.1 contrasts a commodity utility, regional wholesale supplier, and sole-source manufacturer as substitutability decreases. The exact examples called out in the paper use the same 58.5% supplier share: a **2.19%** cash-flow haircut for the commodity utility and **32.12%** for the custom manufacturer. The chart below reproduces those labeled comparisons without treating concentration alone as the full vulnerability calculation.
+
+<PaperBars
+  title={"Different vulnerability at the same supplier share"}
+  description={"Both reported examples have a 58.5% supplier share."}
+  rows={[{"label": "Commodity utility example", "values": {"haircut": 2.19}}, {"label": "Custom manufacturer example", "values": {"haircut": 32.12}}]}
+  series={[{"key": "haircut", "label": "Tenth-percentile cash-flow haircut"}]}
+  unit={"%"}
+  decimals={2}
+  max={40}
+  sources={[{"label": "RP-2026-03B", "url": "https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit", "detail": "section 2.2 and Figure 3B.1B"}]}
+  note={"The examples differ in substitutability and associated supplier-risk assumptions. The haircut depends on the full SVVI expression, not only on supplier share."}
+/>
+
+### Payment-term memory and fulfillment relationships
+
+Continuous-time graph memory represents changing supplier relationships, such as payment terms stretching from Net 15 to Net 45 or moving to cash on delivery. The recurrent state decays with elapsed time so that old observations and recent changes have different influence.
+
+A fulfillment hypergraph represents relationships involving several records at once, such as an order, shipment, and payment. This provides a way to compare reported sales with supported delivery evidence. The commercial-vitality layer uses authorized business signals and verified commercial records within their permitted scope.
+
+<div className="lab-formula">
+
+**3B.4 - Temporal edge memory and hypergraph propagation**
+
+$$
+\begin{aligned}
+\mathbf s_{uv}(t_k)&=\operatorname{GRU}\!\left(
+\operatorname{MLP}_{\mathrm{msg}}\!\left(\mathbf s_{uv}(t_k^-),\Delta\tau_{uv}(t_k)-\mu_{\tau,uv}\right),
+\mathbf s_{uv}(t_k^-)e^{-\beta_d(t_k-t_{k-1})}\right)\\
+\mathbf H^{(3,\ell)}&=\sigma\!\left(
+\mathbf D_V^{-1/2}\mathbf I_{\mathrm{hyper}}\mathbf W_h\mathbf D_e^{-1}
+\mathbf I_{\mathrm{hyper}}^\top\mathbf D_V^{-1/2}
+\mathbf H^{(3,\ell-1)}\boldsymbol\Theta^{(\ell)}\right)
+\end{aligned}
+$$
+
+`s_uv` stores the supplier-relationship state. The message uses payment-timing deviation from its reference mean; the exponential term discounts older state. The incidence matrix `I_hyper` connects records to multi-record relationships, while the degree matrices normalize hypergraph propagation.
+
+Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), equation 3B.4.
+
+</div>
+
+## Network-extension results
+
+The workbook records seven progressive configurations. The companion paper's table displays six of them; its figure includes the additional fulfillment-hypergraph step. The charts below retain all seven workbook rows so the intermediate result remains visible.
+
+The source scopes the comparisons to 41,250 Cohort C deals overall, 14,025 intermediated deals, and 154 wash-payment or kiting cases. Credit AUROC refers to the non-fraud credit task, while fraud precision, review counts, and wash/kiting recall describe their respective fraud evaluations. A new graph component changes the input representation; its reported gain should be read within that evaluation population and metric.
+
+<PaperBars
+  title={"Counterparty concentration error"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 46.8}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 19.4}}, {"label": "Add intermediary unbundling", "values": {"value": 6.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 5.8}}, {"label": "Add temporal payment-term memory", "values": {"value": 5.8}}, {"label": "Add fulfillment hypergraph", "values": {"value": 5.8}}, {"label": "Full network configuration", "values": {"value": 5.8}}]}
+  series={[{"key": "value", "label": "HHI MAPE"}]}
+  unit={"%"}
+  decimals={1}
+  max={50}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"Credit ranking among intermediated deals"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.809}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.842}}, {"label": "Add intermediary unbundling", "values": {"value": 0.851}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.858}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.865}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.867}}, {"label": "Full network configuration", "values": {"value": 0.869}}]}
+  series={[{"key": "value", "label": "Intermediated-deal AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"Full credit comparison"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 0.844}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 0.854}}, {"label": "Add intermediary unbundling", "values": {"value": 0.858}}, {"label": "Add entity matching and SVVI", "values": {"value": 0.861}}, {"label": "Add temporal payment-term memory", "values": {"value": 0.864}}, {"label": "Add fulfillment hypergraph", "values": {"value": 0.865}}, {"label": "Full network configuration", "values": {"value": 0.866}}]}
+  series={[{"key": "value", "label": "Full credit AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"Fraud precision at 65% recall"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.2}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 54.1}}, {"label": "Add intermediary unbundling", "values": {"value": 55.6}}, {"label": "Add entity matching and SVVI", "values": {"value": 56.4}}, {"label": "Add temporal payment-term memory", "values": {"value": 57.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 59.4}}, {"label": "Full network configuration", "values": {"value": 60.3}}]}
+  series={[{"key": "value", "label": "Precision"}]}
+  unit={"%"}
+  decimals={1}
+  max={100}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"False-positive review count"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 518}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 409}}, {"label": "Add intermediary unbundling", "values": {"value": 385}}, {"label": "Add entity matching and SVVI", "values": {"value": 373}}, {"label": "Add temporal payment-term memory", "values": {"value": 356}}, {"label": "Add fulfillment hypergraph", "values": {"value": 329}}, {"label": "Full network configuration", "values": {"value": 318}}]}
+  series={[{"key": "value", "label": "False positives"}]}
+  unit={"cases"}
+  decimals={0}
+  max={600}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"E-commerce cash-flow forecast error"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 19.6}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 15.1}}, {"label": "Add intermediary unbundling", "values": {"value": 13.7}}, {"label": "Add entity matching and SVVI", "values": {"value": 12.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 12.5}}, {"label": "Add fulfillment hypergraph", "values": {"value": 12.5}}, {"label": "Full network configuration", "values": {"value": 12.4}}]}
+  series={[{"key": "value", "label": "Weighted absolute percentage error"}]}
+  unit={"%"}
+  decimals={1}
+  max={25}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"Debt-service breaches in high-concentration cases"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 16.4}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 11.2}}, {"label": "Add intermediary unbundling", "values": {"value": 10.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 8.9}}, {"label": "Add temporal payment-term memory", "values": {"value": 8.7}}, {"label": "Add fulfillment hypergraph", "values": {"value": 8.7}}, {"label": "Full network configuration", "values": {"value": 8.7}}]}
+  series={[{"key": "value", "label": "Breach rate"}]}
+  unit={"%"}
+  decimals={1}
+  max={20}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+<PaperBars
+  title={"Wash-payment and kiting recall"}
+  description={"Progressive network configurations; all seven source workbook rows are shown."}
+  rows={[{"label": "Bank-only counterparty graph", "values": {"value": 48.1}}, {"label": "Static ownership and cash-flow graph", "values": {"value": 68.8}}, {"label": "Add intermediary unbundling", "values": {"value": 73.4}}, {"label": "Add entity matching and SVVI", "values": {"value": 75.3}}, {"label": "Add temporal payment-term memory", "values": {"value": 77.9}}, {"label": "Add fulfillment hypergraph", "values": {"value": 83.1}}, {"label": "Full network configuration", "values": {"value": 85.1}}]}
+  series={[{"key": "value", "label": "Recall"}]}
+  unit={"%"}
+  decimals={1}
+  max={100}
+  sources={[{"label": "RS-2026-04", "url": "https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit", "detail": "graph ablation worksheet, rows 5-11"}]}
+/>
+
+The paper also reports the underlying wash/kiting capture counts for its six displayed configurations: **74, 106, 113, 116, 120, and 131 out of 154**. The corresponding reported percentages are 48.1%, 68.8%, 73.4%, 75.3%, 77.9%, and 85.1%. Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), section 4.
+
+## Metric definitions (6)
+
+These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit), metric-definition table.
+
+### Concentration
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_customer_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_five_customer_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"sum_{k=1..min(5, K_cust)} s_customer_(k)"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_supplier_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{v in ResolvedSuppliers} ( Spend_{u,v}(W) / Spend_supplier_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`top_channel_share`**
+
+Scope and unit: business [ratio].
+
+<code>{"max_{c in SalesChannels} ( Rev_channel_c(W) / Rev_channel_covered(W) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`customer_hhi`**
+
+Scope and unit: business [ratio].
+
+<code>{"sum_{b in ResolvedCustomers} ( Rev_{u,b}(W) / Rev_covered(W) )^2"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_source_hhi`**
+
+Scope and unit: person [ratio].
+
+<code>{"sum_{s in ResolvedIncomeSources} ( VerifiedIncome_s(W) / VerifiedIncome_tot(W) )^2"}</code>
+
+</div>
+
+## Supporting material
+
+- [RP-2026-03](https://docs.google.com/document/d/1rZ4JBmIpM9h_RgNcIbJU6tJbWh0SAAUT/edit): entity resolution, equations 3.1-3.3, Figure 3.1, lifecycle capture, and eight metric definitions.
+- [RP-2026-03B](https://docs.google.com/document/d/1UF_W7syvIGMM2AbxFJneFtaYfV2R2cQs/edit): intermediary and supplier methods, equations 3B.1-3B.4, Figure 3B.1, and six concentration definitions.
+- [RS-2026-04](https://docs.google.com/spreadsheets/d/1Mzuc5wZACn498SqQLqBWyh1jgCkTG1qk/edit): seven-step graph benchmark, including fulfillment and commercial-vitality additions.
+- [RS-2026-01](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit): cohort composition and task populations.
+- [Financial event representation and credit risk](/whitepapers/02-financial-event-credit): the business-and-guarantor credit architecture.

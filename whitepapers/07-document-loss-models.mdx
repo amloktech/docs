@@ -1,0 +1,203 @@
+---
+title: "Document integrity, applicant selection, and loss estimation"
+sidebarTitle: "07 - Document and loss models"
+description: "RP-2026-07: document evidence, selection-adjusted credit risk, pre-funding refresh, and expected-loss pricing."
+---
+
+import { LabChart } from '/snippets/research-lab-charts.jsx';
+import { PaperFlow } from '/snippets/whitepaper-figures.jsx';
+import { ExtensionFigure } from '/snippets/whitepapers-extensions-figures.jsx';
+
+**RP-2026-07** · [Supporting paper](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) · [Results workbook RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit)
+
+## Abstract
+
+A credit assessment depends on more than a probability-of-default score. Its documents must support the extracted facts. Its training population must reflect the applicants it will score. New obligations or changes to the proposed beneficiary can alter risk after approval. Expected loss also depends on how much is outstanding at default and how much can be recovered.
+
+This paper joins four methods: a document-layout encoder with four forensic channels; selection-adjusted estimation across funded and unfunded applicants; an evidence refresh between approval and proposed funding; and loss-given-default and exposure models for risk-adjusted pricing. The source reports document-tampering F1 of 0.948 at a 0.4% false-positive rate, all-applicant credit AUROC of 0.881, refresh precision of 0.894 with recall of 0.862, and portfolio RAROC of 19.5% under the study's pricing assumptions. Each result has its own population and metric definition. [RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit), [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Research question and population
+
+The study asks whether better evidence and explicit selection and loss models improve the assessment of commercial applications. The expanded applicant corpus contains 275,019 funded deals and 118,400 rejected or unfunded applications, totaling 393,419. The all-applicant out-of-time evaluation contains 59,009 applications: the 41,250 funded-deal Cohort C plus 17,759 rejected applications. The larger corpus is the research population; it is not the denominator for every benchmark. [RS-2026-06, applicant-population description](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+Uploaded bank statements, tax records, receivables schedules, and lease documents appear in 188,388 deals, or 68.5% of the 275,019-deal study. Document availability does not establish authenticity. The extraction and forensic tasks therefore remain separate. [RP-2026-07, section 1](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+| Population | Count | Role in the study |
+| --- | ---: | --- |
+| Funded-deal corpus | 275,019 | Historical funded assessments across the study cohorts |
+| Rejected or unfunded applications | 118,400 | Expanded applicant-population estimation |
+| Combined applicant corpus | 393,419 | Through-the-door population |
+| Funded Cohort C | 41,250 | Funded out-of-time evaluation component |
+| Rejected out-of-time applications | 17,759 | Additional all-applicant evaluation component |
+| Combined out-of-time evaluation | 59,009 | Selection-adjusted credit comparison |
+
+Source: [RP-2026-07](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) and [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Document extraction and four-channel forensics
+
+The 410-million-parameter document-layout encoder is distilled from Qwen2.5-VL-7B. It associates an extracted fact with a page, bounding box, and extraction confidence. These coordinates let you trace a balance, date, or payment back to the document region that supports it. Source text remains evidence to inspect; it does not become an instruction to an assessment agent.
+
+The forensic model combines four kinds of evidence. PDF revision structure captures changes in the cross-reference graph. Font geometry tests local glyph spacing and baseline patterns. Image analysis looks for inconsistent editing or copied regions. Arithmetic and digit-distribution checks compare balances, transaction totals, and second-digit patterns. The last channel contributes two terms, so the four-channel architecture has five weighted inputs. [RP-2026-07, section 1 and equation 7.1](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+<PaperFlow title="From a document to reviewable evidence" steps={[
+  {title:'Locate facts',body:'Extract text, amounts, dates, page coordinates, and confidence from the document layout.'},
+  {title:'Check four forensic channels',body:'Inspect PDF revisions, font geometry, image consistency, and arithmetic plus digit patterns.'},
+  {title:'Combine evidence',body:'Produce a tampering score and retain the contributing observations.'},
+  {title:'Corroborate and assess',body:'Compare document facts with independent financial evidence and route material inconsistencies for review.'}
+]} sources={[{label:'RP-2026-07, section 1',url:'https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit'}]} />
+
+<div className="lab-formula">
+
+**Equation 7.1 - Document-tampering score**
+
+$$
+\begin{aligned}
+s_{\mathrm{PDF}}(D)=\sigma\Bigg(&w_1z_{\mathrm{XRef}}(D)
++w_2\max_g\frac{|\Delta\mathrm{kern}_g-\mu_{\mathrm{font}}|}{\sigma_{\mathrm{font}}}\\
+&+w_3s_{\mathrm{ELA}}(D)
++w_4\mathbb{I}(\Delta_{\mathrm{arith}}>0)
++w_5\chi^2_{\mathrm{Benford},2d}\Bigg).
+\end{aligned}
+$$
+
+Here, $D$ is the document and $\sigma$ converts the weighted score to a value between zero and one. The terms measure revision anomalies, unusual font spacing, image-edit evidence, arithmetic disagreement, and second-digit deviation. A high score is a reason to examine the evidence; no single digit-pattern or metadata anomaly establishes fraud.
+
+</div>
+
+<LabChart chart="document-forensics" />
+
+The comparison reports both F1 and false-positive rate. F1 balances precision and recall; a 0.948 F1 score is not a claim that 94.8% of every document field is correct. The paper separately reports bounding-box intersection over union of 99.1%, which measures localization overlap. Document localization, tampering detection, and the truth of a financial claim are distinct tasks. [RP-2026-07, benchmark table](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+## Selection-adjusted default estimation
+
+A model trained only on funded applicants learns from a population already filtered by lender policy. Applying it directly to rejected applicants can underestimate risk near or below the historical approval boundary. This paper combines an acceptance-probability model, an outcome-loss model, and a Heckman-style selection term.
+
+The doubly robust objective weights observed outcomes by their estimated probability of appearing in the funded sample. It also adds an outcome-model correction. Lender cutoff variation enters the selection model through $Z_i$. The inverse Mills ratio represents the correction associated with the modeled selection process. [RP-2026-07, section 2](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+<div className="lab-formula">
+
+**Equation 7.2 - Weighted risk and selection correction**
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{DR,IPW}}(\theta)
+&=\frac{1}{N_{\mathrm{TTD}}}\sum_{i=1}^{N_{\mathrm{TTD}}}
+\left[\frac{A_i}{\widehat\pi(\mathbf x_i,Z_i)}
+\left(\ell(y_i,f_\theta(\mathbf x_i))-\widehat m(\mathbf x_i)\right)
++\widehat m(\mathbf x_i)\right],\\
+\lambda_{\mathrm{Mills}}(\mathbf w_i)
+&=\frac{\phi(\gamma^\top\mathbf w_i)}{\Phi(\gamma^\top\mathbf w_i)}.
+\end{aligned}
+$$
+
+$A_i$ indicates selection into the funded sample. $\widehat\pi$ estimates that selection probability, while $\widehat m$ estimates the expected loss contribution. $\phi$ and $\Phi$ are the standard normal density and cumulative distribution. The estimator addresses modeled selection; it does not create an observed repayment outcome for a loan that was never funded.
+
+</div>
+
+Identification depends on overlap between the relevant applicant groups, adequate selection or outcome modeling, and defensible restrictions on any proposed instrument. In particular, a lender cutoff must affect selection without independently changing the outcome through an omitted pathway for the instrument interpretation to hold. These assumptions define how the result should be read.
+
+<ExtensionFigure figure="applicant-ranking" />
+
+<ExtensionFigure figure="applicant-bias" />
+
+The signed D9-D10 bias improves from -2.45 to -0.11 percentage points. The separate AUROC comparison rises from 0.859 to 0.881. AUROC measures ranking; the decile bias measures probability calibration. Improvement in one does not establish the other. [RP-2026-07, Figure 7.1 and benchmark table](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+## Evidence refresh before proposed funding
+
+An approval uses evidence available at a point in time. The paper evaluates the following 1-to-14-day interval for changed beneficiary instructions, new inquiries, and newly initiated payment obligations. A change can warrant renewed assessment even if the original credit estimate was reasonable.
+
+The refresh model combines a beneficiary-account-change probability with the intensity of new inquiries and debit obligations. Its output is an assessment signal. The institution decides how to investigate it and whether to release funds in its own systems. [RP-2026-07, section 3](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+<div className="lab-formula">
+
+**Equation 7.3 - Approval-to-funding hazard score**
+
+$$
+\begin{aligned}
+h_{\mathrm{prefund}}(i;t_{\mathrm{app}},t_{\mathrm{disb}})
+=1-&\left(1-p_{\mathrm{ATO}}(\Delta\mathrm{Transit}_i,p_{\mathrm{owner}})\right)\\
+&\cdot\exp\left(-\eta_1N_{\mathrm{inq},(t_{\mathrm{app}},t_{\mathrm{disb}}]}
+-\eta_2N_{\mathrm{newACH},(t_{\mathrm{app}},t_{\mathrm{disb}}]}\right).
+\end{aligned}
+$$
+
+The first term represents beneficiary-change evidence, including the holder-match probability. The exponential term incorporates inquiry and new-debit counts in the interval. The coefficients determine how strongly these observations change the modeled hazard.
+
+</div>
+
+<ExtensionFigure figure="refresh" />
+
+The selected method reports **89.4% precision and 86.2% recall**. Precision asks how many alerts are relevant; recall asks how many relevant events are detected. The static routing baseline reports 41.2% precision. These definitions follow the source benchmark table and workbook. [RS-2026-06, refresh benchmark](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Loss, exposure, and risk-adjusted pricing
+
+Probability of default alone cannot estimate the amount a lender expects to lose. Loss given default (LGD) estimates the loss fraction after recoveries. Exposure at default (EAD) estimates how much is outstanding when default occurs. Revolving borrowers can draw on unused capacity before default, so the current balance can understate EAD.
+
+The source combines a hurdle-beta loss model with a distressed credit-conversion-factor model. Its conditioning evidence includes eligible collateral, priority claims, and collectible guarantor coverage. The hurdle separates the chance of loss from the severity of a loss. Boundary cases require the source's zero/one-inflation treatment; the compact equation below displays the mean loss component. [RP-2026-07, section 4](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit).
+
+<div className="lab-formula">
+
+**Equation 7.4a - Loss severity, revolving exposure, and expected loss**
+
+$$
+\begin{aligned}
+\widehat{\mathrm{LGD}}_{i,p}
+&=\pi_{\mathrm{loss}}(\mathbf u_{i,p})\,
+\mathrm{BetaMean}(\mu_{i,p},\nu_{i,p}),\\
+\widehat{\mathrm{EAD}}_{i,p}
+&=B_{\mathrm{drawn}}(t_0)
++\widehat{\mathrm{CCF}}_i\left(L_{\mathrm{limit}}-B_{\mathrm{drawn}}(t_0)\right),\\
+\mathrm{EL}_{i,p}
+&=\widehat{\mathrm{PD}}_{12m,i}\,
+\widehat{\mathrm{LGD}}_{i,p}\,
+\widehat{\mathrm{EAD}}_{i,p}.
+\end{aligned}
+$$
+
+For borrower $i$ and product $p$, the loss estimate combines the chance and size of loss. EAD adds expected future use of the undrawn line to the current balance. Expected loss multiplies default probability, loss fraction, and exposure.
+
+</div>
+
+<div className="lab-formula">
+
+**Equation 7.4b - Risk-adjusted return constraint**
+
+$$
+\mathrm{RAROC}_{i,p}(A,r,T)=
+\frac{A(r-c_{\mathrm{fund}})-C_{\mathrm{op}}-\widehat{\mathrm{PD}}_{12m}^{\mathrm{DR}}\widehat{\mathrm{LGD}}_{i,p}\widehat{\mathrm{EAD}}_{i,p}(A)}
+{K_{\mathrm{econ}}(\widehat{\mathrm{PD}}_{12m}^{\mathrm{DR}},\widehat{\mathrm{LGD}}_{i,p},M_T)}
+\geq\tau_{\mathrm{hurdle}}.
+$$
+
+The numerator subtracts funding cost, operating cost, and expected credit loss from modeled revenue. The denominator is economic capital. The source evaluates a 15% hurdle across term lending, revolving lines, receivables finance, equipment finance, and revenue-based finance. This hurdle is a study parameter, not a universal lending policy.
+
+</div>
+
+<ExtensionFigure figure="lgd" />
+
+<ExtensionFigure figure="ead" />
+
+<ExtensionFigure figure="raroc" />
+
+| Assessment | Baseline | Selected result | Additional source measure |
+| --- | --- | --- | --- |
+| Document tampering | Metadata-rule F1 0.638 | F1 0.948; FPR 0.4% | Bounding-box IoU 99.1% |
+| All-applicant credit | AUROC 0.859 | AUROC 0.881 | D9-D10 bias -0.11 percentage points |
+| Pre-funding refresh | Precision 0.412 | Precision 0.894 | Recall 0.862 |
+| LGD | MAE 16.8 percentage points | MAE 5.4 percentage points | Spearman correlation 0.794 |
+| Revolving EAD | Bias -22.4% | Bias -3.1% | $R^2=0.912$ |
+| Portfolio RAROC | 13.4% | 19.5% | Study hurdle 15.0% |
+
+Source: [RP-2026-07, complete benchmark table](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit) and [RS-2026-06](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit).
+
+## Interpretation and connection to the research
+
+The methods address different failure modes. Forensics strengthens the evidence entering the model. Selection adjustment changes how applicant risk is estimated. Refresh checks account for changes after the assessment date. LGD and EAD translate risk into an amount and a return calculation. Their metrics should remain separate rather than being collapsed into one accuracy claim.
+
+You can follow the foundations in [transaction evidence](/whitepapers/01-transaction-reconciliation), [credit modeling](/research-lab/credit-models), and [lending capacity](/research-lab/lending-capacity). [Borrower state estimation](/whitepapers/08-borrower-state-agents) extends the refresh logic to repeated evidence changes; [counterfactual analysis](/whitepapers/10-adaptive-defense-recourse) uses the risk and capacity equations to test conditional alternatives.
+
+## References
+
+- [RP-2026-07 - Document integrity, applicant selection, and loss estimation](https://docs.google.com/document/d/11A6la0JUfcNP97YQsTQBaMXwYOzuuzGb/edit): methods, equations 7.1-7.4, Figures 7.1-7.2, and benchmark definitions.
+- [RS-2026-06 - Document and agent evaluation results](https://docs.google.com/spreadsheets/d/1UYhXo1GomnoIC66AiIZW4-u5raC5X1r_/edit): document, applicant, refresh, loss, and return aggregates.
+- [Research Lab: document integrity](/research-lab/document-integrity): research overview and related evidence.

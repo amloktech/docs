@@ -1,0 +1,484 @@
+---
+title: "Financial event representation and interpretable credit risk"
+sidebarTitle: "02 - Financial event credit"
+description: "Whitepaper 02: business and guarantor event histories, temporal learning, fraud ranking, and the GAM-24 credit model."
+---
+
+import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
+
+## Abstract
+
+Financial events arrive at irregular times. A monthly total can conceal a slowing payment cadence, an interrupted income stream, or a rapid change in liquidity. **FET-Dual**, the Financial Event Transformer for business and guarantor histories, represents those sequences before **GAM-24**, a Monotonic Generalized Additive Model, combines their supported financial signals into credit risk.
+
+The paper describes a 118-million-parameter event transformer, a separate rare-event fraud-ranking objective, and a credit model with 24 dimension scores and ten constrained pairwise interactions. Its credit benchmark reports **0.876 AUROC** on **40,508 non-fraud deals**, including **2,558 twelve-month defaults**. The fraud head reports **0.655 precision at 65% recall**. This paper also defines 19 income, affordability, stability, and credit-history metrics.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), abstract, sections 2-5, and the credit benchmark table.
+
+## Separate representation, credit risk, and fraud
+
+The method addresses three different questions. The event transformer asks how financial behavior changes over time. The fraud head ranks suspicious patterns. The credit model estimates twelve-month default risk among non-fraud borrowers. Keeping those targets separate prevents an improvement in fraud capture from being mistaken for better credit-risk ranking.
+
+A raw-ledger language-model baseline in the source study reports 0.714 credit AUROC and 0.094 expected calibration error. The proposed architecture uses sequence learning to extract temporal information and a constrained additive model to explain the final credit score. You can therefore read the contributions of the credit model directly from its component functions.
+
+<PaperFlow
+  title={"From event histories to distinct risk outputs"}
+  description={"Business and guarantor evidence meet through supported relationships and cash-flow conservation."}
+  steps={[{"title": "Encode irregular events", "body": "FET-Dual represents events using their fields, scope, and elapsed time."}, {"title": "Reconcile dependent income", "body": "Matched owner draws remain linked to the business that generated them."}, {"title": "Rank fraud separately", "body": "The rare-event head learns to separate confirmed fraud from difficult non-fraud examples."}, {"title": "Calculate dimension health", "body": "GAM-24 maps risk-oriented features into 24 interpretable dimension scores."}, {"title": "Estimate credit probability", "body": "Non-negative dimension weights and constrained interactions combine into twelve-month default probability."}]}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "sections 2-3"}]}
+/>
+
+## Financial event transformer
+
+### Variable-length histories and elapsed time
+
+Each event at or before the assessment time contains up to 24 key-value pairs. Variable-length packing avoids filling short histories with padding tokens. The method uses FlashAttention-2 with cumulative sequence lengths and reports a 2.77-times pretraining speed improvement over its padded-sequence comparison.
+
+Continuous-time rotary position embeddings use elapsed days rather than an event's list position. Two events ten days apart retain that time relationship even when the number of intervening transactions differs.
+
+<div className="lab-formula">
+
+**2.1 - Continuous-time position encoding**
+
+$$
+\begin{aligned}
+\theta_{m,r}&=(t_0-t_m)\,10000^{-2r/d_{\mathrm{head}}}\\
+\left(\mathbf R(\theta_m)\mathbf q_m\right)^\top
+\left(\mathbf R(\theta_n)\mathbf k_n\right)
+&=\mathbf q_m^\top\mathbf R\!\left((t_m-t_n)\omega_r\right)\mathbf k_n
+\end{aligned}
+$$
+
+`t_0` is the assessment time and `t_m` an event time. Query and key vectors are rotated by time-dependent angles. Their inner product depends on the relative time lag between the events.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), equation 2.1.
+
+</div>
+
+### Learning both events and their timing
+
+The pretraining specification combines masked-field prediction, a neural Hawkes temporal point process, and temporal-instance contrastive learning. The source describes 1.425 billion pretraining tokens from Cohort A. A Hawkes intensity models when the next event is likely to occur. It can therefore represent the absence of an expected receipt or payroll event, as well as events that actually arrive. Gauss-Legendre integration evaluates the intensity integral in the objective.
+
+<div className="lab-formula">
+
+**2.2 - Joint pretraining objective**
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{pretrain}}={}&\mathcal L_{\mathrm{MFM}}
+-\eta_{\mathrm{TPP}}\sum_{m=1}^{M}\left[
+\ln\lambda_g(t_m\mid\mathcal H_{t_{m-1}})
+-\int_{t_{m-1}}^{t_m}\lambda_g(\tau\mid\mathcal H_{t_{m-1}})\,d\tau
+\right]\\
+&+\eta_{\mathrm{TID}}\mathcal L_{\mathrm{InfoNCE}}
+\end{aligned}
+$$
+
+Masked-field modeling recovers hidden event fields. The temporal point-process term rewards realistic event timing and penalizes unsupported intensity between events. InfoNCE aligns related temporal representations. `H` is the information history available before the next event.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), equation 2.2.
+
+</div>
+
+## Business and guarantor cash-flow conservation
+
+The broader study includes 210,115 deals with personal guarantors, or 76.4% of its 275,019-deal corpus. Those are corpus-level counts, rather than the size of the credit benchmark below. When a business owner transfers money to a personal account, the receiving deposit is not independent repayment support if the business itself is stressed.
+
+The method matches business owner-distribution outflows to personal deposits within zero to three business days. It subtracts those matched draws when calculating independent stressed guarantor income. Net bank deposits alone do not establish gross income; the gross-income metric requires supporting pay, tax, or equivalent income evidence.
+
+<div className="lab-formula">
+
+**2.3 - Independent income and interruption**
+
+$$
+\begin{aligned}
+I_{\mathrm{pers,indep}}(W)&=I_{\mathrm{pers,ver}}(W)-\sum_{j\in\mathrm{MatchedDraws}}a_j^{(\mathrm{bus}\to\mathrm{pers})}\\
+\operatorname{residual\_monthly\_income}&=N_{\mathrm{ver}}-E_{\mathrm{essential}}-\operatorname{Housing}-\operatorname{DS}_{\mathrm{pers}}\\
+\operatorname{income\_interruption\_days}&=\max_{s\in\{1,\ldots,S\}}
+\max\left(0,\left\lfloor t_0-\widehat t_{s,\mathrm{next}}^{\mathrm{Hawkes}}-\delta_{\mathrm{grace},s}\right\rfloor\right)
+\end{aligned}
+$$
+
+The first expression removes matched business-dependent draws. The second deducts essential spending, housing, and debt payments once each. The third measures overdue expected income after a source-specific grace interval. The metric table below also retains the source catalog expression without the grace term; the explicit temporal specification shown here records the grace adjustment.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), equation 2.3.
+
+</div>
+
+## Separate fraud ranking
+
+Confirmed fraud is rare in the study, with reported base rates of 1.40%-1.80%. The fraud objective combines focal loss with pairwise ranking against the highest-scoring 5% of non-fraud examples. Focal loss emphasizes difficult observations. The ranking term penalizes a confirmed fraud case whose score does not exceed a difficult non-fraud case by the required margin.
+
+<div className="lab-formula">
+
+**2.4 - Focal and pairwise fraud loss**
+
+$$
+\begin{aligned}
+\mathcal L_{\mathrm{fraud}}={}&\mathcal L_{\mathrm{focal}}(y^{\mathrm{fraud}},\sigma(s_i);\gamma=2)\\
+&+\frac{\mu_{\mathrm{rank}}}{|\mathcal P|\,|\mathcal N_{\mathrm{hard}}|}
+\sum_{i\in\mathcal P}\sum_{j\in\mathcal N_{\mathrm{hard}}}
+\max\left(0,\zeta-(s_i-s_j)\right)^2
+\end{aligned}
+$$
+
+`P` contains positive fraud cases and `N_hard` the selected difficult negatives. `zeta` is the margin and `mu_rank` its weight. This is a fraud-ranking objective, separate from non-fraud credit probability.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), equation 2.4.
+
+</div>
+
+## The GAM-24 credit model
+
+Stage one groups orthogonalized incremental-window features into 24 financial dimensions. Monotone spline functions convert risk-oriented features into a latent risk contribution and a health score from zero to 100. A higher health score represents lower modeled risk for that dimension.
+
+Stage two combines the dimension contributions with non-negative weights and ten constrained two-dimensional lattice interactions. Those interactions allow two dimensions to matter together while retaining the specified directional constraints. The explanation is the model's own additive decomposition, including its interaction terms, rather than a separate approximation fitted after scoring.
+
+<div className="lab-formula">
+
+**2.5 - Dimension health and twelve-month default risk**
+
+$$
+\begin{aligned}
+\psi_d(\mathbf x)&=\sum_{k\in\mathcal D_d}g_{d,k}(\widetilde\phi_{d,k}(\mathbf x))\\
+S_d(\mathbf x)&=100\left(1-\sigma(\psi_d(\mathbf x))\right),\qquad
+\frac{\partial g_{d,k}}{\partial\widetilde\phi_{d,k}}\ge0,\quad d=1,\ldots,24\\
+\operatorname{logit}\!\left(\widehat{\mathrm{PD}}_{12m}(\mathbf x)\right)
+&=\beta_0+\sum_{d=1}^{24}w_d\psi_d(\mathbf x)
++\sum_{(d_1,d_2)\in\mathcal L_{10}}g_{d_1,d_2}(\psi_{d_1},\psi_{d_2}),\qquad w_d\ge0
+\end{aligned}
+$$
+
+The feature orientation establishes which direction means greater risk. `psi_d` is latent dimension risk; `S_d` reverses it into a health score. The sigmoid maps the final log-odds to a probability. `L_10` identifies the ten selected pairwise interactions.
+
+Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), equation 2.5.
+
+</div>
+
+## Reported credit results
+
+The credit table evaluates twelve-month default on 40,508 non-fraud Cohort C deals, including 2,558 defaults. Its full-book AUROC, guarantor AUROC, and thin-file AUROC describe different evaluation slices. Figure 2.1 identifies 5,590 thin-file deals. Higher AUROC and KS indicate better separation; lower calibration error and loss at a fixed approval rate are better under the stated evaluation.
+
+The table reports overall ECE of 0.006 for CRA-Dual. Figure 2.1 separately reports ten-decile ECE of 0.00076. The source calls these unbinned and decile summaries respectively; the decile chart below preserves its own aggregation and does not substitute that smaller number for the overall table value.
+
+<PaperBars
+  title={"Full credit AUROC"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.816}}, {"label": "CRA-Business", "values": {"value": 0.854}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.876}}]}
+  series={[{"key": "value", "label": "Full credit AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+<PaperBars
+  title={"Guarantor-subgroup AUROC"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.718}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.709}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.812}}, {"label": "CRA-Business", "values": {"value": 0.851}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.879}}]}
+  series={[{"key": "value", "label": "Guarantor-subgroup AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+<PaperBars
+  title={"Thin-file AUROC"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.548}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.682}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.774}}, {"label": "CRA-Business", "values": {"value": 0.838}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.848}}]}
+  series={[{"key": "value", "label": "Thin-file AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+<PaperBars
+  title={"Kolmogorov-Smirnov separation"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 33.4}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 31.8}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 47.2}}, {"label": "CRA-Business", "values": {"value": 53.8}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 58.2}}]}
+  series={[{"key": "value", "label": "Kolmogorov-Smirnov separation"}]}
+  unit={"%"}
+  decimals={1}
+  max={100}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+<PaperBars
+  title={"Overall expected calibration error"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 0.014}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 0.094}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 0.011}}, {"label": "CRA-Business", "values": {"value": 0.008}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 0.006}}]}
+  series={[{"key": "value", "label": "Overall expected calibration error"}]}
+  unit={""}
+  decimals={3}
+  max={0.1}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+<PaperBars
+  title={"Loss at 70% approval"}
+  description={"Five model configurations from the paper's credit benchmark table."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"value": 5.84}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"value": 6.02}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"value": 4.46}}, {"label": "CRA-Business", "values": {"value": 3.84}}, {"label": "CRA-Dual (FET-Dual + GAM-24)", "values": {"value": 3.52}}]}
+  series={[{"key": "value", "label": "Loss at 70% approval"}]}
+  unit={"%"}
+  decimals={2}
+  max={7}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "section 5, credit benchmark table"}]}
+/>
+
+### Extended model progression
+
+Figure 2.1 also compares a tabular ensemble and the network-enhanced configuration. The full-book series below reproduces those seven plotted values. The associated workbook includes the complete eight-model credit comparison, including a separate cash-flow LightGBM baseline.
+
+<PaperBars
+  title={"Credit model progression"}
+  description={"Full non-fraud book; twelve-month default AUROC."}
+  rows={[{"label": "Bureau logistic baseline", "values": {"auroc": 0.721}}, {"label": "Raw-ledger Llama-3.3-70B", "values": {"auroc": 0.714}}, {"label": "Bureau + reconciled cash-flow GBDT", "values": {"auroc": 0.816}}, {"label": "TabPFN + GBDT ensemble", "values": {"auroc": 0.819}}, {"label": "CRA-Business", "values": {"auroc": 0.854}}, {"label": "CRA-Network", "values": {"auroc": 0.866}}, {"label": "CRA-Dual", "values": {"auroc": 0.876}}]}
+  series={[{"key": "auroc", "label": "AUROC"}]}
+  unit={""}
+  decimals={3}
+  max={1}
+  sources={[{"label": "RP-2026-02", "url": "https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit", "detail": "Figure 2.1A"}]}
+/>
+
+Additional benchmark values and metric definitions: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), credit benchmark worksheet, rows 5-12.
+
+### Risk-decile calibration
+
+Deciles order deals from lowest to highest predicted risk. Comparing the mean prediction with the observed default rate in each decile shows how probability estimates align with outcomes at that level of grouping. These are the original paper's calibration groups.
+
+<PaperBars
+  title={"Observed and predicted default by risk decile"}
+  description={"Ten-decile calibration corresponding to Figure 2.1B."}
+  rows={[{"label": "Decile 1", "values": {"observed": 0.27, "predicted": 0.3}}, {"label": "Decile 2", "values": {"observed": 0.64, "predicted": 0.68}}, {"label": "Decile 3", "values": {"observed": 1.26, "predicted": 1.31}}, {"label": "Decile 4", "values": {"observed": 2.07, "predicted": 2.12}}, {"label": "Decile 5", "values": {"observed": 3.16, "predicted": 3.22}}, {"label": "Decile 6", "values": {"observed": 4.67, "predicted": 4.74}}, {"label": "Decile 7", "values": {"observed": 6.81, "predicted": 6.72}}, {"label": "Decile 8", "values": {"observed": 10.07, "predicted": 9.95}}, {"label": "Decile 9", "values": {"observed": 14.54, "predicted": 14.42}}, {"label": "Decile 10", "values": {"observed": 19.65, "predicted": 19.78}}]}
+  series={[{"key": "observed", "label": "Observed default rate"}, {"key": "predicted", "label": "Mean predicted probability"}]}
+  unit={"%"}
+  decimals={2}
+  max={20}
+  sources={[{"label": "RS-2026-03", "url": "https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit", "detail": "calibration worksheet, rows 5-14"}]}
+  note={"Source figure reports decile ECE 0.00076; the separate model-comparison table reports overall ECE 0.006."}
+/>
+
+| Risk decile | Deals | Observed defaults | Absolute gap (percentage points) | Cumulative defaults, low to high |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 4,051 | 11 | 0.03 | 0.43% |
+| 2 | 4,051 | 26 | 0.04 | 1.45% |
+| 3 | 4,051 | 51 | 0.05 | 3.44% |
+| 4 | 4,051 | 84 | 0.05 | 6.72% |
+| 5 | 4,051 | 128 | 0.06 | 11.73% |
+| 6 | 4,051 | 189 | 0.07 | 19.12% |
+| 7 | 4,051 | 276 | 0.09 | 29.91% |
+| 8 | 4,051 | 408 | 0.12 | 45.86% |
+| 9 | 4,050 | 589 | 0.12 | 68.88% |
+| 10 | 4,050 | 796 | 0.13 | 100.00% |
+| **Total** | **40,508** | **2,558** | **0.08, rounded mean gap** | **100%** |
+
+Source: [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit), calibration worksheet. Rounded displayed rates and gaps retain the workbook precision.
+
+## Metric definitions (19)
+
+These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit), metric-definition table.
+
+### Income and affordability
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_gross_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"GrossRecurringPretaxIncome_mo [requires paystub/T4/NOA; NULL on net bank deposits alone]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`verified_net_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"NetRecurringPostDeductionIncome_mo [excluding borrower-dependent owner draws under stress]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`debt_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( PersonalRequiredDebtService_mo + ProposedPayment_mo, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`housing_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( RequiredMonthlyHousingCost, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`essential_monthly_spend`**
+
+Scope and unit: person [currency].
+
+<code>{"SupportedNonDebtNonHousingEssentialLivingSpend_mo [housing & debt counted once]"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`residual_monthly_income`**
+
+Scope and unit: person [currency].
+
+<code>{"verified_net_monthly_income - essential_monthly_spend - HousingCost_mo - TotalDebtPayments_mo"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`payment_to_income`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( ProposedRequiredMonthlyPayment, verified_gross_monthly_income )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`liquid_reserve_months`**
+
+Scope and unit: person [months].
+
+<code>{"Div+( UnrestrictedLiquidFunds_person, essential_monthly_spend + HousingCost_mo + TotalDebtPayments_mo )"}</code>
+
+</div>
+
+### Income stability
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_source_count`**
+
+Scope and unit: person [count].
+
+<code>{"|ResolvedRecurringIncomeStreams_person|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_volatility`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( std_m(VerifiedMonthlyIncome_m), mean_m(VerifiedMonthlyIncome_m) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_growth_yoy`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( VerifiedIncome(W) - VerifiedIncome(W - 365d), VerifiedIncome(W - 365d) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`days_since_last_income`**
+
+Scope and unit: person [days].
+
+<code>{"min_{s in IncomeStreams} floor( t_0 - t_{s,last} )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_interruption_days`**
+
+Scope and unit: person [days].
+
+<code>{"max_{s in IncomeStreams} max( 0, floor(t_0 - t_hat_{s,next}^{Hawkes}) )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`income_continuity_share`**
+
+Scope and unit: person [ratio].
+
+<code>{"Div+( MatchedExpectedIncomePeriods(W), ElapsedExpectedIncomePeriods(W) )"}</code>
+
+</div>
+
+### Credit history
+
+<div className="lab-formula paper-metric-formula">
+
+**`open_credit_obligation_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|DistinctOpenTradelines_BureauUnionLender(t_0)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`bureau_utilization`**
+
+Scope and unit: business, person [ratio].
+
+<code>{"Div+( ReportedRevolvingBalances_bureau, ReportedRevolvingLimits_bureau )"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`recent_credit_inquiry_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|SupportedHardCreditInquiries(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`severe_delinquency_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|ReportedObligationsMeetingSevereDelinquencyPolicy(W)|"}</code>
+
+</div>
+
+<div className="lab-formula paper-metric-formula">
+
+**`public_record_event_count`**
+
+Scope and unit: business, person [count].
+
+<code>{"|MatchedInsolvencyBIAOrJudgmentEvents(W)|"}</code>
+
+</div>
+
+## Supporting material
+
+- [RP-2026-02](https://docs.google.com/document/d/1llwfYIRnK7AOX66lrwXfokJ4X-uXvq74/edit): equations 2.1-2.5, benchmark table, and Figure 2.1.
+- [RS-2026-03](https://docs.google.com/spreadsheets/d/1BTeK0PJtbgZ6TSpTKlAg-VBiFObH2WK4/edit): credit discrimination, loss, and risk-decile calibration tables.
+- [RS-2026-01](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit): corpus and cohort definitions.
+- [Transaction classification and reconciliation](/whitepapers/01-transaction-reconciliation): the financial event inputs.
+- [Entity and network risk](/whitepapers/03-entity-network-risk): relationships and network-enhanced features.
