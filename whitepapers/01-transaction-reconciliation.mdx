@@ -16,7 +16,7 @@ Reliable financial analysis starts by distinguishing what a transaction means fr
 
 The reported bilingual transaction benchmark contains 125,000 audited transactions. TE-327 reaches 0.964 macro-group F1, 0.891 leaf-category F1, and 0.988 F1 for linking failed payments to their fees and reversals. The combined reconciliation pipeline reports 1.9% revenue mean absolute percentage error on the study's non-fraud business subset. The sections below explain the method, reproduce every benchmark column, and provide all 79 metric expressions.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), abstract and sections 2-6.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), abstract and sections 2-6.
 
 ## The problem
 
@@ -28,7 +28,7 @@ Calendar boundaries create another problem. Payments on January 31 and February 
   title={"From a posted transaction to a supported metric"}
   description={"Each stage preserves the evidence needed by the next stage."}
   steps={[{"title": "Classify the financial event", "body": "TE-327 assigns a macro group, group, and leaf category on the bank-cash-flow or card-activity surface."}, {"title": "Link principal, reversal, and fee", "body": "The pointer head bundles entries belonging to one failed payment."}, {"title": "Build time-window statistics", "body": "Chronological prefix statistics produce balances, cash-flow summaries, cadence, and liquidity excursions."}, {"title": "Reconcile across systems", "body": "Five matching relationships connect orders, payments, payouts, bank entries, invoices, and journals."}, {"title": "Calculate supported metrics", "body": "Cash and accrual measures retain their distinct definitions and supporting evidence."}]}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "sections 2-5"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "sections 2-5"}]}
 />
 
 ## Hierarchical bilingual classification
@@ -51,7 +51,7 @@ $$
 
 `x_j` is a transaction, `s_j` its surface, and `h_j` its encoded representation. The thresholds control whether the model has enough confidence to publish the relevant level of detail. Otherwise the supported highest-probability leaf is used.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.1.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.1.
 
 </div>
 
@@ -77,7 +77,7 @@ $$
 
 Cross-entropy rewards the correct category. KL divergence transfers the teacher distribution. The contrastive term uses positive counterparty pairs `P(j)` within a batch `B`; the pointer term learns which ledger entries belong to the same payment event. The Greek coefficients weight these objectives.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.2.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.2.
 
 </div>
 
@@ -99,7 +99,7 @@ $$
 
 The bilinear score measures whether a principal and fee belong together. `W` is the observation window. The event count is the number of bundled failures, rather than the number of ledger lines.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.3.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.3.
 
 </div>
 
@@ -121,7 +121,7 @@ $$
 
 The prefix sum supports window totals without rescanning every event. Welford accumulation keeps variance numerically stable. The source uses `Delta_ab` for the correction needed when subtracting prefix second moments to recover a window variance.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.4.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.4.
 
 </div>
 
@@ -144,7 +144,7 @@ $$
 
 `B_a,d` is the closing balance for account `a` on day `d`. The floor is the declared balance threshold. The recovery condition applies throughout the five-day interval. An unrecovered excursion remains open at the assessment time.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.5.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.5.
 
 </div>
 
@@ -167,7 +167,7 @@ $$
 
 Each receipt date becomes an angle. `R-bar` measures how tightly those angles cluster. The last expression converts circular dispersion back to an equivalent number of days.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.6.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.6.
 
 </div>
 
@@ -194,7 +194,7 @@ $$
 
 `S`, `R`, `f`, and `Delta H` represent sales, refunds, fees, and reserve changes. `kappa` is the lag weight. The matching objective penalizes date mismatch, relative amount mismatch, and unmatched payouts; assignment constraints prevent duplicate matching.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.7.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.7.
 
 </div>
 
@@ -214,7 +214,7 @@ $$
 
 `A`, `L`, and `E` are assets, liabilities, and equity. These identities keep supported statement entries and observed cash transactions traceable to their respective sources.
 
-Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), equation 1.8.
+Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), equation 1.8.
 
 </div>
 
@@ -230,7 +230,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={""}
   decimals={3}
   max={1}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
 />
 
 <PaperBars
@@ -241,7 +241,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={""}
   decimals={3}
   max={1}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
 />
 
 <PaperBars
@@ -252,7 +252,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={""}
   decimals={3}
   max={1}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
 />
 
 <PaperBars
@@ -263,7 +263,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={""}
   decimals={3}
   max={1}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
 />
 
 <PaperBars
@@ -274,7 +274,7 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={"%"}
   decimals={1}
   max={20}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
 />
 
 <PaperBars
@@ -285,15 +285,15 @@ The classification results use the paper's 125,000 audited bilingual transaction
   unit={"transactions/s"}
   decimals={0}
   max={700}
-  sources={[{"label": "RP-2026-01", "url": "https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit", "detail": "section 6 and Figure 1.1"}]}
+  sources={[{"label": "RP-2026-01", "url": "/whitepapers/01-transaction-reconciliation", "detail": "section 6 and Figure 1.1"}]}
   note={"Source conditions: proxy uses API throughput; the zero-shot baseline uses language-model inference; ModernBERT uses GPU inference. The separate 4.8 ms figure is the attribute-sketch runtime, not total end-to-end latency."}
 />
 
-The source additionally reports **91.2% recall for manual journal stuffing** in the reconciliation study and **51.4% category coverage** for the aggregator proxy. These describe the source study and its proxy configuration. [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), abstract, section 1, and Figure 1.1.
+The source additionally reports **91.2% recall for manual journal stuffing** in the reconciliation study and **51.4% category coverage** for the aggregator proxy. These describe the source study and its proxy configuration. [RP-2026-01](/whitepapers/01-transaction-reconciliation), abstract, section 1, and Figure 1.1.
 
 ## Metric definitions (79)
 
-These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), metric-definition table.
+These definitions retain the source notation and its scope. `W` is the observation window; `t_0` is the assessment time; `I(condition)` is one when the condition holds and zero otherwise. `Div+` denotes the catalog division operation with a supported positive denominator. Missing evidence or an unsupported denominator does not establish a zero. Currency expressions use a consistent reporting currency. Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation), metric-definition table.
 
 ### Cash flow
 
@@ -1099,7 +1099,7 @@ Scope and unit: business [days].
 
 ## Supporting material
 
-- [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit): original paper, equations 1.1-1.8, Figure 1.1, and the 79-metric table.
-- [RS-2026-01](https://docs.google.com/spreadsheets/d/1LChGh_skitLTEgKv4YuRUeStBnHKartT/edit): corpus and cohort definitions.
+- [RP-2026-01](/whitepapers/01-transaction-reconciliation): original paper, equations 1.1-1.8, Figure 1.1, and the 79-metric table.
+- [RS-2026-01](/research-lab/resources/study-cohorts): corpus and cohort definitions.
 - [Financial event representation and credit risk](/whitepapers/02-financial-event-credit): how these histories feed the next modeling stage.
 - [Entity and network risk](/whitepapers/03-entity-network-risk): counterparties, circular flows, and concentration.

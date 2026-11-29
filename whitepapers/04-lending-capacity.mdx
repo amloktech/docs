@@ -10,13 +10,13 @@ import { CapacityRoutingFigure, CapacityResultsFigures } from '/snippets/whitepa
   <img src="/images/whitepapers/04-lending-capacity.svg" alt="" width="1200" height="650" loading="eager" decoding="async" />
 </div>
 
-**Research paper RP-2026-04** · [Supporting paper](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit) · [Metric definitions workbook RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit)
+**Research paper RP-2026-04** · [Research library](/research-lab/library) · [Metric definitions workbook RS-2026-05](/research-lab/resources/metric-taxonomy)
 
 ## Abstract
 
 A business can have a low estimated probability of default and still lack enough cash to support a proposed payment schedule. This paper joins cash-flow forecasting, receipt timing, customer retention, supported collateral and debt-service constraints in one capacity assessment. It routes short and established histories through different forecasting methods, then sizes an obligation against stressed monthly coverage and a 13-week cash floor.
 
-The reported active-business evaluation contains 39,930 cases. The selected configuration records 14.8% weighted net-cash-flow error, 5.1% collateral recovery error and an 8.5% debt-service coverage breach rate. Its event-timing accuracy is 79.6% within one day, and its nominal 90% prediction intervals cover 90.1% of outcomes. This paper also defines 58 financial metrics across eight dimensions. [Source: RP-2026-04, capacity results and metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+The reported active-business evaluation contains 39,930 cases. The selected configuration records 14.8% weighted net-cash-flow error, 5.1% collateral recovery error and an 8.5% debt-service coverage breach rate. Its event-timing accuracy is 79.6% within one day, and its nominal 90% prediction intervals cover 90.1% of outcomes. This paper also defines 58 financial metrics across eight dimensions. [Source: RP-2026-04, capacity results and metric specification](/whitepapers/04-lending-capacity).
 
 ## 1. The capacity problem
 
@@ -26,7 +26,7 @@ The study evaluates four linked questions: which forecasting method fits the ava
 
 ## 2. Match the forecast to available history
 
-The study routes businesses with fewer than 30 annual operating transactions to an insufficient-activity tier with no autonomous capacity. Short-history businesses have less than 12 months of history and account for 31.4% of the full later-period cohort. Established businesses have at least 12 months and account for 65.4%. The active evaluation includes 12,952 short-history and 26,978 established cases. These source counts sum to 39,930; they describe the forecasting evaluation population. [Source: RP-2026-04, routing method and Figure 4.1](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+The study routes businesses with fewer than 30 annual operating transactions to an insufficient-activity tier with no autonomous capacity. Short-history businesses have less than 12 months of history and account for 31.4% of the full later-period cohort. Established businesses have at least 12 months and account for 65.4%. The active evaluation includes 12,952 short-history and 26,978 established cases. These source counts sum to 39,930; they describe the forecasting evaluation population. [Source: RP-2026-04, routing method and Figure 4.1](/whitepapers/04-lending-capacity).
 
 <CapacityRoutingFigure />
 
@@ -44,13 +44,13 @@ $$
 +\frac{\kappa}{H_i+\kappa}\mu_{0,\mathrm{industry,province}}
 $$
 
-`H_i` is available history, `kappa` controls shrinkage, and the two means describe deseasonalized borrower activity and the comparable-group prior. More history increases the weight on the borrower's own observations. [Source: RP-2026-04, equation 4.1](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+`H_i` is available history, `kappa` controls shrinkage, and the two means describe deseasonalized borrower activity and the comparable-group prior. More history increases the weight on the borrower's own observations. [Source: RP-2026-04, equation 4.1](/whitepapers/04-lending-capacity).
 
 </div>
 
 ### Established histories retain both monthly and event timing
 
-The established route uses a monthly temporal fusion transformer with a 32-month input and 12-month forecast, paired with a six-layer causal timing head. The timing head predicts a Gaussian-smoothed distribution over 201 interarrival-day bins. Its amount objective uses a log transform and Huber loss so unusually large amounts do not dominate every update. [Source: RP-2026-04, forecasting architecture](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+The established route uses a monthly temporal fusion transformer with a 32-month input and 12-month forecast, paired with a six-layer causal timing head. The timing head predicts a Gaussian-smoothed distribution over 201 interarrival-day bins. Its amount objective uses a log transform and Huber loss so unusually large amounts do not dominate every update. [Source: RP-2026-04, forecasting architecture](/whitepapers/04-lending-capacity).
 
 <div className="lab-formula">
 
@@ -63,7 +63,7 @@ $$
 \left(\log(1+|a_{\mathrm{next}}|),\widehat a_{\log}\right)
 $$
 
-`q` is the smoothed target timing distribution and `p` is the predicted distribution. The second term compares predicted and observed transaction amounts on a log scale. `lambda_a` sets the relative weight of amount error. [Source: RP-2026-04, equation 4.1](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+`q` is the smoothed target timing distribution and `p` is the predicted distribution. The second term compares predicted and observed transaction amounts on a log scale. `lambda_a` sets the relative weight of amount error. [Source: RP-2026-04, equation 4.1](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -83,7 +83,7 @@ $$
 \frac{\sum_{b\in C_0}R_{b,m}}{\sum_{b\in C_0}R_{b,0}}
 $$
 
-`C_0` is the starting customer cohort and `R` is supported cohort revenue. GRR lies between zero and one for non-negative revenue; NRR can exceed one when existing customers expand. Both require a positive starting denominator. The metric appendix applies these definitions to monthly recurring revenue. [Source: RP-2026-04, equation 4.2 and retention metrics](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+`C_0` is the starting customer cohort and `R` is supported cohort revenue. GRR lies between zero and one for non-negative revenue; NRR can exceed one when existing customers expand. Both require a positive starting denominator. The metric appendix applies these definitions to monthly recurring revenue. [Source: RP-2026-04, equation 4.2 and retention metrics](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -98,7 +98,7 @@ $$
 \frac{S^{\mathrm{obs}}_{k,d}}{1-\mathrm{StockoutShare}_{k,d}}
 $$
 
-The expression scales observed sales by the share of the period with stock available. It requires a positive availability denominator and the stated censoring assumption; a fully unavailable item does not yield a finite estimate through this ratio. [Source: RP-2026-04, equation 4.2](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+The expression scales observed sales by the share of the period with stock available. It requires a positive availability denominator and the stated censoring assumption; a fully unavailable item does not yield a finite estimate through this ratio. [Source: RP-2026-04, equation 4.2](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -119,13 +119,13 @@ V_{\mathrm{realizable}}=\max\bigl(0,{}&0.85AR_{\mathrm{eligible}}+(1-h_0)I_{\mat
 \end{aligned}
 $$
 
-`h_0` is the inventory haircut. The 85% receivables factor and tax-priority deduction belong to the paper's scenario. `T_priority` represents supported overdue tax liabilities included under those assumptions. The formula does not determine the legal priority of a particular claim or set an institution's advance rate. [Source: RP-2026-04, equation 4.3 and collateral specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+`h_0` is the inventory haircut. The 85% receivables factor and tax-priority deduction belong to the paper's scenario. `T_priority` represents supported overdue tax liabilities included under those assumptions. The formula does not determine the legal priority of a particular claim or set an institution's advance rate. [Source: RP-2026-04, equation 4.3 and collateral specification](/whitepapers/04-lending-capacity).
 
 </div>
 
 The Canadian scenarios consider payroll source deductions and sales-tax obligations in their collateral treatment. Keep the relevant jurisdiction, claim and security position attached to any assessment that uses these deductions. The receivables and collateral metrics preserve both gross eligible value and adjusted realizable value, so the haircut remains interpretable.
 
-The paper connects these calculations to 92 cross-system attributes: 30 receivables, 30 payables, 20 inventory and 12 debt measurements. The [catalog paper](/whitepapers/06-financial-evidence-catalog) explains how those families fit into the 150 cross-system attributes used across the research. [Sources: RP-2026-04, scope](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit), [RP-2026-06, cross-system allocation](https://docs.google.com/document/d/1YaATnIJ6hhuJL9bWUxT3K--AgPF2_FtI/edit).
+The paper connects these calculations to 92 cross-system attributes: 30 receivables, 30 payables, 20 inventory and 12 debt measurements. The [catalog paper](/whitepapers/06-financial-evidence-catalog) explains how those families fit into the 150 cross-system attributes used across the research. [Sources: RP-2026-04, scope](/whitepapers/04-lending-capacity), [RP-2026-06, cross-system allocation](/whitepapers/06-financial-evidence-catalog).
 
 ## 5. Size the obligation under coverage and cash constraints
 
@@ -145,7 +145,7 @@ A^*={}&\max_{A\in[0,A_{\max}]} A\\
 \end{aligned}
 $$
 
-`A` is proposed principal; `psi` is its scheduled payment for the selected rate and term. `gamma_DSCR` is the required coverage ratio and `B_min` is the explicit cash floor. `Q_0.10` denotes the lower tenth-percentile estimate. Both constraints use the same proposed obligation. [Source: RP-2026-04, equation 4.4](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+`A` is proposed principal; `psi` is its scheduled payment for the selected rate and term. `gamma_DSCR` is the required coverage ratio and `B_min` is the explicit cash floor. `Q_0.10` denotes the lower tenth-percentile estimate. Both constraints use the same proposed obligation. [Source: RP-2026-04, equation 4.4](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -161,13 +161,13 @@ $$
 \end{aligned}
 $$
 
-Headroom measures additional payment capacity, in currency, under the specified requirement. The break-even decline identifies the first modeled revenue reduction that reaches or breaches the coverage threshold. It depends on the cost, payment and stress assumptions used in the scenario. [Source: RP-2026-04, equation 4.4](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+Headroom measures additional payment capacity, in currency, under the specified requirement. The break-even decline identifies the first modeled revenue reduction that reaches or breaches the coverage threshold. It depends on the cost, payment and stress assumptions used in the scenario. [Source: RP-2026-04, equation 4.4](/whitepapers/04-lending-capacity).
 
 </div>
 
 ## 6. Evaluation results
 
-The comparison separates history length from overall forecast error. The uniform monthly transformer records 34.8% error on short histories and 14.1% on established histories. This contrast supports matching forecasting complexity to evidence length. The selected supplier-stressed configuration records 20.1% and 12.3% respectively, with 14.8% weighted error. [Source: RP-2026-04, capacity benchmark table](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+The comparison separates history length from overall forecast error. The uniform monthly transformer records 34.8% error on short histories and 14.1% on established histories. This contrast supports matching forecasting complexity to evidence length. The selected supplier-stressed configuration records 20.1% and 12.3% respectively, with 14.8% weighted error. [Source: RP-2026-04, capacity benchmark table](/whitepapers/04-lending-capacity).
 
 WAPE divides total absolute forecast error by total absolute observed cash flow. Collateral MAPE averages percentage recovery errors over the evaluated collateral outcomes. DSCR breach rate counts assessed cases below the study's coverage requirement. These denominators differ, so the measures should remain separate.
 
@@ -178,13 +178,13 @@ WAPE divides total absolute forecast error by total absolute observed cash flow.
 | Event timing within one day | 79.6% | Next-event timing falls within one day of the observed event. |
 | Coverage of nominal 90% prediction intervals | 90.1% | Observations fall inside the forecast interval at approximately its stated nominal rate. |
 
-Source: [RP-2026-04, forecasting results](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit). Interval coverage, point-forecast error and debt-service outcomes answer different questions. None substitutes for the others.
+Source: [RP-2026-04, forecasting results](/whitepapers/04-lending-capacity). Interval coverage, point-forecast error and debt-service outcomes answer different questions. None substitutes for the others.
 
 ## 7. Complete metric specification
 
 The following 58 definitions preserve the paper's metric keys, scopes and units. `t_0` is the assessment time; `W` is the aligned observation window. `Div+(a,b)` means division with a supported, strictly positive denominator. Missing inputs or an invalid denominator do not become zero. Currency amounts use a consistent assessed currency and period. Sets remove duplicate records where the definition requires distinct members.
 
-Each formula links to [RP-2026-04](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit). [RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) supplies the supporting catalog definitions.
+Each formula links to [RP-2026-04](/whitepapers/04-lending-capacity). [RS-2026-05](/research-lab/resources/metric-taxonomy) supplies the supporting catalog definitions.
 
 ### Working capital
 
@@ -200,7 +200,7 @@ CurrentAssets(t_0) - CurrentLiabilities(t_0)
 
 The balance-sheet surplus or deficit of current assets over current liabilities at the same date.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -216,7 +216,7 @@ Div+( TradeAR(t_0) * |W|_days, CreditSales(W) )
 
 The collection-time equivalent of trade receivables relative to credit sales for the period.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -232,7 +232,7 @@ Div+( TradeAP(t_0) * |W|_days, CreditPurchases(W) )
 
 The payment-time equivalent of trade payables relative to credit purchases for the period.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -248,7 +248,7 @@ Div+( Inventory(t_0) * |W|_days, COGS(W) )
 
 The holding-time equivalent of inventory relative to the period's cost of goods sold.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -264,7 +264,7 @@ receivables_days + inventory_days - payables_days
 
 The length of the operating funding cycle across inventory holding, customer collections and supplier payment timing.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -280,7 +280,7 @@ Div+( sum_{b != current} cross_system.ar.aging.b.amount, AR_collectible_tot )
 
 The portion of collectible trade receivables whose contractual payment due dates have passed.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -296,7 +296,7 @@ Div+( AR_aging_91_120 + AR_aging_120_plus, AR_trade_tot )
 
 The portion of trade receivables more than 90 days past their payment due dates.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -312,7 +312,7 @@ Div+( sum_{b != current} cross_system.ap.aging.b.amount, AP_trade_tot )
 
 The portion of trade payables whose contractual payment due dates have passed.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -328,7 +328,7 @@ Div+( COGS(W), 0.5 * (Inventory_open + Inventory_close) )
 
 How many times the period's cost of goods sold represents the average inventory balance.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -346,7 +346,7 @@ sum_{f in F_interest_bearing} Principal_f(t_0)
 
 Outstanding principal of resolved interest-bearing obligations within the supported debt scope.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -362,7 +362,7 @@ total_debt - unrestricted_cash
 
 Debt remaining after offsetting eligible unrestricted cash at the same assessment date.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -378,7 +378,7 @@ Div+( total_debt, TotalAssets(t_0) )
 
 Interest-bearing debt relative to total assets; non-debt liabilities are not included as debt.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -394,7 +394,7 @@ Div+( total_debt, BookEquity(t_0) )  [strictly NULL when BookEquity <= 0]
 
 Interest-bearing debt relative to positive equity. Nonpositive equity does not produce a usable ratio.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -410,7 +410,7 @@ Div+( net_debt, EBITDA_TTM )
 
 Net debt relative to supported trailing-12-month EBITDA, indicating debt size against earnings capacity.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -426,7 +426,7 @@ Div+( UsedRevolvingBalance(t_0), CommittedRevolvingLimit(t_0) )
 
 The used portion of known committed revolving credit limits.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -442,7 +442,7 @@ Div+( PrincipalDue_365d(t_0), total_debt )
 
 The portion of total debt principal contractually due within the next 365 days.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -458,7 +458,7 @@ cross_system.debt.maturing_90d.observed_principal
 
 Principal contractually due within the next 90 days, including supported balloon payments.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -474,7 +474,7 @@ Scope and unit: business (count).
 
 The number of distinct observed active financing facilities after resolving duplicate facility identities.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -490,7 +490,7 @@ Scope and unit: business (count).
 
 Observed active facilities funded during the 90 days ending at the assessment time.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -506,7 +506,7 @@ Div+( total_debt, AnnualizedOperatingReceipts )
 
 Supported total debt relative to observed operating receipts over the trailing year.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -524,7 +524,7 @@ Div+( EligibleCashAvailable_DS(W), total_debt_service )
 
 Eligible cash available for debt service relative to existing and proposed contractual payments. A value of one represents coverage of the stated payments, not a lending approval.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -540,7 +540,7 @@ Div+( EligibleCashAvailable_DS(W) + LeasePayments(W), total_debt_service + Fixed
 
 Cash available against the explicitly defined set of fixed charges, including leases when applicable.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -556,7 +556,7 @@ Div+( operating_profit, InterestExpense(W) )
 
 Supported earnings before interest and tax relative to interest expense for the same period.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -572,7 +572,7 @@ sum_{f in F_existing} (ContractualPrincipal_f(W) + Interest_f(W) + MandatoryFees
 
 Contractual principal, interest and mandatory debt fees on existing obligations over the assessment window.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -588,7 +588,7 @@ AmortizationSchedulePayment(A_proposed, r_proposed, Term, W) + MandatoryFees_pro
 
 Contractual payments and mandatory debt fees associated with the exact financing terms being assessed.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -604,7 +604,7 @@ DeduplicatedUnion( existing_debt_service, proposed_debt_service )
 
 The combined, deduplicated contractual payments for existing and proposed obligations over the assessment window.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -620,7 +620,7 @@ EligibleCashAvailable_DS(W) - total_debt_service
 
 Cash left, or the shortfall, after existing and proposed contractual debt service.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -636,7 +636,7 @@ max( 0.0, (EligibleCashAvailable_DS(W) / gamma_DSCR_req) - total_debt_service )
 
 Additional debt-service room at the institution's required coverage threshold. It is an analytical capacity amount, not a credit limit or offer.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -652,7 +652,7 @@ Div+( observed_debt_service, operating_cash_inflows )
 
 Observed debt payments relative to operating cash receipts. This describes payment burden and does not replace contractual coverage analysis.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -668,7 +668,7 @@ Div+( observed_debt_service, total_outflows - internal_transfer_outflows )
 
 The portion of observed external cash outflows attributable to debt service.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -686,7 +686,7 @@ Div+( Exposure_assessed, V_collateral_supported )
 
 The assessed facility exposure relative to the supported value of its collateral.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -702,7 +702,7 @@ Div+( KnownPriorAndPariSecuredClaims + Exposure_assessed, V_collateral_supported
 
 All known secured claims, including the proposed exposure, relative to the same collateral value.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -718,7 +718,7 @@ Div+( V_collateral_realizable_post_haircut, SecuredExposure )
 
 Supported realizable collateral value after approved reductions relative to secured exposure.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -734,7 +734,7 @@ AR_trade - AR_90_plus - AR_related_party - AR_contra - ConcentrationExcess - Ope
 
 Receivables that meet the institution's stated borrowing-base eligibility and concentration rules.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -750,7 +750,7 @@ Scope and unit: business, person (ratio).
 
 The portion of gross eligible collateral value excluded when arriving at supported realizable value.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -768,7 +768,7 @@ sum_{o in EligibleOrders(W)} Subtotal_ex_Tax_pre_Discount_Refund(o)
 
 Eligible sales before discounts and refunds, excluding taxes, on the stated sales basis.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -784,7 +784,7 @@ gross_sales - Discounts(W) - CancelledOrderValue(W) - Refunds_ex_Tax(W)
 
 Eligible sales after discounts, cancellations and refunds, excluding taxes.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -800,7 +800,7 @@ Div+( net_sales, |CompletedNonCancelledOrders(W)| )
 
 Net eligible sales value per completed noncancelled order. This is an order measure, not a processor-payout measure.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -816,7 +816,7 @@ Div+( |{ b in Customers(W) : CompletedOrders_b(W) >= 2 }|, |Customers(W)| )
 
 The portion of purchasing customers who completed more than one purchase in the defined cohort.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -832,7 +832,7 @@ sum_{sub in ActiveContracts(t_0)} NormalizedMonthlyContractedValue(sub)
 
 Contracted recurring subscription revenue expressed on a monthly basis. It does not guarantee collection.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -848,7 +848,7 @@ Div+( sum_{b in Cohort_0} min(MRR_{b,t}, MRR_{b,0}), sum_{b in Cohort_0} MRR_{b,
 
 The portion of opening recurring revenue retained after churn and contraction, without counting expansion.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -864,7 +864,7 @@ Div+( sum_{b in Cohort_0} MRR_{b,t}, sum_{b in Cohort_0} MRR_{b,0} )  [includes 
 
 Recurring revenue retained from the opening customer cohort after churn, contraction and expansion.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -880,7 +880,7 @@ Div+( sum_{(sale_p, bank_b) in Matched} Amount_p * (t_b - t_capture_p), sum_p Am
 
 The amount-weighted elapsed time between captured sales and their matched bank settlements.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -898,7 +898,7 @@ Div+( payroll_outflows, verified_revenue )
 
 Payroll cash costs, including supported employer costs, relative to verified revenue.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -914,7 +914,7 @@ Div+( payroll_outflows(W) - payroll_outflows(W - 365d), payroll_outflows(W - 365
 
 The relative change in payroll cost against the comparable prior-year period.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -930,7 +930,7 @@ Div+( sum_{sku, d} I(SellableQty_{sku,d} == 0), TotalEligibleItemDays(W) )
 
 The portion of observed eligible item-days when sellable inventory was out of stock.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -946,7 +946,7 @@ Div+( |{ o in FulfilledOrders : t_ship(o) <= t_promised(o) }|, |FulfilledOrders(
 
 The portion of eligible fulfilled orders completed by their promised dates.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -962,7 +962,7 @@ Div+( sum_{bill_k} Amt_k * max(0, t_paid_k - t_due_k), sum_{bill_k} Amt_k )
 
 The amount-weighted lateness of settled supplier bills against their contractual due dates, with early payments treated as zero delay.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -978,7 +978,7 @@ Div+( O_op(0..90d) - O_op(91..180d), O_op(91..180d) )
 
 The relative change in operating cash payments against the preceding 90 days.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -996,7 +996,7 @@ sum_{auth in CRA_RQ_Prov} SupportedAssessedUnpaidTax(auth, t_0)
 
 Supported outstanding assessed tax obligations at the assessment date, distinguished from estimates.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1012,7 +1012,7 @@ sum_{auth : t_due < t_0} SupportedAssessedUnpaidTax(auth, t_0)
 
 Supported assessed tax obligations that remain unpaid after their due dates.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1028,7 +1028,7 @@ Div+( AllocatedTaxPayments(W), AssessedTaxesDue(W) )
 
 Due assessed taxes supported as covered by allocated payments for the same period.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1044,7 +1044,7 @@ Div+( |SupportedRequiredTaxFilings(W)|, |KnownRequiredTaxFilings(W)| )
 
 The portion of known required filings supported by filing evidence. This is evidence coverage, not a compliance conclusion.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1062,7 +1062,7 @@ min_{w in 1..H_forecast} ModeledClosingCashBalance(w)
 
 The lowest modeled closing cash balance within the specified forecast horizon.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1078,7 +1078,7 @@ Div+( CashAvailable_UnderStressScenario, TotalDebtService_UnderStressScenario )
 
 Debt-service coverage under the stated stress scenario and its existing and proposed payment assumptions.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1094,7 +1094,7 @@ VerifiedNetIncome_pers_stress - EssentialSpend_stress - Housing_mo - PersonalDeb
 
 Consumer income remaining after essential, housing and debt outgoings under the stated stress scenario.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1110,7 +1110,7 @@ max( 0.0, ExplicitRequiredLiquidityFloor - projected_minimum_cash )
 
 The modeled cash deficit against the explicitly required liquidity floor, with no deficit represented as zero.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
@@ -1126,13 +1126,13 @@ min { delta in [0, 1] : DSCR_modeled( Rev_0 * (1 - delta) ) <= gamma_capacity_th
 
 The modeled reduction in revenue at which the specified capacity threshold is first breached.
 
-[Source: RP-2026-04, metric specification](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit).
+[Source: RP-2026-04, metric specification](/whitepapers/04-lending-capacity).
 
 </div>
 
 ## Supporting sources
 
-- [RP-2026-04 - supporting paper](https://docs.google.com/document/d/10jR0-_cSZNQXoIOqH22PdtOFVbymql_y/edit): equations, definitions and reported comparisons.
-- [RS-2026-05 - metric definitions workbook](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit): metric keys, scopes and formula catalog.
+- [RP-2026-04 - supporting paper](/whitepapers/04-lending-capacity): equations, definitions and reported comparisons.
+- [RS-2026-05 - metric definitions workbook](/research-lab/resources/metric-taxonomy): metric keys, scopes and formula catalog.
 - [Research Lab lending capacity](/research-lab/lending-capacity): introductory explanation of the capacity assessment.
 - [Financial evidence catalog](/whitepapers/06-financial-evidence-catalog): how the 58 metrics fit into the complete research catalog.

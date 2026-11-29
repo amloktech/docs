@@ -9,21 +9,21 @@ import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 AMLOK's transaction research starts with what each financial event represents. You need that meaning before using a transaction to assess a business. A deposit might be a customer payment, a loan advance, an internal transfer or a processor payout. Counting every deposit as revenue would give you the wrong picture.
 
-[Research paper RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit) studies that first step. It combines bilingual transaction classification, grouping of records from the same payment event, and reconciliation across connected systems. Its purpose is to produce financial measures whose meaning you can trace back to evidence. The comparisons below report classification and reconciliation results against the study's reference labels.
+[Research paper RP-2026-01](/whitepapers/01-transaction-reconciliation) studies that first step. It combines bilingual transaction classification, grouping of records from the same payment event, and reconciliation across connected systems. Its purpose is to produce financial measures whose meaning you can trace back to evidence. The comparisons below report classification and reconciliation results against the study's reference labels.
 
 ## Classify the economic event
 
-The hierarchical **Transaction Encoder (TE-327)** classifies transaction descriptions through 14 broad groups, 45 groups across the declared hierarchy and 327 leaf categories. A classification moves from a broad meaning to a more specific one. The hierarchy helps preserve useful information when the final category is uncertain. [Source: RP-2026-01, classification method](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+The hierarchical **Transaction Encoder (TE-327)** classifies transaction descriptions through 14 broad groups, 45 groups across the declared hierarchy and 327 leaf categories. A classification moves from a broad meaning to a more specific one. The hierarchy helps preserve useful information when the final category is uncertain. [Source: RP-2026-01, classification method](/whitepapers/01-transaction-reconciliation).
 
 For example, evidence may support a payroll classification without identifying a more specific payroll subtype. The method uses the relevant unspecified category in that case. If even the broad category is uncertain, it uses `unknown.unclassified`. Missing classification does not become zero activity.
 
-The paper's transaction-encoder training method uses English and French descriptions and supervisory information from accounting records. Its teacher model produces training targets offline. The classification task evaluates the meaning of individual transactions; the revenue-reconciliation task evaluates connected financial events. [Source: RP-2026-01, training method](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit). Read [datasets and scope](/research-lab/datasets) for the study populations.
+The paper's transaction-encoder training method uses English and French descriptions and supervisory information from accounting records. Its teacher model produces training targets offline. The classification task evaluates the meaning of individual transactions; the revenue-reconciliation task evaluates connected financial events. [Source: RP-2026-01, training method](/whitepapers/01-transaction-reconciliation). Read [datasets and scope](/research-lab/datasets) for the study populations.
 
 ## Count failures once
 
 A returned payment can produce several rows: an attempted principal payment, a reversal and a bank fee. You want one failed-payment event, with the principal amount distinguished from its fee.
 
-The paper uses a matching mechanism to connect those related rows within a business-day window. Its non-sufficient-funds (NSF) event count counts the resulting failure groups. Its returned-payment amount sums distinct returned principals. This prevents a fee from becoming another failed payment or inflating the principal that failed. [Source: RP-2026-01, payment-event matching](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+The paper uses a matching mechanism to connect those related rows within a business-day window. Its non-sufficient-funds (NSF) event count counts the resulting failure groups. Its returned-payment amount sums distinct returned principals. This prevents a fee from becoming another failed payment or inflating the principal that failed. [Source: RP-2026-01, payment-event matching](/whitepapers/01-transaction-reconciliation).
 
 ## Reconcile the path to cash
 
@@ -38,7 +38,7 @@ flowchart LR
   B --> J[Accounting journal]
 ```
 
-Processor fees, refunds, reserves and settlement timing can explain differences between gross sales and the eventual deposit. The method accounts for these differences before matching records. A missing link remains missing evidence. It does not automatically mean fraud or a reconciliation failure across every transaction. [Source: RP-2026-01, five-hop reconciliation](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+Processor fees, refunds, reserves and settlement timing can explain differences between gross sales and the eventual deposit. The method accounts for these differences before matching records. A missing link remains missing evidence. It does not automatically mean fraud or a reconciliation failure across every transaction. [Source: RP-2026-01, five-hop reconciliation](/whitepapers/01-transaction-reconciliation).
 
 <div className="lab-formula">
 
@@ -48,7 +48,7 @@ $$
 \mathrm{NCF}_{\mathrm{op}}(W)=I_{\mathrm{op}}(W)-O_{\mathrm{op}}(W)
 $$
 
-`W` is the observation window. `I_op` and `O_op` are classified operating inflows and outflows within that window. Financing proceeds and internal transfers require their own treatment before you interpret this measure as operating performance. [Source: RP-2026-01, `operating_net_cash_flow`](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+`W` is the observation window. `I_op` and `O_op` are classified operating inflows and outflows within that window. Financing proceeds and internal transfers require their own treatment before you interpret this measure as operating performance. [Source: RP-2026-01, `operating_net_cash_flow`](/whitepapers/01-transaction-reconciliation).
 
 </div>
 
@@ -60,13 +60,13 @@ $$
 R(W)=\frac{V_{\mathrm{matched}}(W)}{V_{\mathrm{eligible}}(W)}
 $$
 
-`V_matched` is the value supported by cross-evidence matching. `V_eligible` is the value eligible for that comparison under the same scope. An absent or non-positive denominator produces an undefined measure, not a zero that implies poor reconciliation. [Source: RP-2026-05, `reconciled_value_share`](https://docs.google.com/document/d/1XaYoIqs9-8hdTk4ymuhlz860Dk46MUon/edit).
+`V_matched` is the value supported by cross-evidence matching. `V_eligible` is the value eligible for that comparison under the same scope. An absent or non-positive denominator produces an undefined measure, not a zero that implies poor reconciliation. [Source: RP-2026-05, `reconciled_value_share`](/whitepapers/05-monitoring-investigation).
 
 </div>
 
 ## What the study reports
 
-The paper reports a comparison on 125,000 study-labeled bilingual transactions from a later evaluation period than the training data. TE-327 with reconciliation reports 0.964 F1 for broad categories, 0.891 F1 across 327 leaf categories and 0.884 leaf F1 for Quebec French descriptions. F1 balances precision and recall; these figures are not the percentage of all future transactions guaranteed to be correct. [Source: RP-2026-01, benchmark table and Figure 1.1 caption](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+The paper reports a comparison on 125,000 study-labeled bilingual transactions from a later evaluation period than the training data. TE-327 with reconciliation reports 0.964 F1 for broad categories, 0.891 F1 across 327 leaf categories and 0.884 leaf F1 for Quebec French descriptions. F1 balances precision and recall; these figures are not the percentage of all future transactions guaranteed to be correct. [Source: RP-2026-01, benchmark table and Figure 1.1 caption](/whitepapers/01-transaction-reconciliation).
 
 <LabChart chart="reconciliation" />
 
@@ -91,22 +91,22 @@ The table preserves the source numeric values. Fractions use a 0-1 scale (for ex
 **Measure definitions**
 
 - **327-category F1:** Balances precision and recall across the leaf transaction categories. Higher is better.
-  Source: [RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), Reported benchmark table, column `L3 (327-Cat) F1`.
+  Source: [RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation), Reported benchmark table, column `L3 (327-Cat) F1`.
 - **Quebec French category F1:** Reported category F1 for the Quebec French subgroup. Its separate subgroup count is not supplied. Higher is better.
-  Source: [RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), Reported benchmark table, column `QC French L3 F1`.
+  Source: [RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation), Reported benchmark table, column `QC French L3 F1`.
 - **Insufficient-funds event F1:** Reported F1 for grouping an insufficient-funds payment, its reversal, and associated fee into one failure event. The source does not supply a separate event count for this metric. Higher is better.
-  Source: [RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), Reported benchmark table, column `NSF Dedup F1`.
+  Source: [RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation), Reported benchmark table, column `NSF Dedup F1`.
 - **Revenue reconstruction error:** Mean absolute percentage error for reconstructed revenue on the source-described honest-SMB subset. Its separate business count is not supplied. Lower is better.
-  Source: [RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit), Reported benchmark table, column `Rev MAPE`.
+  Source: [RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation), Reported benchmark table, column `Rev MAPE`.
 
 **Sources**
 
-- [RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+- [RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation).
 
 </Visibility>
 {/* END LAB CHART DATA reconciliation */}
 
-The selected pipeline also reports 0.988 F1 for grouping NSF records into events and 1.9% mean absolute percentage error against reference revenue on the paper's honest-business subset within the study. Those measures evaluate different tasks and populations. You should not combine them into one accuracy score. The reported baselines are the study's implementations and proxies, not independently audited measurements of competing services. [Source: RP-2026-01, benchmark table](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit).
+The selected pipeline also reports 0.988 F1 for grouping NSF records into events and 1.9% mean absolute percentage error against reference revenue on the paper's honest-business subset within the study. Those measures evaluate different tasks and populations. You should not combine them into one accuracy score. The reported baselines are the study's implementations and proxies, not independently audited measurements of competing services. [Source: RP-2026-01, benchmark table](/whitepapers/01-transaction-reconciliation).
 
 ## How to use the findings
 
@@ -114,4 +114,4 @@ Use this research to understand why financial assessment needs classified events
 
 The paper also reports fast attribute calculation, but its timing does not establish an AMLOK synchronization interval or service commitment. Consult [benchmark interpretation](/research-lab/benchmarks) and [study methods](/research-lab/reproducibility) for the meaning and scope of performance measures.
 
-The [catalog](/research-lab/catalog) explains how this work contributes 79 metrics and the windowed attribute framework, as listed in [RP-2026-01](https://docs.google.com/document/d/1Js2Ho2JKC33DiABbjt6r02MKyEv56FCt/edit). [Research supplement RS-2026-05](https://docs.google.com/spreadsheets/d/1zxBN_Ae7gAlJ53QScvvHWh4tvXkIyYxP/edit) provides the metric formulas and category keys. Google Drive access may require permission.
+The [catalog](/research-lab/catalog) explains how this work contributes 79 metrics and the windowed attribute framework, as listed in [RP-2026-01](/whitepapers/01-transaction-reconciliation). [Research supplement RS-2026-05](/research-lab/resources/metric-taxonomy) provides the metric formulas and category keys.
