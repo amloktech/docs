@@ -28,6 +28,14 @@
 - Bold for UI elements: Click **Settings**
 - Code formatting for file names, commands, paths, and code references
 
+## Publication boundaries
+
+- Keep authoring commentary, record-construction details, draft decisions and incomplete work in local private project records. Published pages describe the completed study and its findings in the project's intended voice.
+- Read `implementation/research-cohort-evaluations/publication-review-2026-11-29/project-context.md` when available before changing the Research or Whitepaper presentation. Keep that local context and detailed case records untracked.
+- Preserve mathematical assumptions, statistical limits, adverse findings, synthetic API examples and Sandbox behavior. These describe the documented methods or product, not the authoring process.
+- Run `python3 scripts/check-publication-boundaries.py` before publication. It also runs through Mintlify validation and GitHub CI. Update page generators with their rendered pages so regeneration preserves the editorial boundary.
+- `.mintignore` excludes website content; it does not make tracked files private in the public Git repository. Do not commit the protected evaluation records or link public pages to local implementation artifacts.
+
 ## Integration status
 
 - Maintain availability, beta labels, and documented markets in `data/integration-status.json`.
