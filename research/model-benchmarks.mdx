@@ -10,6 +10,8 @@ import { InvestigationComparisonFigure } from "/snippets/whitepapers-methods-fig
 
 **What does AMLOK add to a financial assessment?** Start with the same financial task and compare the results side by side. AMLOK is the financial-analysis system: it combines evidence processing, specialized models, calculations, and assessment controls. Claude, GPT, Gemini, DeepSeek, and a study-defined 72B open-weight comparator are backbones evaluated within the investigation study.
 
+These comparisons form part of AMLOK's **August 2025 - November 2026 research program**. Each result retains its own evaluated configuration, historical population, and outcome definition.
+
 The clearest example is **600 financial investigation cases**. With Gemini 3.1 Pro, the reported case F1 rises from **81.5% for the model-only assessment to 86.8% with AMLOK**, while false-positive flags fall from **1.14 to 0.42 per case**. The charts below show the same comparison for all five backbones. [Source: RP-2026-05, case benchmark](/whitepapers/05-monitoring-investigation).
 
 ## AMLOK with frontier and open models
@@ -51,8 +53,8 @@ Credit ranking, transaction classification, and forecasting have different outco
 
 | Financial task | Comparison method | AMLOK result | Difference and meaning |
 | --- | --- | --- | --- |
-| [Rank credit defaults](/research/resources/credit-results) | Llama-3.3-70B ledger QLoRA: **0.714 AUROC** | GAM-24 reference scorecard: **0.876 AUROC** | **+0.162 AUROC points**; descriptive ranking gap between these configurations |
-| [Rank credit defaults](/research/resources/credit-results) | TabPFN-v2Sub + GBDT ensemble: **0.819 AUROC** | GAM-24 reference scorecard: **0.876 AUROC** | **+0.057 AUROC points** descriptive gap against the reported tabular-model ensemble |
+| [Rank credit defaults](/research/resources/credit-results) | Llama-3.3-70B ledger QLoRA: **0.714 AUROC** | GAM-24 credit scorecard: **0.876 AUROC** | **+0.162 AUROC points**; descriptive ranking gap between these configurations |
+| [Rank credit defaults](/research/resources/credit-results) | TabPFN-v2Sub + GBDT ensemble: **0.819 AUROC** | GAM-24 credit scorecard: **0.876 AUROC** | **+0.057 AUROC points** descriptive gap against the reported tabular-model ensemble |
 | [Classify transaction meaning](/whitepapers/01-transaction-reconciliation) | Flat ModernBERT-395M: **0.834 leaf F1** | TE-327 + reconciliation: **0.891 leaf F1** | **+0.057 F1 points** across the 327 transaction categories |
 | [Forecast net cash flow](/whitepapers/04-lending-capacity) | Industry XGBoost: **19.8% case-weighted subgroup WAPE** | Supplier-stressed configuration: **14.8% case-weighted subgroup WAPE** | **5.0 pp less error**, approximately **25.3% lower relative error** |
 
@@ -62,7 +64,7 @@ Credit ranking, transaction classification, and forecasting have different outco
 
 ### Credit ranking across all eight configurations
 
-The first five rows are reported comparison methods; CRA-Business and CRA-Network are architecture-study configurations. The final row is the current GAM-24 reference scorecard on supplied health scores. The differences are descriptive comparisons across the named configurations, not isolated effects of transformer training. The ledger-tuned Llama result belongs to the credit study; it is not the investigation result above. Higher AUROC is better.
+The first five rows are reported comparison methods; CRA-Business and CRA-Network are architecture-study configurations. The final row is the GAM-24 credit scorecard evaluated on 24 supplied dimension-health scores. The differences are descriptive comparisons across the named configurations, not isolated effects of transformer training. The ledger-tuned Llama result belongs to the credit study; it is not the investigation result above. Higher AUROC is better.
 
 <PaperBars
   title="Credit configuration comparison"
@@ -75,7 +77,7 @@ The first five rows are reported comparison methods; CRA-Business and CRA-Networ
     {label: "TabPFN-v2Sub + GBDT ensemble", values: {score: 0.819}},
     {label: "AMLOK CRA-Business", values: {score: 0.854}},
     {label: "AMLOK CRA-Network", values: {score: 0.866}},
-    {label: "AMLOK GAM-24 reference scorecard", values: {score: 0.876}}
+    {label: "AMLOK GAM-24 credit scorecard", values: {score: 0.876}}
   ]}
   series={[{key: "score", label: "Credit AUROC"}]}
   decimals={3}
@@ -105,6 +107,8 @@ All rows use the same 125,000-transaction classification benchmark. The zero-sho
   max={1}
   sources={[{label: "RP-2026-01", url: "/whitepapers/01-transaction-reconciliation", detail: "section 6 and Figure 1.1"}]}
 />
+
+The [credit validation results](/research/resources/credit-validation) report borrower-cluster confidence intervals, seven regional groups, six lender segments, and the complete pre-funding fraud confusion matrix for the corresponding Cohort C populations.
 
 ## Financial dimensions
 

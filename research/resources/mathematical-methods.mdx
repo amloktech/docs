@@ -174,7 +174,7 @@ Source: [RP-2026-01](/whitepapers/01-transaction-reconciliation).
 
 {/* BEGIN MATH CONTEXT 2.5 before */}
 
-The architecture study groups declared risk-oriented features into 24 dimensions and allows ten selected pairwise interactions. Each evaluation fixes its feature map, training reference values, spline knots, and interaction-pair list before fitting. The separate reference scorecard in [Whitepaper 02](/whitepapers/02-financial-event-credit#reference-scorecard-configuration) has an empty interaction set and a different, explicit input mapping.
+The architecture study groups declared risk-oriented features into 24 dimensions and allows ten selected pairwise interactions. Each evaluation fixes its feature map, training reference values, spline knots, and interaction-pair list before fitting. The separate credit scorecard in [Whitepaper 02](/whitepapers/02-financial-event-credit#credit-scorecard-configuration) has an empty interaction set and a different, explicit input mapping.
 
 For each supported numeric feature `x_k`, use a declared direction `a_k` of +1 or -1 and a positive scale `s_k`: `u_k=clip((a_k*x_k-mu_k)/s_k, l_k, h_k)`. Reference values, scales, and clipping bounds are fitted on training data and frozen for evaluation. Incremental windows must be disjoint. A residualization that mixes features can change monotonicity; it is not implicit in this transform. Missing inputs need a declared supported route, not a fabricated neutral score. Direction constraints apply to these specified financial features; they do not imply causality for the underlying transactions.
 
@@ -245,7 +245,7 @@ Q_{0.10}^{\mathrm{stressed}}(\operatorname{NCF}_m^{\mathrm{op}})
 \end{aligned}
 $$
 
-`sigma_sub` lies in `[0,1]`; `tau_switch` is a non-negative switching time in months, and vendor PD lies in `[0,1]`. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. Use a supported non-negative upper vulnerability estimate. The revised operation haircuts only positive surplus: at vulnerability 1, a forecast of 100 becomes 52.20, zero stays zero, and -100 stays -100. Increasing vulnerability cannot improve any of these forecasts. This operation does not estimate additional losses in an existing deficit; a separate downside model is required for that question. Missing inputs do not imply zero vulnerability.
+`sigma_sub` lies in `[0,1]`; `tau_switch` is a non-negative switching time in months, and vendor PD lies in `[0,1]`. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. Use a supported non-negative upper vulnerability estimate. The stress adjustment haircuts only positive surplus: at vulnerability 1, a forecast of 100 becomes 52.20, zero stays zero, and -100 stays -100. Increasing vulnerability cannot improve any of these forecasts. This operation does not estimate additional losses in an existing deficit; a separate downside model is required for that question. Missing inputs do not imply zero vulnerability.
 
 Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability), equation 3B.3.
 

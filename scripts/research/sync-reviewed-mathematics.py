@@ -60,9 +60,9 @@ def with_context(key, paper, block):
     # Directional references in the papers may point outside the copied excerpt.
     # Preserve the equations while linking the missing surrounding material.
     references = {
-        '2.5': ('The reference scorecard above',
-                'The separate reference scorecard in [Whitepaper 02]'
-                '(/whitepapers/02-financial-event-credit#reference-scorecard-configuration)'),
+        '2.5': ('The credit scorecard above',
+                'The separate credit scorecard in [Whitepaper 02]'
+                '(/whitepapers/02-financial-event-credit#credit-scorecard-configuration)'),
         '8.1': ('The rounded percentages below',
                 'The rounded recomputation percentages in [Whitepaper 08]'
                 '(/whitepapers/08-borrower-state-agents#persistent-borrower-state)'),

@@ -1,6 +1,6 @@
 ---
 title: "Credit models and explanations"
-description: "Compare the GAM-24 reference scorecard with historical credit-model results, and inspect its calibration and policy scenario."
+description: "Compare the GAM-24 credit scorecard with the study's other credit configurations, and inspect its calibration and policy scenario."
 sidebarTitle: "Credit models"
 keywords: ["AMLOK research", "Financial Event Transformer", "GAM-24", "credit risk", "calibration", "guarantor"]
 ---
@@ -9,13 +9,13 @@ import { LabChart } from '/snippets/research-lab-charts.jsx';
 
 AMLOK's credit research studies financial histories and explanations together. You want an assessment to recognize changes in financial behavior and explain why they matter. A few monthly averages can hide deterioration, while a complex model can make its reasoning difficult to inspect.
 
-The **FET-Dual architecture study** describes a Financial Event Transformer for business and guarantor histories followed by an additive model with selected interactions. The **GAM-24 reference scorecard** evaluates a fixed mapping from 24 supplied health scores to default probability. These are separate configurations. The current result `gam24-reference-2026-11-29` starts at the health scores and has no interactions; it does not evaluate upstream representation learning.
+The August 2025 - November 2026 research program evaluates distinct credit configurations. The **FET-Dual architecture study** describes a Financial Event Transformer for business and guarantor histories followed by an additive model with selected interactions. The **GAM-24 credit scorecard** evaluates a fixed mapping from 24 supplied health scores to default probability. Its evaluation starts at those health scores, with no interaction terms; upstream representation learning belongs to the separate architecture study.
 
 ## Read the comparison
 
-The credit question is how well scores rank deals that default within twelve months above those that do not. The current reference result contains **40,508 non-fraud Cohort C assessments** and **2,558 defaults**. Its AUROC is **0.876**. The historical comparison reports **0.721** for the bureau logistic baseline and **0.819** for the TabPFN-v2Sub + GBDT ensemble. The corresponding numerical differences are **0.155** and **0.057 AUROC points** at displayed precision.
+The credit question is how well scores rank deals that default within twelve months above those that do not. The GAM-24 credit scorecard evaluation contains **40,508 non-fraud Cohort C assessments** and **2,558 defaults**. Its AUROC is **0.876**. The configuration comparison reports **0.721** for the bureau logistic baseline and **0.819** for the TabPFN-v2Sub + GBDT ensemble. The corresponding numerical differences are **0.155** and **0.057 AUROC points** at displayed precision.
 
-Those differences compare the identified configurations; they are not accuracy percentages or isolated estimates of a transformer effect. The [credit supplement](/research/resources/credit-results) separates current reference metrics from historical model context and defines each current calculation.
+Those differences compare the identified configurations; they are not accuracy percentages or isolated estimates of a transformer effect. The [credit supplement](/research/resources/credit-results) defines the scorecard metrics and the separately evaluated comparison configurations.
 
 <LabChart chart="credit-models" />
 
@@ -24,9 +24,9 @@ Those differences compare the identified configurations; they are not accuracy p
 
 **Chart data: Credit ranking by evaluated configuration**
 
-Seven reported comparison configurations and the current GAM-24 reference scorecard. The scorecard result has its own calculation version; differences are descriptive comparisons.
+Seven reported comparison configurations and the GAM-24 credit scorecard. Each result identifies its evaluated configuration; differences are descriptive comparisons.
 
-**Evidence:** Configuration-specific credit ranking results. **Evaluation conditions:** Cohort C credit scope: 40,508 non-fraud assessments and 2,558 twelve-month defaults. The current GAM-24 reference uses 24 supplied health scores and no interaction terms. Architecture comparisons retain their separately reported configurations. Monetary policy outcomes are shown separately under the unit-exposure policy scenario in the credit supplement.
+**Evidence:** Configuration-specific credit ranking results. **Evaluation conditions:** Cohort C credit scope: 40,508 non-fraud assessments and 2,558 twelve-month defaults. The GAM-24 credit scorecard uses 24 supplied dimension-health scores and no interaction terms. Architecture comparisons retain their separately reported configurations. Monetary policy outcomes are shown separately under the unit-exposure policy scenario in the credit supplement.
 
 The table preserves the source numeric values. Scores are not percentages or accuracy rates. Each measure appears in a separate graphic. This table includes all reported measures and comparison rows.
 
@@ -39,12 +39,12 @@ The table preserves the source numeric values. Scores are not percentages or acc
 | TabPFN-v2Sub + GBDT ensemble | Reported comparisons | 0.819 |
 | CRA-Business architecture comparison | Reported comparisons | 0.854 |
 | CRA-Network architecture comparison | Reported comparisons | 0.866 |
-| AMLOK GAM-24 reference scorecard | Current reference | 0.876002 |
+| AMLOK GAM-24 credit scorecard | Credit scorecard | 0.876002 |
 
 **Measure definitions**
 
 - **Credit AUROC:** Pairwise default-ranking AUROC; tied positive-negative scores receive half credit. Higher is better.
-  Source: [RS-2026-03](/research/resources/credit-results), Credit benchmarks and current reference scorecard, AUROC.
+  Source: [RS-2026-03](/research/resources/credit-results), Credit benchmarks and GAM-24 credit scorecard, AUROC.
 
 **Sources**
 
@@ -78,11 +78,11 @@ $$
 
 ## Make model contributions inspectable
 
-The reference scorecard uses `psi_d=5.5-0.11*S_d`, where each supplied health input `S_d` ranges from zero to 100. It adds the 24 weighted contributions to intercept -3.926229 and applies a sigmoid. [Every fixed weight](/research/resources/credit-results#reference-scorecard-weights) is listed in the supplement.
+The GAM-24 credit scorecard uses `psi_d=5.5-0.11*S_d`, where each supplied health input `S_d` ranges from zero to 100. It adds the 24 weighted contributions to intercept -3.926229 and applies a sigmoid. [Every fixed weight](/research/resources/credit-results#credit-scorecard-weights) is listed in the supplement.
 
 <div className="lab-formula">
 
-**Reference scorecard mapping**
+**GAM-24 credit scorecard mapping**
 
 $$
 \widehat p=\sigma\!\left(-3.926229+\sum_{d=1}^{24}w_d(5.5-0.11S_d)\right),\qquad w_d\ge0.
@@ -92,17 +92,19 @@ Increasing a supported health input cannot increase this scorecard's PD, with ot
 
 </div>
 
-The broader architecture study allows constrained interactions. Its [formal constraints](/whitepapers/02-financial-event-credit#constrained-additive-architecture) require declared feature directions, non-negative weights, coordinatewise monotone lattice functions and constant centering. That interaction model is separate from the reference mapping above.
+The broader architecture study allows constrained interactions. Its [formal constraints](/whitepapers/02-financial-event-credit#constrained-additive-architecture) require declared feature directions, non-negative weights, coordinatewise monotone lattice functions and constant centering. That interaction model is separate from the scorecard mapping above.
 
-## Current discrimination and calibration
+<span id="current-discrimination-and-calibration" />
 
-All current metrics use the same reference probabilities and labels. AUROC handles tied scores with half credit. KS uses complete tied-score groups. Average precision and trapezoidal PR area are named separately; their integration rules differ. Calibration is reported under both ten equal-count and ten equal-width bins.
+## Discrimination and calibration
+
+All scorecard metrics use the same predicted probabilities and labels. AUROC handles tied scores with half credit. KS uses complete tied-score groups. Average precision and trapezoidal PR area are named separately; their integration rules differ. Calibration is reported under both ten equal-count and ten equal-width bins.
 
 {/* BEGIN CANONICAL CREDIT METRICS */}
 
-<div className="lab-reference-table" style={{"--lab-col-1": "\"Measure\"", "--lab-col-2": "\"Reference scorecard\""}}>
+<div className="lab-reference-table" style={{"--lab-col-1": "\"Measure\"", "--lab-col-2": "\"GAM-24 credit scorecard\""}}>
 
-| Measure | Reference scorecard |
+| Measure | GAM-24 credit scorecard |
 | --- | ---: |
 | AUROC | 0.876002 |
 | KS separation | 0.589539 |
@@ -120,7 +122,7 @@ Inspect all [calibration deciles](/research/resources/credit-results#calibration
 
 ## Interpret a policy scenario separately
 
-The unit-exposure scenario gives each non-fraud deal one exposure unit. Default loss is that record's predicted LGD times one; non-default loss is zero, with no discounting or additional costs. Sort by reference PD and assessment identifier. The 70% target uses `floor(0.70*N)` accepted cases; the 4.5% curve chooses the largest prefix meeting the scenario loss constraint using outcome labels retrospectively.
+The unit-exposure scenario gives each non-fraud deal one exposure unit. Default loss is that record's predicted LGD times one; non-default loss is zero, with no discounting or additional costs. Sort by predicted PD and assessment identifier. The 70% target uses `floor(0.70*N)` accepted cases; the 4.5% curve chooses the largest prefix meeting the scenario loss constraint using outcome labels retrospectively.
 
 {/* BEGIN CANONICAL CREDIT POLICY */}
 
