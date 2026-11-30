@@ -1,0 +1,103 @@
+---
+title: "Credit validation by borrower and lending segment"
+sidebarTitle: "Credit validation"
+description: "Examine borrower-cluster uncertainty, regional and lender-segment credit results, and fraud review counts from the August 2025 - November 2026 research program."
+keywords: ["credit validation", "borrower bootstrap", "credit calibration", "fraud review"]
+mode: "wide"
+---
+
+The November 2026 GAM-24 credit evaluation completes the credit-scorecard analysis within AMLOK's [August 2025 - November 2026 research program](/research/index#research-timeline). It contains **40,508 credit assessments**, **28,732 distinct borrower identifiers**, and **2,558 twelve-month defaults**. This page reports uncertainty and regional and lender-segment results for the same fixed predictions used in the [credit supplement](/research/resources/credit-results).
+
+The evaluated mapping takes 24 supplied dimension-health scores as inputs. The [credit whitepaper](/whitepapers/02-financial-event-credit#credit-scorecard-configuration) specifies that mapping. Every result below concerns that scorecard and study population; the model, scores, labels, and eligibility remain fixed throughout the analysis.
+
+## Population and resampling
+
+The credit population excludes the 742 confirmed-fraud assessments from the 41,250-assessment Cohort C. Of the 28,732 borrower identifiers in the credit population, 16,956 have one assessment and 11,776 have two. Metrics weight assessments equally. The resampling unit is the borrower: each draw retains all eligible assessments for each sampled borrower, including repeated draws of that borrower.
+
+The analysis uses **2,000 borrower-cluster bootstrap replicates** per panel. Intervals are the 2.5th and 97.5th percentiles with linear interpolation. All 2,000 replicates have both outcome classes in every displayed panel. The base random seed is 20261129; successive regional and lender panels use successive seeds in the table order.
+
+These are pointwise intervals conditional on the study cohort and its borrower-cluster sampling assumption. The analysis holds fitted predictions fixed, so the intervals describe evaluation-sample variability. They do not include model-training uncertainty or institution-level sampling uncertainty. Regional and lender panels are separate descriptive views, with no simultaneous-coverage or between-group significance claim. Borrowers can contribute assessments to more than one panel, so subgroup borrower counts are not additive.
+
+The underlying [cohort protocol](/research/datasets) is retrospective. The lender labels identify segments represented within Cohort C; they do not identify an unseen-institution experiment. All included credit rows share the same recorded evidence-tier label.
+
+## Overall discrimination and calibration
+
+| Measure | Estimate (95% borrower-cluster interval) | Interpretation |
+| --- | --- | --- |
+| AUROC | 0.876002 (0.869365 to 0.882655) | Ranking of default versus non-default assessments; tied scores receive half credit |
+| Average precision | 0.410613 (0.389545 to 0.431497) | Precision integrated over recall at distinct score thresholds |
+| Brier score | 0.046248 (0.044692 to 0.047895) | Mean squared error of the twelve-month probability |
+| Fixed-width ECE | 0.002248 (0.001622 to 0.004729) | Weighted absolute calibration gap across ten fixed probability bins |
+| Observed default rate | 6.3148% (6.0841% to 6.5610%) | Default assessments divided by eligible credit assessments |
+| Mean predicted PD | 6.3041% (6.1960% to 6.4152%) | Mean of the fixed twelve-month probabilities |
+| Observed / expected defaults | 1.001701 (0.968512 to 1.036034) | Observed defaults divided by the sum of predicted probabilities |
+
+ECE uses intervals of width 0.1, with 1 included in the final bin. It is expressed on the probability scale. This is the fixed-width measure from the credit supplement, which separately reports equal-count decile ECE. The observed/expected ratio summarizes calibration in the aggregate; the regional and lending-segment views below retain the population detail.
+
+## Regional results
+
+The region labels preserve the study cohort's grouping. Atlantic Canada, Manitoba and Saskatchewan, and the territories are grouped categories.
+
+| Study group | Assessments | Borrowers | Defaults | Observed default rate | AUROC (95% interval) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Alberta | 5,114 | 4,956 | 331 | 6.4724% | 0.862647 (0.842086 to 0.882666) |
+| Atlantic region | 2,270 | 2,226 | 150 | 6.6079% | 0.892748 (0.868832 to 0.915966) |
+| British Columbia | 5,822 | 5,578 | 358 | 6.1491% | 0.878252 (0.860544 to 0.894830) |
+| Manitoba and Saskatchewan | 2,308 | 2,275 | 125 | 5.4159% | 0.875485 (0.843821 to 0.903813) |
+| Ontario | 15,393 | 13,636 | 1,002 | 6.5095% | 0.883065 (0.873244 to 0.892795) |
+| Quebec | 9,446 | 8,782 | 578 | 6.1190% | 0.868339 (0.853406 to 0.882344) |
+| Territories | 155 | 155 | 14 | 9.0323% | 0.762411 (0.607887 to 0.887531) |
+
+| Study group | Mean predicted PD | Observed / expected defaults (95% interval) | Brier score (95% interval) |
+| --- | ---: | --- | --- |
+| Alberta | 6.3391% | 1.021037 (0.925411 to 1.114859) | 0.049114 (0.044550 to 0.053756) |
+| Atlantic region | 6.3985% | 1.032727 (0.895896 to 1.172472) | 0.044723 (0.037934 to 0.051218) |
+| British Columbia | 6.0456% | 1.017125 (0.928596 to 1.105280) | 0.043815 (0.039862 to 0.048018) |
+| Manitoba and Saskatchewan | 6.3418% | 0.854004 (0.725822 to 0.983643) | 0.041737 (0.035746 to 0.048167) |
+| Ontario | 6.4432% | 1.010287 (0.956417 to 1.063654) | 0.046660 (0.044074 to 0.049253) |
+| Quebec | 6.1688% | 0.991922 (0.922034 to 1.060207) | 0.046594 (0.043273 to 0.049757) |
+| Territories | 7.3438% | 1.229912 (0.680250 to 1.886081) | 0.070567 (0.040500 to 0.106299) |
+
+## Lender-segment results
+
+These groups describe lending channels in the study cohort. They are not institution names or endorsements.
+
+| Study group | Assessments | Borrowers | Defaults | Observed default rate | AUROC (95% interval) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Schedule I bank segment | 11,309 | 10,386 | 694 | 6.1367% | 0.881245 (0.868369 to 0.893491) |
+| Quebec caisse segment | 8,854 | 8,257 | 578 | 6.5281% | 0.874685 (0.859969 to 0.888282) |
+| Ontario and western credit-union segment | 6,470 | 6,168 | 415 | 6.4142% | 0.875649 (0.859653 to 0.890991) |
+| Equipment lessor segment | 5,705 | 5,470 | 347 | 6.0824% | 0.867418 (0.849598 to 0.883878) |
+| Asset-based lending and factoring segment | 4,499 | 4,369 | 294 | 6.5348% | 0.879341 (0.859439 to 0.898744) |
+| Embedded and revenue-based finance segment | 3,671 | 3,569 | 230 | 6.2653% | 0.872827 (0.850247 to 0.895043) |
+
+| Study group | Mean predicted PD | Observed / expected defaults (95% interval) | Brier score (95% interval) |
+| --- | ---: | --- | --- |
+| Schedule I bank segment | 6.1965% | 0.990348 (0.927857 to 1.052713) | 0.044123 (0.041358 to 0.046963) |
+| Quebec caisse segment | 6.4733% | 1.008465 (0.941489 to 1.076605) | 0.046886 (0.043614 to 0.050260) |
+| Ontario and western credit-union segment | 6.1035% | 1.050913 (0.968837 to 1.141871) | 0.047726 (0.043817 to 0.051842) |
+| Equipment lessor segment | 6.2672% | 0.970516 (0.879678 to 1.063903) | 0.047368 (0.043046 to 0.051544) |
+| Asset-based lending and factoring segment | 6.6889% | 0.976961 (0.883913 to 1.067658) | 0.047510 (0.043057 to 0.052032) |
+| Embedded and revenue-based finance segment | 6.1666% | 1.016016 (0.910647 to 1.130494) | 0.045367 (0.040303 to 0.050831) |
+
+## Fraud review counts at the fixed threshold
+
+At the fixed fraud-score threshold of **0.5**, the full **41,250-assessment** population gives this confusion matrix. Credit defaults remain a separate target.
+
+| Recorded outcome | Flagged before funding | Not flagged before funding | Total |
+| --- | ---: | ---: | ---: |
+| Confirmed fraud | 482 | 260 | 742 |
+| Non-fraud | 254 | 40,254 | 40,508 |
+| Total | 736 | 40,514 | 41,250 |
+
+The 736 upfront flags represent **1.7842%** of assessed cases. Among flagged cases, **65.4891%** are confirmed fraud and **34.5109%** are false positives. The non-fraud false-positive rate is **0.6270%**. These percentages use different denominators: review precision conditions on a flag, while the false-positive rate conditions on a non-fraud assessment.
+
+Pre-funding detection captures **482 of 742 confirmed fraud cases (64.9596%)**. The disjoint post-funding addition captures another **210**, producing **692 lifecycle detections (93.2615%)** and **50 undetected fraud cases**. These are detection counts at the stated timing boundaries. They are not monetary prevented-loss measurements. See the [network-risk evaluation](/whitepapers/03-entity-network-risk#capture-before-and-after-funding).
+
+## Related results
+
+- [Credit result definitions, weights, deciles, and policy calculations](/research/resources/credit-results)
+- [Study populations and evidence coverage](/research/datasets)
+- [Financial-task benchmarks](/research/model-benchmarks)
+- [Financial event credit whitepaper](/whitepapers/02-financial-event-credit)
+- [Entity and network risk whitepaper](/whitepapers/03-entity-network-risk)

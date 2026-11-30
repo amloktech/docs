@@ -13,10 +13,10 @@ def reviewed_catalog():
     reference = json.loads((ROOT / 'data/research-credit-results.json').read_text())
     credit = data['charts']['credit-models']
     credit['title'] = 'Credit ranking by evaluated configuration'
-    credit['description'] = ('Seven reported comparison configurations and the current GAM-24 reference scorecard. '
-                             'The scorecard result has its own calculation version; differences are descriptive comparisons.')
+    credit['description'] = ('Seven reported comparison configurations and the GAM-24 credit scorecard. '
+                             'Each result identifies its evaluated configuration; differences are descriptive comparisons.')
     credit['condition'] = ('Cohort C credit scope: 40,508 non-fraud assessments and 2,558 twelve-month defaults. '
-                           'The current GAM-24 reference uses 24 supplied health scores and no interaction terms. '
+                           'The GAM-24 credit scorecard uses 24 supplied dimension-health scores and no interaction terms. '
                            'Architecture comparisons retain their separately reported configurations. Monetary policy outcomes '
                            'are shown separately under the unit-exposure policy scenario in the credit supplement.')
     credit['evidence'] = 'Configuration-specific credit ranking results'
@@ -24,24 +24,24 @@ def reviewed_catalog():
     metric = credit['metrics'][0]
     metric['decimals'] = 6
     metric['description'] = 'Pairwise default-ranking AUROC; tied positive-negative scores receive half credit.'
-    metric['sourceLocations'] = [{'source': 'wb3', 'section': 'Credit benchmarks and current reference scorecard', 'measure': 'AUROC'}]
+    metric['sourceLocations'] = [{'source': 'wb3', 'section': 'Credit benchmarks and GAM-24 credit scorecard', 'measure': 'AUROC'}]
     credit['defaultMetric'] = 'auroc'
     credit['rows'] = []
     for entry in reference['historical_auroc_context']:
         credit['rows'].append({'label': entry['configuration'], 'group': 'Reported comparisons',
                                'values': {'auroc': entry['reported_auroc']}})
-    credit['rows'].append({'label': 'AMLOK ' + reference['display_name'], 'group': 'Current reference',
+    credit['rows'].append({'label': 'AMLOK GAM-24 credit scorecard', 'group': 'Credit scorecard',
                            'values': {'auroc': round(reference['metrics']['auroc'], 6)}})
-    credit['groups'] = ['All', 'Reported comparisons', 'Current reference']
+    credit['groups'] = ['All', 'Reported comparisons', 'Credit scorecard']
 
     data['charts']['graph-ablation']['condition'] = (
-        'Network-architecture-exp11 comparison, separate from the current GAM-24 scorecard and locked fraud lifecycle. '
+        'Network-architecture-exp11 comparison, separate from the GAM-24 credit scorecard and locked fraud lifecycle. '
         'Cohort C contains 41,250 total deals, 14,025 intermediated deals, and 154 wash/kiting cases. '
-        'Each metric uses its stated subgroup; the architecture table is not a new evaluation of the revised formulas.')
+        'Each metric uses its stated subgroup and the calculation definitions of the evaluated graph configuration.')
     data['charts']['audit-calibration']['condition'] = (
         '40,508 non-fraud rows with 2,558 default labels. These ten bins reconcile to the stored six-decimal '
         'predictions in RA-2026-01. Bin rates are rounded to six decimals; the main credit table calculates ECE '
-        'from unrounded bin means and counts under gam24-reference-2026-11-29.')
+        'from unrounded bin means and counts for the GAM-24 credit scorecard.')
     data['charts']['audit-calibration']['metrics'][0]['description'] = (
         'Each risk group contains 4,050 or 4,051 rows, ordered by stored predicted default probability. '
         'The two rates describe calibration on this ledger and population.')

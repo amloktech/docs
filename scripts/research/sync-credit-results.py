@@ -148,7 +148,7 @@ def metrics_table(data):
     rows = [('AUROC', 'auroc'), ('KS separation', 'ks'), ('Average precision (step integration)', 'average_precision'),
             ('Precision-recall area (trapezoidal integration)', 'trapezoidal_pr_auc'), ('Brier score', 'brier'),
             ('ECE, ten equal-count bins', 'decile_ece'), ('ECE, ten equal-width bins', 'equal_width_ece')]
-    return '\n'.join(['| Measure | Reference scorecard |', '| --- | ---: |'] +
+    return '\n'.join(['| Measure | GAM-24 credit scorecard |', '| --- | ---: |'] +
                      [f"| {label} | {m[key]:.6f} |" for label, key in rows])
 
 

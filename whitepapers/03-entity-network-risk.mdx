@@ -20,15 +20,15 @@ The financial question is whether complete configurations using relationship and
 
 | Financial task | Baseline result | AMLOK configuration and result | Difference |
 | --- | --- | --- | --- |
-| Identify fraud at 65% recall | Raw-ledger language-model baseline: 11.8% precision | Reference fraud-score configuration: 65.5% precision | 53.7 percentage points higher precision |
-| Identify fraud at the same recall | Flat GBDT: 24.8% precision | Reference fraud-score configuration: 65.5% precision | 40.7 percentage points higher precision |
+| Identify fraud at 65% recall | Raw-ledger language-model baseline: 11.8% precision | AMLOK fraud-score configuration: 65.5% precision | 53.7 percentage points higher precision |
+| Identify fraud at the same recall | Flat GBDT: 24.8% precision | AMLOK fraud-score configuration: 65.5% precision | 40.7 percentage points higher precision |
 | Detect wash payments and kiting | Bank-only counterparty graph: 48.1% recall | Full network configuration: 85.1% recall | 37.0 percentage points higher recall |
 
 
 </div>
 The fixed-recall comparison uses **41,250 Cohort C deals**, including **742 confirmed fraud cases**, and reports **482 true positives** at its rounded 65% recall operating point. Precision tells you how many flagged deals are confirmed fraud. The network comparison uses the separate **154-case wash/kiting subset**: 74 cases captured by the bank-only graph and 131 by the full configuration. The paper labels its raw-ledger baseline generically; it does not identify a frontier model for that row.
 
-Sources: [RP-2026-03, fixed-recall comparison](/whitepapers/03-entity-network-risk#fraud-review-workload-at-a-fixed-recall), Figure 3.1A; [RS-2026-04, graph results](/research/resources/graph-results), `01_EXP11_Stepwise_Ablation`, I5:I11. The current lifecycle result uses the same locked threshold of 0.5, with 482 pre-funding captures and 254 false positives. Later detection is counted only for cases not already captured.
+Sources: [RP-2026-03, fixed-recall comparison](/whitepapers/03-entity-network-risk#fraud-review-workload-at-a-fixed-recall), Figure 3.1A; [RS-2026-04, graph results](/research/resources/graph-results), `01_EXP11_Stepwise_Ablation`, I5:I11. The lifecycle evaluation uses the same fixed threshold of 0.5, with 482 pre-funding captures and 254 false positives. Later detection is counted only for cases not already captured.
 
 ## Abstract
 
@@ -141,7 +141,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"False-positive review workload"}
   description={"Same reported 65% recall operating point, with 482 true positives."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "AMLOK Reference fraud-score configuration", "values": {"fp": 254}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"fp": 3603}}, {"label": "Velocity rules", "values": {"fp": 2912}}, {"label": "Flat GBDT", "values": {"fp": 1462}}, {"label": "Document-forensics proxy", "values": {"fp": 1048}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"fp": 409}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"fp": 318}}, {"label": "AMLOK fraud-score configuration", "values": {"fp": 254}}]}
   series={[{"key": "fp", "label": "False positives"}]}
   unit={"cases"}
   decimals={0}
@@ -152,7 +152,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 <PaperBars
   title={"Precision at 65% fraud recall"}
   description={"Higher precision means a greater share of flagged deals are confirmed fraud."}
-  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "AMLOK Reference fraud-score configuration", "values": {"precision": 65.5}}]}
+  rows={[{"label": "Raw-ledger language-model baseline", "values": {"precision": 11.8}}, {"label": "Velocity rules", "values": {"precision": 14.2}}, {"label": "Flat GBDT", "values": {"precision": 24.8}}, {"label": "Document-forensics proxy", "values": {"precision": 31.5}}, {"label": "AMLOK CRA-Business fraud configuration", "values": {"precision": 54.1}}, {"label": "AMLOK CRA-Network fraud configuration", "values": {"precision": 60.3}}, {"label": "AMLOK fraud-score configuration", "values": {"precision": 65.5}}]}
   series={[{"key": "precision", "label": "Precision"}]}
   unit={"%"}
   decimals={1}
@@ -162,7 +162,7 @@ Figure 3.1 compares false positives while holding fraud recall at 65%, correspon
 
 ### Capture before and after funding
 
-The current result `fraud-reference-2026-11-29` uses the recorded fraud score at the **locked threshold of 0.5** on all 41,250 Cohort C assessments. There are 742 confirmed-fraud cases and 40,508 non-fraud cases. This retrospectively scores historical funded assessments using assessment-time evidence. A pre-funding flag is not an observed rejection or prevented disbursement. The pre-funding stage flags a case when its score is at least 0.5. The later stage uses the recorded post-funding detection flag and removes every case already captured before funding.
+The fraud lifecycle evaluation uses a **fixed score threshold of 0.5** on all 41,250 Cohort C assessments. There are 742 confirmed-fraud cases and 40,508 non-fraud cases. It evaluates funded assessments retrospectively using assessment-time evidence. A pre-funding flag is not an observed rejection or prevented disbursement. The pre-funding stage flags a case when its score is at least 0.5. The later stage uses post-funding detections and removes every case already captured before funding.
 
 {/* BEGIN CANONICAL FRAUD LIFECYCLE */}
 
@@ -176,7 +176,7 @@ The same threshold flags **254 non-fraud deals** out of 40,508 (0.6270% false-po
 
 {/* END CANONICAL FRAUD LIFECYCLE */}
 
-Compute lifecycle capture as the union of the two detected-case sets. A case detected at both stages counts once. If a threshold changes, recompute the intersection and the post-only additions; reusing the old post-only count can double-count cases. This reference evaluation reports aggregate confirmed-fraud capture. Per-archetype rates require both archetype labels and stage decisions from the same evaluation.
+Compute lifecycle capture as the union of the two detected-case sets. A case detected at both stages counts once. If a threshold changes, recompute the intersection and the post-only additions; reusing the old post-only count can double-count cases. This evaluation reports aggregate confirmed-fraud capture. Per-archetype rates require both archetype labels and stage decisions from the same evaluation.
 
 The 93.26% total describes detection over both periods. Post-funding capture is not pre-funding prevention. The adaptive attack suite in [paper 10](/whitepapers/10-adaptive-defense-recourse) has its own detector and population identity; its initial recall is not this cohort's threshold curve.
 
@@ -367,7 +367,7 @@ Q_{0.10}^{\mathrm{stressed}}(\operatorname{NCF}_m^{\mathrm{op}})
 \end{aligned}
 $$
 
-`sigma_sub` lies in `[0,1]`; `tau_switch` is a non-negative switching time in months, and vendor PD lies in `[0,1]`. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. Use a supported non-negative upper vulnerability estimate. The revised operation haircuts only positive surplus: at vulnerability 1, a forecast of 100 becomes 52.20, zero stays zero, and -100 stays -100. Increasing vulnerability cannot improve any of these forecasts. This operation does not estimate additional losses in an existing deficit; a separate downside model is required for that question. Missing inputs do not imply zero vulnerability.
+`sigma_sub` lies in `[0,1]`; `tau_switch` is a non-negative switching time in months, and vendor PD lies in `[0,1]`. The source sets `gamma_c=2.0` and `lambda_sc=0.65`. Use a supported non-negative upper vulnerability estimate. The stress adjustment haircuts only positive surplus: at vulnerability 1, a forecast of 100 becomes 52.20, zero stays zero, and -100 stays -100. Increasing vulnerability cannot improve any of these forecasts. This operation does not estimate additional losses in an existing deficit; a separate downside model is required for that question. Missing inputs do not imply zero vulnerability.
 
 Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-intermediaries-and-supplier-vulnerability), equation 3B.3.
 
@@ -419,7 +419,7 @@ Source: [RP-2026-03B](/whitepapers/03-entity-network-risk#part-ii-payment-interm
 
 The workbook records seven progressive configurations. The companion paper's table displays six of them; its figure includes the additional fulfillment-hypergraph step. The charts below retain all seven workbook rows so the intermediate result remains visible.
 
-The historical graph comparison, identified as `network-architecture-exp11`, scopes its results to 41,250 Cohort C deals overall, 14,025 intermediated deals, and 154 wash-payment or kiting cases. It is separate from the current reference-scorecard and locked lifecycle evaluations. The revised feasible-allocation bounds and positive-surplus stress rule define the calculations on this page; the historical benchmark values are not recomputed performance claims for those revisions. Credit AUROC refers to the non-fraud credit task, while fraud precision, review counts, and wash/kiting recall describe their respective fraud evaluations. A new graph component changes the input representation; its reported gain should be read within that evaluation population and metric.
+The graph architecture comparison scopes its results to 41,250 Cohort C deals overall, 14,025 intermediated deals, and 154 wash-payment or kiting cases. It evaluates separate configurations from the GAM-24 credit scorecard and fixed-threshold fraud lifecycle. The feasible-allocation bounds and positive-surplus stress rule specify financial calculations; the graph benchmark measures its stated architecture stages and does not establish the performance effect of those calculation choices. Credit AUROC refers to the non-fraud credit task, while fraud precision, review counts, and wash/kiting recall describe their respective fraud evaluations. A new graph component changes the input representation; its reported gain should be read within that evaluation population and metric.
 
 <PaperBars
   title={"Counterparty concentration error"}

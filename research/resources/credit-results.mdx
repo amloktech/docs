@@ -1,20 +1,20 @@
 ---
 title: "Credit discrimination and calibration results"
 sidebarTitle: "Credit results"
-description: "RS-2026-03: canonical reference-scorecard metrics, calibration deciles, and a defined unit-exposure policy scenario."
+description: "RS-2026-03: GAM-24 credit scorecard metrics, calibration deciles, and a defined unit-exposure policy scenario."
 ---
 
 **RS-2026-03** · [Research library](/research/library)
 
-The current result is **GAM-24 reference scorecard**, identifier `gam24-reference-2026-11-29`. It maps 24 supplied health scores to probabilities for **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**. The full Cohort C contains 41,250 assessments; its 742 confirmed-fraud cases are excluded from this credit evaluation.
+The **GAM-24 credit scorecard** maps 24 supplied health scores to probabilities for **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**. The full Cohort C contains 41,250 assessments; its 742 confirmed-fraud cases are excluded from this credit evaluation.
 
 ## Credit benchmarks
 
-Every current metric and decile on this page uses the same recorded probabilities. AUROC and KS measure discrimination; average precision and trapezoidal precision-recall area use distinct integration rules. Lower Brier and calibration error are better. Fractions are on a 0-1 scale.
+Every scorecard metric and decile on this page uses the same predicted probabilities. AUROC and KS measure discrimination; average precision and trapezoidal precision-recall area use distinct integration rules. Lower Brier and calibration error are better. Fractions are on a 0-1 scale.
 
 {/* BEGIN CANONICAL CREDIT METRICS */}
 
-| Measure | Reference scorecard |
+| Measure | GAM-24 credit scorecard |
 | --- | ---: |
 | AUROC | 0.876002 |
 | KS separation | 0.589539 |
@@ -75,9 +75,11 @@ Accept ascending PD order, breaking ties by assessment identifier. The target 70
 
 The modeled loss totals are 131.9703 exposure units for the 70% target and 985.4852 units for the full book. The 4.5% constraint is nonbinding here. A monetary portfolio with unequal exposures, actual recoveries, costs, or a different approval rule requires a separate scenario and cannot reuse these rates without those assumptions.
 
-## Reference scorecard weights
+<span id="reference-scorecard-weights" />
 
-For each supplied health input `S_d` in `[0,100]`, calculate `psi_d=5.5-0.11*S_d`. Then `PD=sigmoid(-3.926229+sum(w_d*psi_d))`. Weights sum to 1.000. There are no interactions in this reference configuration. Inputs outside the declared range or unsupported inputs require an explicit supported path; do not silently substitute zero.
+## Credit scorecard weights
+
+For each supplied health input `S_d` in `[0,100]`, calculate `psi_d=5.5-0.11*S_d`. Then `PD=sigmoid(-3.926229+sum(w_d*psi_d))`. Weights sum to 1.000. There are no interactions in this scorecard configuration. Inputs outside the declared range or unsupported inputs require an explicit supported path; do not silently substitute zero.
 
 | Dimension | Input | Weight |
 | --- | --- | ---: |
@@ -106,13 +108,15 @@ For each supplied health input `S_d` in `[0,100]`, calculate `psi_d=5.5-0.11*S_d
 | 23 | `relationship_risk` | 0.010 |
 | 24 | `monitoring_change` | 0.010 |
 
-The FET-Dual architecture study in [paper 02](/whitepapers/02-financial-event-credit#financial-event-architecture-study) describes a broader event-to-dimension pipeline and separately constrained interactions. The current result begins with supplied health inputs and evaluates this fixed scorecard mapping.
+The FET-Dual architecture study in [paper 02](/whitepapers/02-financial-event-credit#financial-event-architecture-study) describes a broader event-to-dimension pipeline and separately constrained interactions. The GAM-24 credit scorecard evaluation begins with supplied health inputs and measures this fixed mapping.
 
-## Historical architecture comparison context
+<span id="historical-architecture-comparison-context" />
 
-The source comparison reports the following configurations and AUROC values. Keep their identities separate from the current reference result. These ranking values do not supply exposure or recovery assumptions for a comparable monetary-loss table.
+## Credit configuration comparisons
 
-| Historical configuration | Reported AUROC |
+The comparison reports the following configurations and AUROC values alongside the GAM-24 credit scorecard. Each result retains its evaluated model and input scope. These ranking values do not supply exposure or recovery assumptions for a comparable monetary-loss table.
+
+| Evaluated configuration | Reported AUROC |
 | --- | ---: |
 | Bureau logistic baseline | 0.721 |
 | Llama-3.3-70B ledger QLoRA | 0.714 |

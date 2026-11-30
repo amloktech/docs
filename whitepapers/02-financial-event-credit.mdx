@@ -1,7 +1,7 @@
 ---
 title: "Financial event representation and interpretable credit risk"
 sidebarTitle: "Financial event credit"
-description: "Whitepaper 02: event-model architecture, the GAM-24 reference scorecard, credit discrimination, calibration, and defined policy scenarios."
+description: "Whitepaper 02: event-model architecture, the GAM-24 credit scorecard, credit discrimination, calibration, and defined policy scenarios."
 ---
 
 import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
@@ -14,25 +14,29 @@ import { PaperBars, PaperFlow } from "/snippets/whitepaper-figures.jsx";
 
 ## What this study compares
 
-This paper separates two configurations. The **FET-Dual architecture study** describes financial-event representation learning followed by an additive credit model with selected interactions. The **GAM-24 reference scorecard** evaluates a fixed mapping from 24 supplied dimension-health scores to twelve-month default probability. Its result identifier is `gam24-reference-2026-11-29`.
+This paper examines two configurations in AMLOK's credit research. The **FET-Dual architecture study** describes financial-event representation learning followed by an additive credit model with selected interactions. The **GAM-24 credit scorecard** evaluates a fixed mapping from 24 supplied dimension-health scores to twelve-month default probability.
 
-The reference scorecard uses **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**, and reaches **0.876 AUROC**. The historical comparison reports **0.714** for the Llama-3.3-70B ledger QLoRA configuration, **0.798** for cash-flow LightGBM, and **0.819** for the TabPFN-v2Sub + GBDT ensemble. The numerical differences are 0.162, 0.078, and 0.057 AUROC points at the displayed precision. These are comparisons with the separately identified configurations below; they do not isolate a transformer contribution.
+The credit scorecard uses **40,508 non-fraud Cohort C assessments**, including **2,558 twelve-month defaults**, and reaches **0.876 AUROC**. The configuration comparison reports **0.714** for the Llama-3.3-70B ledger QLoRA configuration, **0.798** for cash-flow LightGBM, and **0.819** for the TabPFN-v2Sub + GBDT ensemble. The numerical differences are 0.162, 0.078, and 0.057 AUROC points at the displayed precision. These are comparisons with the separately identified configurations below; they do not isolate a transformer contribution.
 
-AUROC measures ranking rather than accuracy. Calibration and the unit-exposure policy scenario answer different questions. The [credit supplement](/research/resources/credit-results) defines the common reference predictions, metrics, deciles, and scenario used on this page.
+AUROC measures ranking rather than accuracy. Calibration and the unit-exposure policy scenario answer different questions. The [credit supplement](/research/resources/credit-results) defines the scorecard predictions, metrics, deciles, and scenario used on this page.
+
+The [credit validation analysis](/research/resources/credit-validation) reports borrower-cluster confidence intervals for this credit scorecard, with separate regional and lender-segment results.
 
 ## Abstract
 
-Financial events arrive at irregular times. Monthly totals can conceal a slowing payment cadence, an interrupted income stream, or changing liquidity. The architecture study describes **FET-Dual**, a 118-million-parameter Financial Event Transformer for business and guarantor histories, and a constrained 24-dimension additive model. The separate reference scorecard consumes dimension-health inputs directly; its result does not stand in for an executed transformer or interaction-layer comparison.
+Financial events arrive at irregular times. Monthly totals can conceal a slowing payment cadence, an interrupted income stream, or changing liquidity. The architecture study describes **FET-Dual**, a 118-million-parameter Financial Event Transformer for business and guarantor histories, and a constrained 24-dimension additive model. The separate credit scorecard consumes dimension-health inputs directly; its performance measures that mapping rather than the event encoder or interaction layer.
 
 The paper defines 19 income, affordability, stability, and credit-history metrics. Fraud remains a separate target. The locked fraud-score evaluation reports 482 true positives and 254 false positives at threshold 0.5; its [lifecycle result](/whitepapers/03-entity-network-risk#capture-before-and-after-funding) uses the same threshold and disjoint post-funding additions.
 
-## Reference scorecard configuration
+<span id="reference-scorecard-configuration" />
 
-The reference input is a vector of 24 supplied health scores, each in the interval 0 to 100. A higher score means healthier evidence on that dimension. Its six stored spline knots are collinear, so the mapping is exactly linear in each health score before the sigmoid. There are no pairwise terms in this configuration.
+## Credit scorecard configuration
+
+The scorecard input is a vector of 24 supplied health scores, each in the interval 0 to 100. A higher score means healthier evidence on that dimension. Its six spline knots are collinear, so the mapping is exactly linear in each health score before the sigmoid. There are no pairwise terms in this configuration.
 
 <div className="lab-formula">
 
-**Reference scorecard - fixed health inputs to probability**
+**GAM-24 credit scorecard - fixed health inputs to probability**
 
 $$
 \begin{aligned}
@@ -42,7 +46,7 @@ $$
 \end{aligned}
 $$
 
-The [credit supplement](/research/resources/credit-results#reference-scorecard-weights) lists every fixed weight. These scores are the inputs to this evaluation; replaying them does not execute event extraction, transformer training, or the architecture study's interaction functions. Unsupported dimension scores are not replaced with zero.
+The [credit supplement](/research/resources/credit-results#credit-scorecard-weights) lists every fixed weight. This evaluation measures the mapping from supplied dimension-health scores to default probability. Event extraction, transformer learning and interaction functions belong to the separate architecture configuration. Unsupported dimension scores are not replaced with zero.
 
 </div>
 
@@ -52,13 +56,13 @@ The architecture has separate representation, fraud-ranking, and non-fraud credi
 
 <PaperFlow
   title="Architecture study: financial histories to distinct outputs"
-  description="Representation learning and the reference scorecard have separate evaluation identities."
+  description="Representation learning and the credit scorecard have separate evaluation scopes."
   steps={[{title:"Encode irregular events",body:"Represent event fields, evidence scope, and elapsed time."},{title:"Conserve dependent income",body:"Link owner draws to the business that generated them."},{title:"Rank fraud separately",body:"Use confirmed-fraud labels and a distinct ranking objective."},{title:"Form dimension contributions",body:"Apply declared risk-oriented feature transforms and monotone functions."},{title:"Combine credit contributions",body:"Use non-negative weights and explicitly constrained interactions in the architecture study."}]}
 />
 
 ### Variable-length histories and elapsed time
 
-Each event at or before assessment time contains up to 24 key-value pairs. The architecture uses variable-length packing with FlashAttention-2. Its historical training comparison reports a 2.77-times speed improvement over padded sequences. That training comparison is separate from the reference-scorecard evaluation.
+Each event at or before assessment time contains up to 24 key-value pairs. The architecture uses variable-length packing with FlashAttention-2. Its training comparison reports a 2.77-times speed improvement over padded sequences. That training comparison is separate from the credit scorecard evaluation.
 
 <div className="lab-formula">
 
@@ -129,7 +133,7 @@ Remove matched draws once, and deduct essential spending, housing, and debt paym
 
 ## Separate fraud ranking
 
-The architecture's fraud objective combines focal loss with pairwise ranking against the highest-scoring 5% of non-fraud training examples. This objective is separate from the reference credit probabilities and from non-fraud credit-default labels.
+The architecture's fraud objective combines focal loss with pairwise ranking against the highest-scoring 5% of non-fraud training examples. This objective is separate from the credit scorecard probabilities and from non-fraud credit-default labels.
 
 <div className="lab-formula">
 
@@ -150,7 +154,7 @@ $$
 
 ## Constrained additive architecture
 
-The architecture study groups declared risk-oriented features into 24 dimensions and allows ten selected pairwise interactions. Each evaluation fixes its feature map, training reference values, spline knots, and interaction-pair list before fitting. The reference scorecard above has an empty interaction set and a different, explicit input mapping.
+The architecture study groups declared risk-oriented features into 24 dimensions and allows ten selected pairwise interactions. Each evaluation fixes its feature map, training reference values, spline knots, and interaction-pair list before fitting. The credit scorecard above has an empty interaction set and a different, explicit input mapping.
 
 For each supported numeric feature `x_k`, use a declared direction `a_k` of +1 or -1 and a positive scale `s_k`: `u_k=clip((a_k*x_k-mu_k)/s_k, l_k, h_k)`. Reference values, scales, and clipping bounds are fitted on training data and frozen for evaluation. Incremental windows must be disjoint. A residualization that mixes features can change monotonicity; it is not implicit in this transform. Missing inputs need a declared supported route, not a fabricated neutral score. Direction constraints apply to these specified financial features; they do not imply causality for the underlying transactions.
 
@@ -177,13 +181,15 @@ $$
 
 </div>
 
-## Reference credit results
+<span id="reference-credit-results" />
 
-All figures in this section use the same recorded reference probabilities and twelve-month non-fraud labels. Results use 40,508 assessments and 2,558 defaults. Ranking ties receive half credit for AUROC; KS is evaluated at complete tied-score groups. Average precision uses step integration and is separately named from trapezoidal precision-recall area. Brier is the mean squared probability error.
+## Credit scorecard results
+
+All figures in this section use the same scorecard probabilities and twelve-month non-fraud labels. Results use 40,508 assessments and 2,558 defaults. Ranking ties receive half credit for AUROC; KS is evaluated at complete tied-score groups. Average precision uses step integration and is separately named from trapezoidal precision-recall area. Brier is the mean squared probability error.
 
 {/* BEGIN CANONICAL CREDIT METRICS */}
 
-| Measure | Reference scorecard |
+| Measure | GAM-24 credit scorecard |
 | --- | ---: |
 | AUROC | 0.876002 |
 | KS separation | 0.589539 |
@@ -195,11 +201,13 @@ All figures in this section use the same recorded reference probabilities and tw
 
 {/* END CANONICAL CREDIT METRICS */}
 
-### Historical architecture comparisons
+<span id="historical-architecture-comparisons" />
 
-These AUROC values retain the original study's model identities. They provide context for the current reference-scorecard result; they do not imply that replaying precomputed scores evaluates upstream feature extraction. The ledger-tuned Llama row describes that specific configuration. The table identifies the evaluated model configuration without generalizing its result to every system using that model family.
+### Credit configuration comparisons
 
-| Historical configuration | Reported AUROC |
+These AUROC values identify the model configurations evaluated in the study. Compare them alongside the GAM-24 credit scorecard while retaining each configuration's input and architecture scope. The ledger-tuned Llama row describes that specific configuration; its result does not generalize to every system using that model family. The scorecard comparison does not isolate upstream feature extraction or transformer learning.
+
+| Evaluated configuration | Reported AUROC |
 | --- | ---: |
 | Bureau logistic baseline | 0.721 |
 | Llama-3.3-70B ledger QLoRA | 0.714 |
@@ -211,7 +219,7 @@ These AUROC values retain the original study's model identities. They provide co
 
 ### Risk-decile calibration
 
-Sort the reference records by ascending predicted PD, then by assessment identifier to break ties deterministically. Allocate the first eight bins 4,051 records and the last two 4,050 records. Observed rates and predictions below come from those exact bins; displayed rounding does not enter any calculation. Equal-count ECE weights each bin's absolute probability gap by its number of records. Equal-width ECE instead uses ten intervals of width 0.1, with probability 1 included in the last bin and empty bins contributing zero.
+Sort the credit assessments by ascending predicted PD, then by assessment identifier to break ties deterministically. Allocate the first eight bins 4,051 records and the last two 4,050 records. Observed rates and predictions below come from those exact bins; displayed rounding does not enter any calculation. Equal-count ECE weights each bin's absolute probability gap by its number of records. Equal-width ECE instead uses ten intervals of width 0.1, with probability 1 included in the last bin and empty bins contributing zero.
 
 {/* BEGIN CANONICAL CREDIT DECILES */}
 
@@ -233,7 +241,7 @@ Sort the reference records by ascending predicted PD, then by assessment identif
 
 ### Unit-exposure approval scenario
 
-This scenario gives every eligible non-fraud deal one exposure unit. A default incurs a modeled loss equal to that record's predicted LGD; a non-default incurs zero. It applies no discounting, extra costs, or realized-recovery claim. Sort by reference PD and assessment identifier, then accept the first `floor(0.70*N)` records for the 70% target. The 4.5% scenario chooses the largest nonempty prefix whose modeled loss divided by accepted exposure units is at most 0.045. This is an outcome-based retrospective policy curve, not a deployable threshold selected without outcome knowledge.
+This scenario gives every eligible non-fraud deal one exposure unit. A default incurs a modeled loss equal to that record's predicted LGD; a non-default incurs zero. It applies no discounting, extra costs, or realized-recovery claim. Sort by predicted PD and assessment identifier, then accept the first `floor(0.70*N)` records for the 70% target. The 4.5% scenario chooses the largest nonempty prefix whose modeled loss divided by accepted exposure units is at most 0.045. This is an outcome-based retrospective policy curve, not a deployable threshold selected without outcome knowledge.
 
 $$
 L_{\mathrm{scenario}}(k)=\frac{\sum_{i=1}^{k}y_i\widehat{\mathrm{LGD}}_i}{k}.
