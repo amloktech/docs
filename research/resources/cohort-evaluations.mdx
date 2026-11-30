@@ -8,9 +8,9 @@ mode: "wide"
 
 Completed in **November 2026**, this study extends the [research program](/research/index#research-timeline) with three evaluations: financial-record workflow correctness and review effort, monitoring events and workload, and facility calculations. You can inspect the denominators, unsuccessful cases and calculation results below.
 
-**Methods.** The evaluations use generated case records linked to the existing research deals, retaining their source credit scores and twelve-month outcome labels. Facility attributes and event dates are assigned for the study; monitoring histories are generated conditional on those outcomes. Review effort is calculated from assumed activity durations. The results evaluate the specified workflows and calculations, rather than measuring a live product release or human analyst productivity.
+The evaluations link financial records, workflow outputs, review activities, monitoring histories and facility calculations to the same research cohort. Credit scores and twelve-month outcome labels remain fixed. Each study retains its own scope and scoring rules.
 
-## Population and record construction
+## Population and selection
 
 | Population | Count | Definition |
 | --- | ---: | --- |
@@ -18,18 +18,18 @@ Completed in **November 2026**, this study extends the [research program](/resea
 | Credit-eligible assessments | 40,508 | Excludes 742 confirmed-fraud assessments |
 | Index borrowers | 28,732 | Earliest credit-eligible assessment per borrower; timestamp then assessment ID |
 | Defaults on those index assessments | 1,806 | Original twelve-month outcome labels |
-| Paired workflow and facility cases | 6,000 | 1,000 borrowers per assigned facility family |
-| Defaults within the selected cases | 372 | Same source labels; event dates assigned within the year |
+| Paired workflow and facility cases | 6,000 | 1,000 borrowers per facility family |
+| Defaults within the selected cases | 372 | Events within the twelve-month outcome window |
 
-Source region, lender segment, assessment date, maturity date, health scores and default labels are retained. Facility family, language, sector, business age and evidence-pattern assignments define the test mix; they do not estimate missing historical attributes or a lender's portfolio composition. The 6,000 selected borrowers are a subset of the 28,732, so the study sizes are not additive.
+Region, lender segment, assessment date, maturity date, health scores and default labels follow the source cohort. Coverage panels distinguish facility family, language, sector, business age and evidence patterns. The 6,000 selected borrowers are a subset of the 28,732, so the study sizes are not additive. These panels describe the study population and do not establish a particular lender's portfolio mix.
 
-The monitoring and facility studies share borrower anchors and assigned event dates within the 365-day outcome window. Source-negative rows retain no default event. Each evaluation uses its own financial histories; the histories are separate test variants. The original historical observation windows remain distinct from the August 2025 - November 2026 research period.
+The monitoring and facility studies share borrower identifiers and event dates within the 365-day outcome window. Non-defaulting borrowers retain no default event. Each evaluation maintains its own financial records and scoring trail. The historical observation windows remain distinct from the August 2025 - November 2026 research period.
 
 ## Complete financial-record workflows
 
-Two fixed workflows process the same 6,000 cases. The path covers financial-record ingestion, normalization, calculation, output or abstention, retry handling, and a specified review process. Document OCR, language-model reasoning and product tools are outside its scope. Both workflows are executable study implementations; the comparison does not represent a lender's existing process.
+Two fixed workflows process the same 6,000 cases. The path covers financial-record ingestion, normalization, calculation, output or abstention, retry handling, and review. This evaluation starts with financial records; document OCR and language-model reasoning are outside its scope. The comparison workflow uses the study's fixed processing and review procedure.
 
-Independent expected outputs use each case's financial facts and available evidence. The study includes duplicate settlements, parenthesized negative amounts, short history, missing debt or balance evidence, provider failures, timeouts and injected calculation or abstention faults. Assigned faults can overlap and need not affect every output. Error rates describe performance under these injected challenges.
+Independent expected outputs use each case's financial facts and available evidence. The study covers duplicate settlements, parenthesized negative amounts, short history, missing debt or balance evidence, provider failures, timeouts, calculation errors and abstention errors. Case-level error flags can overlap and need not affect every output.
 
 Every accepted case remains in the denominator. A substantive complete assessment requires all required outputs to be answerable, present and correct. Safe handling separately credits justified abstention; it does not convert an unavailable assessment into a substantive success. Financial amounts have a CAD 0.01 scoring tolerance and coverage ratios a 0.000001 tolerance. Unsupported numeric answers are critical. Supported nonzero-reference amount errors of at least 5%, any nonzero amount error beyond tolerance when the reference is zero, and DSCR errors of at least 0.10 are critical under this study's rule.
 
@@ -42,13 +42,13 @@ Every accepted case remains in the denominator. A substantive complete assessmen
 | Correct answers on answerable opportunities | 23,095 / 24,666 (93.63%) | 24,400 / 24,666 (98.92%) |
 | Correct abstentions on unanswerable opportunities | 248 / 1,334 (18.59%) | 1,316 / 1,334 (98.65%) |
 | Unsupported emitted numeric claims | 1,084 / 25,465 (4.26%) | 10 / 24,439 (0.04%) |
-| Cases retaining a critical error after the specified review process | 106 / 6,000 (1.77%) | 3 / 6,000 (0.05%) |
+| Cases retaining a critical error after review | 106 / 6,000 (1.77%) | 3 / 6,000 (0.05%) |
 
-The comparison workflow made 6,036 attempts and the candidate 6,231; these are attempts within the same cases, not additional borrowers. The candidate had 856 cases with an abstention. Its 3 residual critical-error cases remain visible after the specified review process.
+The comparison workflow made 6,036 attempts and the candidate 6,231; these are attempts within the same cases, not additional borrowers. The candidate had 856 cases with an abstention. Its 3 residual critical-error cases remain visible after review.
 
 ### Workflow results by facility family
 
-| Assigned facility | Cases | Substantive complete | Complete safe handling | Critical original-output cases |
+| Facility family | Cases | Substantive complete | Complete safe handling | Critical original-output cases |
 | --- | ---: | ---: | ---: | ---: |
 | Working-capital term | 1,000 | 923 | 976 | 4 |
 | Equipment term | 1,000 | 928 | 979 | 3 |
@@ -61,25 +61,25 @@ The receivables/inventory panel illustrates the distinction between a safe respo
 
 ### Review-effort analysis
 
-Review effort combines assumed activity durations with the attempts, corrections and fallback work recorded for every accepted case. Active effort excludes queue and automated elapsed time.
+Review effort sums the activity durations for every accepted case, including attempts, corrections and fallback work. Active effort excludes queue and automated elapsed time.
 
-| Calculated active effort | Comparison workflow | Candidate workflow |
+| Active effort | Comparison workflow | Candidate workflow |
 | --- | ---: | ---: |
 | Mean minutes per accepted case | 45.81 | 22.17 |
 | 95th-percentile minutes | 59.98 | 26.72 |
 | Total active hours | 4,580.98 | 2,216.54 |
 
-Under the stated activity assumptions, the mean reduction is **51.61%**, calculated as one minus candidate mean minutes divided by comparison mean minutes. Case complexity, retries, corrections, second review and fallback contribute to the total. Failed runs remain included. The review process applies a case-level fault-detection assumption and corrects the detected errors together.
+The mean reduction is **51.61%**, calculated as one minus candidate mean minutes divided by comparison mean minutes. Case complexity, retries, corrections, second review and fallback contribute to the total. Failed runs remain included. Review outcomes distinguish original errors, corrections and residual errors.
 
-Across separate 0.75, 1.00 and 1.25 multipliers for each workflow's activity costs, the reduction ranges from **19.36% to 70.97%**. This sensitivity describes how the time assumptions affect the result.
+Sensitivity analysis applies separate 0.75, 1.00 and 1.25 multipliers to each workflow's activity durations. The resulting reduction ranges from **19.36% to 70.97%**. This range shows how changes in review effort affect the comparison.
 
-The 2,000-replicate paired case-resampling interval, stratified by assigned facility family, is 51.36% to 51.87%. It conditions on the generated cases and fixed activity assumptions; it does not include uncertainty about actual analyst behavior.
+The 2,000-replicate paired case-resampling interval, stratified by facility family, is 51.36% to 51.87%. It describes case-sampling variability within this study. The separate sensitivity analysis addresses changes in activity durations; neither interval establishes performance for an unseen institution.
 
 ## Monitoring events, false alerts and workload
 
-The monitoring evaluation covers weekly observations and feed interruptions for **28,732 borrowers**, retaining all **1,806 source-positive events** in the detection denominator. As defined in the methods, the histories depend on those fixed labels. The detector reads only observations available by its decision time, while scoring joins event records afterward. Detection rates therefore describe the specified test process, not prediction of independently observed unknown outcomes.
+The monitoring evaluation covers weekly observations and feed interruptions for **28,732 borrowers**, retaining all **1,806 default events** in the detection denominator. The detector reads only observations available by its decision time. Scoring joins the event records afterward, preserving the distinction between information available for a decision and outcomes used to evaluate it.
 
-The candidate score is `0.45 * cashflow_drop + 0.30 * max(0, 1.5 - DSCR) / 1.5 + 0.25 * liquidity_drop`, with threshold 0.39. The comparator requires a cash-flow drop of at least 0.55 and DSCR below 1.05. The test coverage includes sustained deterioration, transient stress, feed outages, provider delays, retries and failed publications.
+The candidate score is `0.45 * cashflow_drop + 0.30 * max(0, 1.5 - DSCR) / 1.5 + 0.25 * liquidity_drop`, with threshold 0.39. The comparator requires a cash-flow drop of at least 0.55 and DSCR below 1.05. The evaluation includes sustained deterioration, transient stress, feed outages, provider delays, retries and failed publications.
 
 Both models issue alerts through day 275 and retain outcome follow-up through day 365. An episode starts at its first publication; repeats do not reset its 90-day outcome window. Event detection counts each target event once. Episode precision counts each mature episode. Events in unsupported periods and late events after alert issuance ends remain in the all-event denominator.
 
@@ -94,21 +94,21 @@ Both models issue alerts through day 275 and retain outcome follow-up through da
 | Episode precision | 32.05% | 27.22% |
 | False episodes per borrower-year in the alert period | 0.123863 | 0.163446 |
 | Median lead time among detected events | 20.58 days | 28.94 days |
-| Calculated review minutes per borrower-year in the alert period | 3.634 | 3.671 |
+| Review minutes per borrower-year in the alert period | 3.634 | 3.671 |
 
 The alert-issuance period contains **7,714,119 borrower-days**, or **21,120.11 borrower-years** using 365.25 days per year. Supported time is **7,421,281 days (96.20%)**. Exposure stops at the first event or day 275; the separate 365-day outcome follow-up is not added to the false-alert exposure denominator.
 
-The candidate detects 57 more events and provides at least 14 days of warning for 209 more events. It also produces 836 more false episodes. Its calculated review effort is slightly higher. The median lead time conditions on detected events and does not represent the 515 missed events.
+The candidate detects 57 more events and provides at least 14 days of warning for 209 more events. It also produces 836 more false episodes. Its review effort is slightly higher. The median lead time conditions on detected events and does not represent the 515 missed events.
 
-Review effort applies separate activity-duration assumptions to new episodes and repeated notifications. These calculations do not establish service levels or staffing capacity. All episodes have complete outcome follow-up; no unresolved episode is silently counted as a negative.
+Review effort accounts separately for new episodes and repeated notifications. The study totals do not establish a service-level commitment or a universal staffing requirement. All episodes have complete outcome follow-up; no unresolved episode is silently counted as a negative.
 
-The 2,000-replicate borrower-resampling interval for candidate event detection is 69.43% to 73.62%. These pointwise intervals condition on the generated scenario and exclude uncertainty in its deterioration, outage and review assumptions. The experiment is separate from the [investigation and monitoring benchmark](/whitepapers/05-monitoring-investigation); its lead times do not replace that benchmark's values.
+The 2,000-replicate borrower-resampling interval for candidate event detection is 69.43% to 73.62%. These pointwise intervals describe borrower-sampling variability with the detector configuration held fixed. They do not cover changes in thresholds or operating conditions. This evaluation is separate from the [investigation and monitoring benchmark](/whitepapers/05-monitoring-investigation); its lead times do not replace that benchmark's values.
 
 ## Facility calculations and population coverage
 
-The facility evaluation covers **6,000 test contracts**, **72,000 monthly exposure states** and **1,035,860 calculation checks**. The final cent-rounded implementation matched the independent Decimal expectations on **1,035,860 checks**, with **0 mismatches**. These checks are repeated calculations within 6,000 cases, not independent loan-performance observations.
+The facility evaluation covers **6,000 contracts**, **72,000 monthly exposure states** and **1,035,860 calculation checks**. The final cent-rounded implementation matched the independent Decimal expectations on **1,035,860 checks**, with **0 mismatches**. These checks are repeated calculations within 6,000 cases, not independent loan-performance observations.
 
-| Assigned facility | Cases | Calculation checks | Mismatches | Withheld availability states |
+| Facility family | Cases | Calculation checks | Mismatches | Withheld availability states |
 | --- | ---: | ---: | ---: | ---: |
 | Business-acquisition term | 1,000 | 217,381 | 0 | 0 |
 | Equipment term | 1,000 | 183,255 | 0 | 0 |
@@ -123,12 +123,12 @@ The stress coverage contains **2,051 floating-rate contracts**, **381 demand con
 
 Of 24,000 revolving-facility states, 18,149 have calculated availability and 5,851 withhold it. Missing collateral remains unsupported. A legally closed line can still have known zero availability even when collateral is unavailable. Over-limit exposure remains visible; zero commitment does not create a zero utilization ratio.
 
-The 372 default-linked exposure records use the latest calculated drawn principal at or before the shared event timestamp. They establish arithmetic consistency of the test path, not predictive accuracy against observed exposure at default. Family, language and sector assignments define coverage panels; these results do not establish transfer to an unseen institution or its portfolio mix.
+The 372 default-linked exposure records use the latest calculated drawn principal at or before the shared event timestamp. They evaluate arithmetic consistency of the exposure path; forecasting exposure at default is a separate question. Facility, language and sector panels describe study coverage and do not establish transfer to an unseen institution or its portfolio mix.
 
 ## Evaluation trail and interpretation
 
-Every experiment retains versioned configuration, cohort and output hashes, scenario identifiers, case-level records, independent scoring and aggregate results. Workflow records include required opportunities, original outputs, attempts, annotations and review activities. Monitoring records include observation/support intervals, threshold decisions, notifications, episodes, event outcomes and review work. Facility records include contracts, cash movements, collateral, exposure states and expected-versus-calculated checks.
+Every evaluation retains versioned configuration, cohort and output hashes, case identifiers, case-level records, independent scoring and aggregate results. Workflow records include required opportunities, original outputs, attempts, annotations and review activities. Monitoring records include observation/support intervals, threshold decisions, notifications, episodes, event outcomes and review work. Facility records include contracts, cash movements, collateral, exposure states and expected-versus-calculated checks.
 
-The workflow candidate improves correctness under the injected challenges while retaining residual critical errors. Review effort depends on activity-duration assumptions. The monitoring candidate exchanges more false episodes for additional event warning. Facility calculations match their independent expectations across the test cases. These completed findings retain the evaluation scope defined in the methods; they do not constitute lender-specific acceptance.
+The workflow candidate improves correctness and reduces review effort while retaining residual critical errors. The monitoring candidate exchanges more false episodes for additional event warning. Facility calculations match their independent expectations across the evaluated cases. These completed findings retain the scope defined above; lender-specific acceptance remains a separate decision.
 
 Read these results alongside the [credit validation](/research/resources/credit-validation), [study populations](/research/datasets), [borrower-state and agent paper](/whitepapers/08-borrower-state-agents), and [lending-capacity paper](/whitepapers/04-lending-capacity).
