@@ -1,6 +1,6 @@
-// Unlisted presentation for BDC. Mintlify supplies React hooks.
+// Unlisted presentation for commercial mortgage lending. Mintlify supplies React hooks.
 const bdcSlides = [
-  ["The opportunity", "Capacity-based lending"],
+  ["The opportunity", "Commercial mortgage lending"],
   ["The challenge", "A fragmented picture. A moving risk."],
   ["Industry momentum", "The industry is moving"],
   ["Research", "AI research for better decisions."],
@@ -677,35 +677,35 @@ export const BdcPresentation = () => {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else if (rootRef.current?.requestFullscreen) await rootRef.current.requestFullscreen(); else setNotice("Use your browser's full-screen option on this device."); }
     catch { setNotice("Use your browser's full-screen option on this device."); }
   };
-  return <main id="demobdc-deck" className="not-prose" ref={rootRef} aria-label="AMLOK presentation for BDC">
-    <header className="bdc-topbar"><a href="#slide-01" onClick={e => { e.preventDefault(); goTo(0); }} aria-label="AMLOK presentation, first slide"><img src="/logo/amlok-logo-blue.svg" alt="AMLOK" width="139" height="26" /></a><div className="bdc-meeting-label">Prepared for BDC<span>Capacity-based lending</span></div><div className="bdc-toolbar"><button ref={overviewButtonRef} type="button" onClick={() => overviewRef.current?.showModal()} aria-label="Open slide overview" title="Slide overview"><BdcIcon name="grid" size={18} /><span>Overview</span></button><button type="button" onClick={() => window.print()} aria-label="Print or save presentation as PDF" title="Print or save PDF"><BdcIcon name="print" size={18} /></button><button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Enter full screen"} title="Full screen"><BdcIcon name="expand" size={18} /></button></div></header>
+  return <main id="demobdc-deck" className="not-prose" ref={rootRef} aria-label="AMLOK commercial mortgage presentation">
+    <header className="bdc-topbar"><a href="#slide-01" onClick={e => { e.preventDefault(); goTo(0); }} aria-label="AMLOK presentation, first slide"><img src="/logo/amlok-logo-blue.svg" alt="AMLOK" width="139" height="26" /></a><div className="bdc-meeting-label">Commercial mortgage<span>Capacity-based lending</span></div><div className="bdc-toolbar"><button ref={overviewButtonRef} type="button" onClick={() => overviewRef.current?.showModal()} aria-label="Open slide overview" title="Slide overview"><BdcIcon name="grid" size={18} /><span>Overview</span></button><button type="button" onClick={() => window.print()} aria-label="Print or save presentation as PDF" title="Print or save PDF"><BdcIcon name="print" size={18} /></button><button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Enter full screen"} title="Full screen"><BdcIcon name="expand" size={18} /></button></div></header>
     <div className="bdc-sr-only" aria-live="polite">{bdcSlides[current][1]}</div>
     {notice && <div className="bdc-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss message"><BdcIcon name="close" size={16} /></button></div>}
     <div className="bdc-stage" ref={stageRef}>
-      <section className="bdc-slide bdc-cover" hidden={current !== 0} aria-labelledby="bdc-title-0"><div className="bdc-cover-copy"><p className="bdc-eyebrow">AMLOK / A conversation with BDC</p><h1 id="bdc-title-0">Risk is a movie,<br /><span>not a photo.</span></h1><p className="bdc-cover-subtitle">Capacity-based lending<br />for Canadian businesses.</p><p className="bdc-cover-description">Understand business risk and repayment capacity.<br />Identify the evidence that could change the offer.<br />Follow the business after funding.</p><div className="bdc-cover-meta"><span>Deal underwriting</span><span>Portfolio monitoring</span><span>Risk intelligence</span></div></div><div className="bdc-lifecycle-art" aria-label="Evidence connects underwriting, funding and monitoring"><div className="bdc-art-kicker">A continuous view of capacity</div><div className="bdc-orbit" /><div className="bdc-orbit bdc-orbit-small" /><svg className="bdc-art-line" viewBox="0 0 500 320" fill="none" aria-hidden="true"><path d="M10 252C82 252 90 160 165 175S248 80 320 100 401 53 490 45" stroke="white" strokeWidth="2" /><path d="M10 270C88 270 105 200 170 216S258 142 322 148 411 101 490 96" stroke="white" strokeOpacity=".2" strokeWidth="2" strokeDasharray="5 7" /><circle cx="165" cy="175" r="8" fill="white" /><circle cx="320" cy="100" r="8" fill="white" /><circle cx="490" cy="45" r="8" fill="white" /></svg>{[["search", "Understand", "Verified evidence"], ["target", "Assess", "Supported capacity"], ["flow", "Follow", "Changes over time"]].map(([icon, label, title], i) => <div className={`bdc-art-node bdc-node-${i}`} key={label}><BdcIcon name={icon} /><span>{label}<strong>{title}</strong></span></div>)}<span className="bdc-art-foot">From origination to renewal</span></div></section>
+      <section className="bdc-slide bdc-cover" hidden={current !== 0} aria-labelledby="bdc-title-0"><div className="bdc-cover-copy"><p className="bdc-eyebrow">AMLOK / Commercial mortgage lending</p><h1 id="bdc-title-0">Risk is a movie,<br /><span>not a photo.</span></h1><p className="bdc-cover-subtitle">Capacity-based lending<br />for commercial mortgages.</p><p className="bdc-cover-description">Understand borrower and property risk.<br />Identify the evidence that could change the offer.<br />Follow the mortgage after funding.</p><div className="bdc-cover-meta"><span>Deal underwriting</span><span>Portfolio monitoring</span><span>Risk intelligence</span></div></div><div className="bdc-lifecycle-art" aria-label="Evidence connects underwriting, funding and monitoring"><div className="bdc-art-kicker">A continuous view of capacity</div><div className="bdc-orbit" /><div className="bdc-orbit bdc-orbit-small" /><svg className="bdc-art-line" viewBox="0 0 500 320" fill="none" aria-hidden="true"><path d="M10 252C82 252 90 160 165 175S248 80 320 100 401 53 490 45" stroke="white" strokeWidth="2" /><path d="M10 270C88 270 105 200 170 216S258 142 322 148 411 101 490 96" stroke="white" strokeOpacity=".2" strokeWidth="2" strokeDasharray="5 7" /><circle cx="165" cy="175" r="8" fill="white" /><circle cx="320" cy="100" r="8" fill="white" /><circle cx="490" cy="45" r="8" fill="white" /></svg>{[["search", "Understand", "Verified evidence"], ["target", "Assess", "Supported capacity"], ["flow", "Follow", "Changes over time"]].map(([icon, label, title], i) => <div className={`bdc-art-node bdc-node-${i}`} key={label}><BdcIcon name={icon} /><span>{label}<strong>{title}</strong></span></div>)}<span className="bdc-art-foot">From origination to renewal</span></div></section>
 
       <section className="bdc-slide bdc-challenge" hidden={current !== 1} aria-labelledby="bdc-title-1">
-        <BdcHeading index={1} intro="The gaps span the evidence, the assessment of repayment capacity and the ability to follow the business after funding." />
+        <BdcHeading index={1} intro="Commercial mortgage risk changes across the borrower, the property, the financing and the market." />
         <div className="bdc-challenge-columns">
           {[
             ["layers", "Fragmented evidence", [
-              ["Disconnected sources", "Institution, banking, accounting, payment and commerce records use different formats, identifiers and periods."],
-              ["Repeated manual work", "Collection, extraction and reconciliation repeat. Transfers, loan proceeds, one-off receipts and duplicates obscure operating cash."],
-              ["An unclear decision path", "Missing evidence, lending criteria and human-review exceptions need to connect to the offer and the next borrower request."]
+              ["Disconnected sources", "Loan files, rent rolls, operating statements, title, appraisals and external property data sit in separate systems."],
+              ["Repeated manual work", "Rent, concessions, vacancy, operating expenses and one-off receipts require repeated reconciliation."],
+              ["An unclear decision path", "Missing property evidence, lender criteria and review exceptions must connect to loan terms and conditions."]
             ]],
             ["target", "Uncertain repayment capacity", [
-              ["Different cash cycles", "Retail: settlements, fees, returns. Services: invoice terms, overdue collections. Manufacturing: inventory, production, supplier terms."],
-              ["More than revenue", "Recurring cash, receivables, payables, debt, advances and operating commitments define available capacity."],
-              ["Downside and dependencies", "Cash timing, seasonality, customer or supplier concentration, weaker demand and higher costs shape repayment headroom."]
+              ["Property income and occupancy", "Lease expiries, vacancy, tenant concentration, arrears and rent concessions affect sustainable property income."],
+              ["More than property value", "Net operating income, debt-service coverage, capital expenditure and sponsor liquidity define repayment capacity."],
+              ["Downside and dependencies", "Rate resets, refinancing constraints, market rents, insurance costs and environmental exposures shape downside risk."]
             ]],
             ["flow", "Limited continuity", [
-              ["Snapshots age", "Sales, liquidity and new financing change between assessment, funding and renewal."],
-              ["Deterioration or improvement is missed", "Stress can precede a missed payment. Stronger cash flow or lower debt can warrant a fresh capacity review."],
+              ["Snapshots age", "Occupancy, net operating income, collateral value and refinancing conditions change after funding."],
+              ["Deterioration or improvement is missed", "Lease losses or rising costs may precede missed payments. Improved income or lower leverage may warrant reassessment."],
               ["Alerts need context", "Link changes to the funded baseline, source evidence and policy. Distinguish missing data from financial distress."]
             ]]
           ].map(([icon, title, items], i) => <div className="bdc-challenge-column" key={title}><div className="bdc-challenge-column-header"><BdcIcon name={icon} size={23} /><span>{String(i + 1).padStart(2, "0")}</span></div><h3>{title}</h3><div className="bdc-challenge-points">{items.map(([label, detail]) => <div key={label}><strong>{label}</strong><p>{detail}</p></div>)}</div></div>)}
         </div>
-        <div className="bdc-challenge-impact"><strong>The consequence</strong><p>Slower decisions, more borrower effort, misjudged risk and capacity, and missed opportunities to intervene or reassess.</p></div>
+        <div className="bdc-challenge-impact"><strong>The consequence</strong><p>Slower decisions, incomplete property risk assessments and missed opportunities to intervene before repayment stress.</p></div>
       </section>
 
       <section className="bdc-slide bdc-industry" hidden={current !== 2} aria-labelledby="bdc-title-2">
@@ -755,51 +755,51 @@ export const BdcPresentation = () => {
       <section className="bdc-slide bdc-unified" hidden={current !== 5} aria-labelledby="bdc-title-5">
         <BdcHeading index={5} />
         <div className="bdc-unification-map">
-          <div className="bdc-unification-sources" aria-label="Connected data sources">
+          <div className="bdc-unification-sources" aria-label="Mortgage evidence sources">
             {[
-              ["bank", "Financial institution", "Applications, facilities, repayments"],
-              ["flow", "Banking", "Transactions, balances, obligations"],
-              ["card", "Payments and commerce", "Orders, payouts, returns, refunds"],
-              ["book", "Accounting and operations", "Financials, invoices, payables, inventory"],
-              ["globe", "Public context", "Entity and business records"]
+              ["bank", "Financial institution", "Application, loan terms, servicing history"],
+              ["flow", "Banking", "Authorized cash flow, balances, debt"],
+              ["card", "Property income and leases", "Rent rolls, occupancy, arrears, lease terms"],
+              ["book", "Property and sponsor financials", "Operating statements, costs, capital expenditure"],
+              ["globe", "External property intelligence", "Title, valuations, hazards, market, insurance"]
             ].map(([icon, title, detail]) => <div key={title}><BdcIcon name={icon} size={19} /><span><strong>{title}</strong><small>{detail}</small></span></div>)}
           </div>
           <div className="bdc-unification-arrow"><BdcIcon name="arrow" size={30} /></div>
           <div className="bdc-unification-engine">
             <p className="bdc-eyebrow">AMLOK Insights / One unified process</p>
-            <h3>A verified business picture</h3>
+            <h3>A verified mortgage risk picture</h3>
             <div>{[
-              ["link", "Resolve entities and map relationships"],
-              ["layers", "Normalize and reconcile activity across sources"],
-              ["search", "Identify duplicates, inconsistencies and missing evidence"],
-              ["flow", "Assess revenue quality, liquidity and existing obligations"],
-              ["shield", "Evaluate repayment capacity and resilience under stress"],
+              ["link", "Map borrower, sponsor, property and leases"],
+              ["layers", "Reconcile rent rolls, cash flow and expenses"],
+              ["search", "Identify inconsistencies and missing evidence"],
+              ["flow", "Calculate NOI, DSCR, debt yield and LTV"],
+              ["shield", "Stress vacancy, rates, costs and refinancing"],
               ["document", "Link findings to source records and lender policy"]
             ].map(([icon, title]) => <span key={title}><BdcIcon name={icon} size={17} />{title}</span>)}</div>
           </div>
         </div>
         <div className="bdc-unified-outcomes">
           {[
-            ["Faster", "Automate manual underwriting work", "Reduce document review, data gathering, reconciliation and repetitive application checks."],
+            ["Faster", "Automate manual underwriting work", "Reduce manual review of property, borrower and financial evidence."],
             ["Consistent", "Policy-aligned decisions", "Apply the same lending criteria across applications, channels and reviewers, with human review of exceptions."],
             ["Traceable", "Full decision lineage", "Connect each recommendation to its source data, policy rules, supporting evidence and recorded human actions."]
           ].map(([title, subtitle, body]) => <div key={title}><h3>{title}</h3><strong>{subtitle}</strong><p>{body}</p></div>)}
         </div>
-        <BdcNote>Business-system access is borrower-permissioned. Your institution retains final credit authority.</BdcNote>
+        <BdcNote>External data is subject to coverage, licensing and authorization. Borrower-connected data requires permission. Your institution retains final credit authority.</BdcNote>
       </section>
 
       <section className="bdc-slide bdc-unified bdc-signal" hidden={current !== 6} aria-labelledby="bdc-title-6">
-        <BdcHeading index={6} intro="Signal compares new evidence with the funded baseline, so your team can see what changed and when to review." />
+        <BdcHeading index={6} intro="Signal compares new mortgage evidence with the funded baseline to identify changing repayment, property and refinancing exposure." />
         <div className="bdc-signal-map">
           <div className="bdc-signal-inputs" aria-label="Monitored signals">
             {[
-              ["flow", "Cash flow and liquidity", "Operating cash, balances, cash buffer and volatility."],
-              ["shop", "Revenue and margin", "Sales trends, recurring receipts, costs and margins."],
-              ["card", "Payments and new debt", "Missed payments, insufficient funds, refunds, disputes and new obligations."],
-              ["target", "Capacity and covenants", "Debt-service coverage, repayment headroom and policy thresholds."],
-              ["book", "Working capital and operations", "Overdue invoices, payables, inventory, payroll and settlement delays."],
-              ["link", "Counterparty exposure", "Customer, supplier and channel concentration; related-party activity."],
-              ["shield", "Collateral and obligations", "Collateral coverage, tax arrears and relevant public-record changes."],
+              ["flow", "Property cash flow and liquidity", "NOI, cash reserves, operating costs and sponsor liquidity where available."],
+              ["shop", "Occupancy and lease income", "Vacancy, rent arrears, concessions, lease expiries and renewals."],
+              ["card", "Payments and new debt", "Mortgage arrears, returned payments and verified new secured debt."],
+              ["target", "Capacity and covenants", "DSCR, debt yield, LTV and lender-defined covenant thresholds."],
+              ["book", "Mortgage maturity and refinancing", "Rate resets, maturity dates, refinance scenarios and funding gaps."],
+              ["link", "Tenant and sponsor exposure", "Tenant concentration, known business disruptions and sponsor obligations."],
+              ["shield", "Collateral and environmental risk", "Value, title changes, taxes, insurance gaps and hazard exposure."],
               ["search", "Data health and consistency", "Stale feeds, lost permission, reconciliation gaps and conflicting records."]
             ].map(([icon, title, detail]) => <div key={title}><BdcIcon name={icon} size={21} /><div><h3>{title}</h3><p>{detail}</p></div></div>)}
           </div>
@@ -809,7 +809,7 @@ export const BdcPresentation = () => {
             <h3>Know what changed.<br />Know why it matters.</h3>
             <div>{[
               ["document", "Compare new evidence with the funded baseline"],
-              ["flow", "Reassess risk, capacity and repayment headroom"],
+              ["flow", "Reassess DSCR, leverage and refinancing exposure"],
               ["target", "Apply lender-defined thresholds and policy context"],
               ["link", "Link alerts to source evidence, timing and severity"],
               ["search", "Separate financial changes from missing or stale data"],
@@ -819,12 +819,12 @@ export const BdcPresentation = () => {
         </div>
         <div className="bdc-unified-outcomes bdc-signal-outcomes">
           {[
-            ["Detect", "Changes that warrant attention", "Surface deterioration, repayment stress and emerging exposures."],
-            ["Reassess", "Improvement and headroom", "Recognize stronger cash flow, lower debt and changing financing capacity."],
-            ["Prioritize", "Evidence for institution-led review", "Connect changed facts to the borrower, affected policies and supporting records."]
+            ["Detect", "Changes that warrant attention", "Surface declining NOI, occupancy stress and emerging property exposures."],
+            ["Reassess", "Improvement and headroom", "Recognize stronger NOI, lower leverage and improved refinancing capacity."],
+            ["Prioritize", "Evidence for institution-led review", "Connect changes to the property, sponsor, loan and supporting evidence."]
           ].map(([title, subtitle, body]) => <div key={title}><h3>{title}</h3><strong>{subtitle}</strong><p>{body}</p></div>)}
         </div>
-        <BdcNote>Coverage and refresh depend on authorized sources. Change-driven reassessment is included in Signal. Your institution owns outreach and decisions; monitoring does not automatically reprice a facility.</BdcNote>
+        <BdcNote>Coverage and refresh depend on authorized sources. Modelled exposures are not verified losses. Your institution owns outreach and decisions; monitoring does not automatically reprice a facility.</BdcNote>
       </section>
 
       <section className="bdc-slide bdc-use-cases" hidden={current !== 7} aria-labelledby="bdc-title-7">
@@ -866,9 +866,9 @@ export const BdcPresentation = () => {
         </div>
       </section>
 
-      <section className="bdc-slide bdc-closing" hidden={current !== 10} aria-labelledby="bdc-title-10"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-10">Where could better evidence <br />change a <span>BDC decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
+      <section className="bdc-slide bdc-closing" hidden={current !== 10} aria-labelledby="bdc-title-10"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-10">Where could better evidence <br />change a <span>mortgage decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
     </div>
-    <footer className="bdc-footer"><div className="bdc-footer-row"><span className="bdc-footer-context">AMLOK / BDC <span>/ {bdcSlides[current][0]}</span></span><span className="bdc-key-hint">Use ← → to navigate</span><div className="bdc-pagination"><button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide"><BdcIcon name="back" size={19} /></button><button type="button" onClick={() => goTo(current + 1)} disabled={current === bdcSlides.length - 1} aria-label="Next slide"><BdcIcon name="arrow" size={19} /></button></div></div></footer>
-    <dialog className="bdc-overview" ref={overviewRef} aria-labelledby="bdc-overview-title" onClick={e => { if (e.target === e.currentTarget) closeOverview(); }}><div className="bdc-overview-header"><div><p className="bdc-eyebrow">AMLOK / Prepared for BDC</p><h2 id="bdc-overview-title">Presentation overview</h2></div><button type="button" onClick={closeOverview} aria-label="Close slide overview"><BdcIcon name="close" /></button></div><div className="bdc-overview-grid">{bdcSlides.map(([section, title], i) => <button type="button" key={title} className={i === current ? "bdc-overview-current" : ""} aria-current={i === current ? "step" : undefined} onClick={() => { goTo(i); closeOverview(); }}><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")} / {section}</span><strong>{title}</strong><BdcIcon name="arrow" size={19} /></button>)}</div></dialog>
+    <footer className="bdc-footer"><div className="bdc-footer-row"><span className="bdc-footer-context">AMLOK / MORTGAGE <span>/ {bdcSlides[current][0]}</span></span><span className="bdc-key-hint">Use ← → to navigate</span><div className="bdc-pagination"><button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide"><BdcIcon name="back" size={19} /></button><button type="button" onClick={() => goTo(current + 1)} disabled={current === bdcSlides.length - 1} aria-label="Next slide"><BdcIcon name="arrow" size={19} /></button></div></div></footer>
+    <dialog className="bdc-overview" ref={overviewRef} aria-labelledby="bdc-overview-title" onClick={e => { if (e.target === e.currentTarget) closeOverview(); }}><div className="bdc-overview-header"><div><p className="bdc-eyebrow">AMLOK / Commercial mortgage</p><h2 id="bdc-overview-title">Presentation overview</h2></div><button type="button" onClick={closeOverview} aria-label="Close slide overview"><BdcIcon name="close" /></button></div><div className="bdc-overview-grid">{bdcSlides.map(([section, title], i) => <button type="button" key={title} className={i === current ? "bdc-overview-current" : ""} aria-current={i === current ? "step" : undefined} onClick={() => { goTo(i); closeOverview(); }}><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")} / {section}</span><strong>{title}</strong><BdcIcon name="arrow" size={19} /></button>)}</div></dialog>
   </main>;
 };
