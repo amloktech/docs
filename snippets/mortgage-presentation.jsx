@@ -597,7 +597,9 @@ const BdcUseCases = () => {
           ["bank", "Adjudication & portfolio management", "Review applications, exposure and risk signals."],
           ["document", "Intake & onboarding", "Customize applications and onboarding flows."],
           ["layers", "Technical team", "Access the console, origination and API evidence."],
-          ["shop", "Business profiles", "Review verification, financial health and connected data."]
+          ["shop", "Business profiles", "Review verification, financial health and connected data."],
+          ["people", "Dedicated support", "Enterprise account management and technical assistance."],
+          ["shield", "Enterprise-grade security", "Encryption, access controls and isolated workspaces."]
         ].map(([icon, title, detail]) => <div key={title}><span><BdcIcon name={icon} size={18} /></span><div><strong>{title}</strong><p>{detail}</p></div></div>)}
       </div>
       <p className="bdc-use-case-value">Ready-to-use lending workspaces.<br /><strong>Start with our infrastructure, not from scratch.</strong></p>
