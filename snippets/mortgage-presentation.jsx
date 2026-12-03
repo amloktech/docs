@@ -5,9 +5,9 @@ const bdcSlides = [
   ["Industry momentum", "The industry is moving"],
   ["Research", "AI research for better decisions."],
   ["Two products", "Insights and Signal"],
+  ["Mortgage risk dimensions", "Mortgage risk extends beyond the borrower."],
   ["The unified process", "Unified data. A stronger underwriting process."],
   ["After funding", "New signals. A continuous view of risk."],
-  ["Mortgage risk dimensions", "Mortgage risk extends beyond the borrower."],
   ["Use cases", "One engine. Two ways to use it."],
   ["Lending infrastructure", "Infrastructure built for lending."],
   ["The conversation", "Where could better evidence change a decision?"]
@@ -727,8 +727,25 @@ export const BdcPresentation = () => {
         <p className="bdc-product-principle">One risk engine. Your institution's policies and credit authority.</p>
       </section>
 
-      <section className="bdc-slide bdc-unified" hidden={current !== 5} aria-labelledby="bdc-title-5">
-        <BdcHeading index={5} />
+      <section className="bdc-slide mortgage-risk-dimensions" hidden={current !== 5} aria-labelledby="bdc-title-5">
+        <BdcHeading index={5} intro="Continuous intelligence across the financial, physical, economic and environmental factors that influence repayment capacity and collateral exposure." />
+        <div className="mortgage-risk-grid">
+          {[
+            ["flow", "Borrower & financial risk", "Changes affecting the borrower's or sponsor's ability to repay.", ["Income and cash-flow deterioration", "Employment and business stability", "Liquidity and financial reserves", "Emerging debt obligations", "Financial shock resilience", "Repayment behaviour"]],
+            ["bank", "Property & collateral risk", "Changes affecting property performance, condition and value.", ["Property valuation and equity", "Occupancy and rental income", "Tenant and lease concentration", "Physical condition and maintenance", "Property taxes and operating costs", "Title and encumbrances", "Insurance coverage"]],
+            ["globe", "Market & economic risk", "External conditions affecting repayment and financing options.", ["Interest-rate fluctuations", "Refinancing availability", "Real estate market conditions", "Regional economic deterioration", "Industry and employer distress", "Inflation and operating costs", "Regulatory changes"]],
+            ["shield", "Environmental & operational risk", "External events disrupting income, property operations or collateral.", ["Flooding and water damage", "Wildfires and severe weather", "Earthquakes and ground movement", "Long-term climate exposure", "Critical infrastructure disruptions", "Environmental contamination", "Business interruptions"]]
+          ].map(([icon, title, detail, items], i) => <article className="mortgage-risk-card" key={title}>
+            <div className="mortgage-risk-card-top"><BdcIcon name={icon} size={24} /><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")}</span></div>
+            <h3>{title}</h3><p>{detail}</p>
+            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </article>)}
+        </div>
+        <div className="mortgage-risk-takeaway"><BdcIcon name="layers" size={24} /><p>Combine institutional data, authorized financial information, commercial databases, public records and geospatial intelligence to identify emerging risks, without necessarily requiring additional borrower interaction.</p></div>
+      </section>
+
+      <section className="bdc-slide bdc-unified" hidden={current !== 6} aria-labelledby="bdc-title-6">
+        <BdcHeading index={6} />
         <div className="bdc-unification-map">
           <div className="bdc-unification-sources" aria-label="Mortgage evidence sources">
             {[
@@ -763,8 +780,8 @@ export const BdcPresentation = () => {
         <BdcNote>External data is subject to coverage, licensing and authorization. Borrower-connected data requires permission. Your institution retains final credit authority.</BdcNote>
       </section>
 
-      <section className="bdc-slide bdc-unified bdc-signal" hidden={current !== 6} aria-labelledby="bdc-title-6">
-        <BdcHeading index={6} intro="Signal compares new mortgage evidence with the funded baseline to identify changing repayment, property and refinancing exposure." />
+      <section className="bdc-slide bdc-unified bdc-signal" hidden={current !== 7} aria-labelledby="bdc-title-7">
+        <BdcHeading index={7} intro="Signal compares new mortgage evidence with the funded baseline to identify changing repayment, property and refinancing exposure." />
         <div className="bdc-signal-map">
           <div className="bdc-signal-inputs" aria-label="Monitored signals">
             {[
@@ -800,23 +817,6 @@ export const BdcPresentation = () => {
           ].map(([title, subtitle, body]) => <div key={title}><h3>{title}</h3><strong>{subtitle}</strong><p>{body}</p></div>)}
         </div>
         <BdcNote>Coverage and refresh depend on authorized sources. Modelled exposures are not verified losses. Your institution owns outreach and decisions; monitoring does not automatically reprice a facility.</BdcNote>
-      </section>
-
-      <section className="bdc-slide mortgage-risk-dimensions" hidden={current !== 7} aria-labelledby="bdc-title-7">
-        <BdcHeading index={7} intro="Continuous intelligence across the financial, physical, economic and environmental factors that influence repayment capacity and collateral exposure." />
-        <div className="mortgage-risk-grid">
-          {[
-            ["flow", "Borrower & financial risk", "Changes affecting the borrower's or sponsor's ability to repay.", ["Income and cash-flow deterioration", "Employment and business stability", "Liquidity and financial reserves", "Emerging debt obligations", "Financial shock resilience", "Repayment behaviour"]],
-            ["bank", "Property & collateral risk", "Changes affecting property performance, condition and value.", ["Property valuation and equity", "Occupancy and rental income", "Tenant and lease concentration", "Physical condition and maintenance", "Property taxes and operating costs", "Title and encumbrances", "Insurance coverage"]],
-            ["globe", "Market & economic risk", "External conditions affecting repayment and financing options.", ["Interest-rate fluctuations", "Refinancing availability", "Real estate market conditions", "Regional economic deterioration", "Industry and employer distress", "Inflation and operating costs", "Regulatory changes"]],
-            ["shield", "Environmental & operational risk", "External events disrupting income, property operations or collateral.", ["Flooding and water damage", "Wildfires and severe weather", "Earthquakes and ground movement", "Long-term climate exposure", "Critical infrastructure disruptions", "Environmental contamination", "Business interruptions"]]
-          ].map(([icon, title, detail, items], i) => <article className="mortgage-risk-card" key={title}>
-            <div className="mortgage-risk-card-top"><BdcIcon name={icon} size={24} /><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")}</span></div>
-            <h3>{title}</h3><p>{detail}</p>
-            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
-          </article>)}
-        </div>
-        <div className="mortgage-risk-takeaway"><BdcIcon name="layers" size={24} /><p>Combine institutional data, authorized financial information, commercial databases, public records and geospatial intelligence to identify emerging risks, without necessarily requiring additional borrower interaction.</p></div>
       </section>
 
       <section className="bdc-slide bdc-use-cases" hidden={current !== 8} aria-labelledby="bdc-title-8">
