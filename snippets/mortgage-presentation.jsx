@@ -7,6 +7,7 @@ const bdcSlides = [
   ["Two products", "Insights and Signal"],
   ["The unified process", "Unified data. A stronger underwriting process."],
   ["After funding", "New signals. A continuous view of risk."],
+  ["Mortgage risk dimensions", "Mortgage risk extends beyond the borrower."],
   ["Use cases", "One engine. Two ways to use it."],
   ["Lending infrastructure", "Infrastructure built for lending."],
   ["The conversation", "Where could better evidence change a decision?"]
@@ -801,19 +802,37 @@ export const BdcPresentation = () => {
         <BdcNote>Coverage and refresh depend on authorized sources. Modelled exposures are not verified losses. Your institution owns outreach and decisions; monitoring does not automatically reprice a facility.</BdcNote>
       </section>
 
-      <section className="bdc-slide bdc-use-cases" hidden={current !== 7} aria-labelledby="bdc-title-7">
-        <BdcHeading index={7} intro="Bring risk intelligence into your systems and your team's lending workflows." />
+      <section className="bdc-slide mortgage-risk-dimensions" hidden={current !== 7} aria-labelledby="bdc-title-7">
+        <BdcHeading index={7} intro="Continuous intelligence across the financial, physical, economic and environmental factors that influence repayment capacity and collateral exposure." />
+        <div className="mortgage-risk-grid">
+          {[
+            ["flow", "Borrower & financial risk", "Changes affecting the borrower's or sponsor's ability to repay.", ["Income and cash-flow deterioration", "Employment and business stability", "Liquidity and financial reserves", "Emerging debt obligations", "Financial shock resilience", "Repayment behaviour"]],
+            ["bank", "Property & collateral risk", "Changes affecting property performance, condition and value.", ["Property valuation and equity", "Occupancy and rental income", "Tenant and lease concentration", "Physical condition and maintenance", "Property taxes and operating costs", "Title and encumbrances", "Insurance coverage"]],
+            ["globe", "Market & economic risk", "External conditions affecting repayment and financing options.", ["Interest-rate fluctuations", "Refinancing availability", "Real estate market conditions", "Regional economic deterioration", "Industry and employer distress", "Inflation and operating costs", "Regulatory changes"]],
+            ["shield", "Environmental & operational risk", "External events disrupting income, property operations or collateral.", ["Flooding and water damage", "Wildfires and severe weather", "Earthquakes and ground movement", "Long-term climate exposure", "Critical infrastructure disruptions", "Environmental contamination", "Business interruptions"]]
+          ].map(([icon, title, detail, items], i) => <article className="mortgage-risk-card" key={title}>
+            <div className="mortgage-risk-card-top"><BdcIcon name={icon} size={24} /><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")}</span></div>
+            <h3>{title}</h3><p>{detail}</p>
+            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </article>)}
+        </div>
+        <div className="mortgage-risk-takeaway"><BdcIcon name="layers" size={24} /><p>Combine institutional data, authorized financial information, commercial databases, public records and geospatial intelligence to identify emerging risks, without necessarily requiring additional borrower interaction.</p></div>
+        <BdcNote>Illustrative monitoring dimensions. Coverage depends on source availability, licensing and authorization. Modelled exposures are distinct from verified financial changes.</BdcNote>
+      </section>
+
+      <section className="bdc-slide bdc-use-cases" hidden={current !== 8} aria-labelledby="bdc-title-8">
+        <BdcHeading index={8} intro="Bring risk intelligence into your systems and your team's lending workflows." />
         <BdcUseCases />
         <BdcNote>Your institution controls policy, approval, funding and intervention. Businesses choose additional data connections and ongoing monitoring.</BdcNote>
       </section>
 
-      <section className="bdc-slide bdc-infrastructure" hidden={current !== 8} aria-labelledby="bdc-title-8">
-        <BdcHeading index={8} intro="Connected workspaces for intake, adjudication, portfolio management, technical teams and businesses." />
+      <section className="bdc-slide bdc-infrastructure" hidden={current !== 9} aria-labelledby="bdc-title-9">
+        <BdcHeading index={9} intro="Connected workspaces for intake, adjudication, portfolio management, technical teams and businesses." />
         <BdcInfrastructure />
       </section>
 
 
-      <section className="bdc-slide bdc-closing" hidden={current !== 9} aria-labelledby="bdc-title-9"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-9">Where could better evidence <br />change a <span>mortgage decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
+      <section className="bdc-slide bdc-closing" hidden={current !== 10} aria-labelledby="bdc-title-10"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-10">Where could better evidence <br />change a <span>mortgage decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
     </div>
     <footer className="bdc-footer"><div className="bdc-footer-row"><span className="bdc-footer-context">AMLOK / MORTGAGE <span>/ {bdcSlides[current][0]}</span></span><span className="bdc-key-hint">Use ← → to navigate</span><div className="bdc-pagination"><button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide"><BdcIcon name="back" size={19} /></button><button type="button" onClick={() => goTo(current + 1)} disabled={current === bdcSlides.length - 1} aria-label="Next slide"><BdcIcon name="arrow" size={19} /></button></div></div></footer>
     <dialog className="bdc-overview" ref={overviewRef} aria-labelledby="bdc-overview-title" onClick={e => { if (e.target === e.currentTarget) closeOverview(); }}><div className="bdc-overview-header"><div><p className="bdc-eyebrow">AMLOK / Commercial mortgage</p><h2 id="bdc-overview-title">Presentation overview</h2></div><button type="button" onClick={closeOverview} aria-label="Close slide overview"><BdcIcon name="close" /></button></div><div className="bdc-overview-grid">{bdcSlides.map(([section, title], i) => <button type="button" key={title} className={i === current ? "bdc-overview-current" : ""} aria-current={i === current ? "step" : undefined} onClick={() => { goTo(i); closeOverview(); }}><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")} / {section}</span><strong>{title}</strong><BdcIcon name="arrow" size={19} /></button>)}</div></dialog>
