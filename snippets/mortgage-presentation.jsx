@@ -589,8 +589,14 @@ const BdcUseCases = () => {
     </article>
     <article className="bdc-use-case mortgage-use-infrastructure">
       <header className="bdc-use-case-header"><span className="bdc-eyebrow">03 / Ready-to-use workspaces</span><h3>Plug-and-play<br />lending infrastructure</h3><p>Use AMLOK's connected workspaces directly in your lending operations.</p></header>
-      <div className="mortgage-use-infrastructure-preview">
-        <img src="/images/demobdc/lending-overview.png" alt="AMLOK lending workspace showing the active pipeline, portfolio exposure and risk signals" loading="lazy" decoding="async" />
+      <div className="mortgage-use-infrastructure-preview mortgage-dashboard-mockup" role="group" aria-label="Illustrative commercial mortgage portfolio dashboard">
+        <div className="mortgage-mockup-top"><div><BdcIcon name="grid" size={15} /><strong>Portfolio overview</strong></div><small>Illustrative</small></div>
+        <div className="mortgage-mockup-metrics">
+          <div><span>Portfolio exposure</span><strong>$12.4M</strong></div>
+          <div><span>Active mortgages</span><strong>18</strong></div>
+          <div><span>Risk signals</span><strong>3</strong></div>
+        </div>
+        <div className="mortgage-mockup-alert"><BdcIcon name="flow" size={16} /><span><strong>Renewal approaching</strong><small>Mortgage review</small></span><span className="mortgage-mockup-status">Review</span></div>
       </div>
       <div className="mortgage-use-infrastructure-list">
         {[
