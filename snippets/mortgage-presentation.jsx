@@ -817,7 +817,6 @@ export const BdcPresentation = () => {
           </article>)}
         </div>
         <div className="mortgage-risk-takeaway"><BdcIcon name="layers" size={24} /><p>Combine institutional data, authorized financial information, commercial databases, public records and geospatial intelligence to identify emerging risks, without necessarily requiring additional borrower interaction.</p></div>
-        <BdcNote>Illustrative monitoring dimensions. Coverage depends on source availability, licensing and authorization. Modelled exposures are distinct from verified financial changes.</BdcNote>
       </section>
 
       <section className="bdc-slide bdc-use-cases" hidden={current !== 8} aria-labelledby="bdc-title-8">
