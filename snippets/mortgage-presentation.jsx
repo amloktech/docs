@@ -7,9 +7,8 @@ const bdcSlides = [
   ["Two products", "Insights and Signal"],
   ["The unified process", "Unified data. A stronger underwriting process."],
   ["After funding", "New signals. A continuous view of risk."],
-  ["Use cases", "One engine. Three ways to use it."],
+  ["Use cases", "One engine. Two ways to use it."],
   ["Lending infrastructure", "Infrastructure built for lending."],
-  ["Where we are", "Built in business lending. Expanding across credit."],
   ["The conversation", "Where could better evidence change a decision?"]
 ];
 
@@ -558,15 +557,7 @@ const BdcResearch = () => {
   </div>;
 };
 
-// Presentation-only financing choices. No account connection, consent or credit action is performed.
-const bdcUseCasePlans = [
-  { key: "bank", title: "Bank data", amount: "$6,000", contribution: "$9,000", rate: "8.00%", detail: "Use existing bank transactions.", connected: false },
-  { key: "connected", title: "Connected business", amount: "$8,000", contribution: "$7,000", rate: "6.00%", detail: "Connect your business sources.", connected: true },
-  { key: "monitored", title: "Connected + monitored", amount: "$10,000", contribution: "$5,000", rate: "4.00%", detail: "Also allow monitoring for the term.", connected: true }
-];
 const BdcUseCases = () => {
-  const [selected, setSelected] = useState("monitored");
-  const plan = bdcUseCasePlans.find(item => item.key === selected);
   return <div className="bdc-use-case-grid">
     <article className="bdc-use-case bdc-use-engine">
       <header className="bdc-use-case-header"><span className="bdc-eyebrow">01 / Intelligence via API</span><h3>Adjudication &amp;<br />portfolio monitoring engine</h3><p>Turn fragmented activity into a connected view of the business.</p></header>
@@ -594,23 +585,6 @@ const BdcUseCases = () => {
         ].map(([icon, title, detail]) => <li key={title}><span className="bdc-use-agent-node"><BdcIcon name={icon} size={18} /></span><div><strong>{title}</strong><p>{detail}</p></div></li>)}
       </ol>
       <p className="bdc-use-case-value">Less manual preparation.<br /><strong>Your team keeps decision authority.</strong></p>
-    </article>
-    <article className="bdc-use-case bdc-use-embedded">
-      <header className="bdc-use-case-header"><span className="bdc-eyebrow">03 / Financing in the flow</span><h3>Embedded financials</h3><p>Make each payment an opportunity to access financing.</p></header>
-      <div className="bdc-use-widget">
-        <div className="bdc-use-widget-top"><BdcIcon name="bank" size={18} /><span>Business payment</span><strong>$15,000 <small>CAD</small></strong></div>
-        <div className="bdc-use-widget-title"><img src="/logo/amlok-logo-blue.svg" alt="AMLOK" width="83" height="16" /><span>Choose how to qualify</span></div>
-        <fieldset className="bdc-use-plans"><legend className="bdc-sr-only">Illustrative financing plans for a $15,000 CAD payment</legend>{bdcUseCasePlans.map(item => <label key={item.key} className={selected === item.key ? "bdc-use-plan is-selected" : "bdc-use-plan"}>
-          <input type="radio" name="bdc-use-financing-plan" value={item.key} checked={selected === item.key} onChange={() => setSelected(item.key)} />
-          <div className="bdc-use-plan-title"><strong>{item.title}</strong><span className="bdc-use-radio" aria-hidden="true">{selected === item.key && <BdcIcon name="check" size={12} />}</span></div>
-          <div className="bdc-use-plan-terms"><strong>{item.amount}</strong><span>{item.rate} APR</span></div>
-          {!item.connected && <p>{item.detail}</p>}
-          {item.connected && <span className="bdc-use-providers"><span><img src="/images/demobdc/shopify.svg" alt="" />Shopify</span><span><img src="/images/demobdc/stripe.svg" alt="" />Stripe</span>{item.key === "monitored" && <span><BdcIcon name="flow" size={12} />Monitoring</span>}</span>}
-        </label>)}</fieldset>
-        <p className="bdc-use-plan-selection" role="status">{plan.amount} financed <span>+ {plan.contribution} from your account</span></p>
-        <p className="bdc-use-widget-note">Illustrative options · 6-month term<br />Subject to assessment and lender approval.</p>
-      </div>
-      <p className="bdc-use-case-value">Clear choices. Optional connections.<br /><strong>A path to qualify for better terms.</strong></p>
     </article>
   </div>;
 };
@@ -828,7 +802,7 @@ export const BdcPresentation = () => {
       </section>
 
       <section className="bdc-slide bdc-use-cases" hidden={current !== 7} aria-labelledby="bdc-title-7">
-        <BdcHeading index={7} intro="Bring risk intelligence into your systems, your team's workflows and your client's payment experience." />
+        <BdcHeading index={7} intro="Bring risk intelligence into your systems and your team's lending workflows." />
         <BdcUseCases />
         <BdcNote>Your institution controls policy, approval, funding and intervention. Businesses choose additional data connections and ongoing monitoring.</BdcNote>
       </section>
@@ -838,35 +812,8 @@ export const BdcPresentation = () => {
         <BdcInfrastructure />
       </section>
 
-      <section className="bdc-slide bdc-market-progress" hidden={current !== 9} aria-labelledby="bdc-title-9">
-        <BdcHeading index={9} />
-        <div className="bdc-market-grid">
-          {[
-            ["shop", "Our foundation", "Business lending", "Our focus to date"],
-            ["people", "Expanding into", "Consumer lending", "Auto and mortgage"],
-            ["shield", "In focus", "Surety bonds", ""],
-            ["layers", "In focus", "Tokenized private credit", ""]
-          ].map(([icon, status, title, detail], i) => <article className={`bdc-market-card${i === 0 ? " bdc-market-foundation" : ""}`} key={title}>
-            <div className="bdc-market-status"><span>{status}</span><BdcIcon name={icon} size={25} /></div>
-            <h3>{title}</h3>
-            {detail && <p>{detail}</p>}
-          </article>)}
-        </div>
-        <div className="bdc-current-underwriting">
-          <div className="bdc-current-deals">
-            <p className="bdc-eyebrow">Currently underwriting</p>
-            <strong>$1M - $5M</strong>
-            <p>Deals in underwriting today</p>
-          </div>
-          <div className="bdc-current-client">
-            <p className="bdc-eyebrow">Client relationship</p>
-            <h3>Working with a client<br />who co-founded Clearco.</h3>
-            <img src={bdcResearchLogos.find(([name]) => name === "Clearco")[1]} alt="Clearco" />
-          </div>
-        </div>
-      </section>
 
-      <section className="bdc-slide bdc-closing" hidden={current !== 10} aria-labelledby="bdc-title-10"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-10">Where could better evidence <br />change a <span>mortgage decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
+      <section className="bdc-slide bdc-closing" hidden={current !== 9} aria-labelledby="bdc-title-9"><p className="bdc-eyebrow">A focused next step</p><h2 id="bdc-title-9">Where could better evidence <br />change a <span>mortgage decision?</span></h2><p className="bdc-closing-lead">Let's choose one real lending question<br />and design the smallest useful pilot around it.</p><BdcSteps items={[["Choose the product", "Where does incomplete evidence constrain the decision?"], ["Define the pathway", "Which verified fact could change an eligible offer?"], ["Agree the evaluation", "What would credit, product and operations need to see?"]]} /><div className="bdc-closing-bottom"><img src="/logo/amlok-logo-white.svg" alt="AMLOK" width="139" height="26" /><span>Infrastructure for financial risk intelligence</span></div></section>
     </div>
     <footer className="bdc-footer"><div className="bdc-footer-row"><span className="bdc-footer-context">AMLOK / MORTGAGE <span>/ {bdcSlides[current][0]}</span></span><span className="bdc-key-hint">Use ← → to navigate</span><div className="bdc-pagination"><button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide"><BdcIcon name="back" size={19} /></button><button type="button" onClick={() => goTo(current + 1)} disabled={current === bdcSlides.length - 1} aria-label="Next slide"><BdcIcon name="arrow" size={19} /></button></div></div></footer>
     <dialog className="bdc-overview" ref={overviewRef} aria-labelledby="bdc-overview-title" onClick={e => { if (e.target === e.currentTarget) closeOverview(); }}><div className="bdc-overview-header"><div><p className="bdc-eyebrow">AMLOK / Commercial mortgage</p><h2 id="bdc-overview-title">Presentation overview</h2></div><button type="button" onClick={closeOverview} aria-label="Close slide overview"><BdcIcon name="close" /></button></div><div className="bdc-overview-grid">{bdcSlides.map(([section, title], i) => <button type="button" key={title} className={i === current ? "bdc-overview-current" : ""} aria-current={i === current ? "step" : undefined} onClick={() => { goTo(i); closeOverview(); }}><span className="bdc-eyebrow">{String(i + 1).padStart(2, "0")} / {section}</span><strong>{title}</strong><BdcIcon name="arrow" size={19} /></button>)}</div></dialog>
