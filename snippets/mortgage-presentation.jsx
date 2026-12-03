@@ -8,7 +8,7 @@ const bdcSlides = [
   ["Mortgage risk dimensions", "Mortgage risk extends beyond the borrower."],
   ["The unified process", "Unified data. A stronger underwriting process."],
   ["After funding", "New signals. A continuous view of risk."],
-  ["Use cases", "One engine. Two ways to use it."],
+  ["Use cases", "One engine. Three ways to use it."],
   ["Lending infrastructure", "Infrastructure built for lending."],
   ["The conversation", "Where could better evidence change a decision?"]
 ];
@@ -587,6 +587,21 @@ const BdcUseCases = () => {
       </ol>
       <p className="bdc-use-case-value">Less manual preparation.<br /><strong>Your team keeps decision authority.</strong></p>
     </article>
+    <article className="bdc-use-case mortgage-use-infrastructure">
+      <header className="bdc-use-case-header"><span className="bdc-eyebrow">03 / Ready-to-use workspaces</span><h3>Plug-and-play<br />lending infrastructure</h3><p>Use AMLOK's connected workspaces directly in your lending operations.</p></header>
+      <div className="mortgage-use-infrastructure-preview">
+        <img src="/images/demobdc/lending-overview.png" alt="AMLOK lending workspace showing the active pipeline, portfolio exposure and risk signals" loading="lazy" decoding="async" />
+      </div>
+      <div className="mortgage-use-infrastructure-list">
+        {[
+          ["bank", "Adjudication & portfolio management", "Review applications, exposure and risk signals."],
+          ["document", "Intake & onboarding", "Customize applications and onboarding flows."],
+          ["layers", "Technical team", "Access the console, origination and API evidence."],
+          ["shop", "Business profiles", "Review verification, financial health and connected data."]
+        ].map(([icon, title, detail]) => <div key={title}><span><BdcIcon name={icon} size={18} /></span><div><strong>{title}</strong><p>{detail}</p></div></div>)}
+      </div>
+      <p className="bdc-use-case-value">Ready-to-use lending workspaces.<br /><strong>Start with our infrastructure, not from scratch.</strong></p>
+    </article>
   </div>;
 };
 
@@ -820,7 +835,7 @@ export const BdcPresentation = () => {
       </section>
 
       <section className="bdc-slide bdc-use-cases" hidden={current !== 8} aria-labelledby="bdc-title-8">
-        <BdcHeading index={8} intro="Bring risk intelligence into your systems and your team's lending workflows." />
+        <BdcHeading index={8} intro="Integrate risk intelligence into your systems, augment your team's workflows or use our plug-and-play lending infrastructure." />
         <BdcUseCases />
         <BdcNote>Your institution controls policy, approval, funding and intervention. Businesses choose additional data connections and ongoing monitoring.</BdcNote>
       </section>
